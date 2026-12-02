@@ -384,6 +384,19 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .big-t{font-size:19px}
   .big .ico{width:44px;height:44px;border-radius:13px}
 }
+/* Tela inicial: logo, nome e ícones grandes */
+.home-top{gap:16px;margin:4px 2px 18px}
+.home-top .logo{width:84px;height:84px;border-radius:20px;border:1px solid var(--line2);box-shadow:var(--sh);background:var(--surface)}
+.home-top h1{font-size:clamp(22px,4.2vw,34px);font-weight:700;letter-spacing:.12em;line-height:1.1}
+.big .ico{width:88px;height:88px;border-radius:24px}
+.big .ico svg{width:48px;height:48px;stroke-width:1.5}
+@media (max-width:640px){
+  .home-top{gap:14px;margin-bottom:14px}
+  .home-top .logo{width:68px;height:68px;border-radius:18px}
+  .home-top h1{font-size:clamp(20px,6.2vw,28px);letter-spacing:.08em}
+  .big .ico{width:72px;height:72px;border-radius:20px}
+  .big .ico svg{width:40px;height:40px}
+}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
