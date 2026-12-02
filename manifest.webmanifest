@@ -1,0 +1,25 @@
+{
+  "name": "Farofa da Jake",
+  "short_name": "Farofa da Jake",
+  "description": "Vendas, despesas, estoque e ficha técnica da Farofa da Jake.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F3EA",
+  "theme_color": "#F7F3EA",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nova venda", "url": "./#/venda", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Nova despesa", "url": "./#/despesa", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ver estoque", "url": "./#/estoque", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
