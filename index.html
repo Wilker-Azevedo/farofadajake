@@ -397,6 +397,70 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .big .ico{width:72px;height:72px;border-radius:20px}
   .big .ico svg{width:40px;height:40px}
 }
+/* Tela inicial v2: cartão do dia em destaque, ações compactas e centralizadas */
+.home{max-width:780px}
+.home-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:3vh}
+.hero-day{background:var(--tx);color:var(--bg);border-radius:24px;padding:26px 26px 22px;box-shadow:0 14px 34px rgba(43,29,20,.18)}
+.hd-k{margin:0;font-size:15px;opacity:.72}
+.hd-val{font-size:clamp(46px,12vw,68px);font-weight:750;letter-spacing:-.035em;line-height:1;margin:10px 0 14px;font-variant-numeric:tabular-nums}
+.hd-delta{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(247,243,234,.1)}
+.hd-delta i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(62,107,58,.35)}
+.hd-delta.neg i{background:var(--bad);box-shadow:0 0 0 3px rgba(169,67,43,.35)}
+.hd-stat span .dot{margin-right:6px;vertical-align:1px}
+.hd-stats{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr);margin-top:22px;padding-top:18px;border-top:1px solid rgba(247,243,234,.14)}
+.hd-stat{padding:0 14px;min-width:0}
+.hd-stat:first-child{padding-left:0}
+.hd-stat+.hd-stat{border-left:1px solid rgba(247,243,234,.14)}
+.hd-stat span{display:block;font-size:13px;opacity:.68}
+.hd-stat strong{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:clamp(17px,4.8vw,24px);font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.neg{background:var(--bad)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:140px;padding:18px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(43,29,20,.05);text-decoration:none;text-align:center;transition:transform 150ms ease,border-color 150ms ease}
+.act:hover{border-color:var(--ls)}
+.act:active{transform:scale(.97)}
+.act-ic{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:21px;background:rgba(201,138,43,.16);color:var(--tx)}
+.act-ic svg{width:34px;height:34px;stroke-width:1.75}
+.act-t{font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.act.primary{background:var(--gd);border-color:var(--gd);box-shadow:0 8px 22px rgba(201,138,43,.28)}
+.act.primary .act-ic{background:var(--tx);color:var(--bg)}
+.act-badge{position:absolute;top:-7px;right:-9px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--bad);color:var(--bg);font-size:12px;font-weight:700;border:2px solid var(--surface)}
+.home-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;font-size:14px;color:var(--bad)}
+@media (min-width:900px){
+  .acts{grid-template-columns:repeat(4,1fr)}
+  .act{min-height:168px}
+}
+@media (max-width:640px){
+  .hero-day{padding:22px 20px 18px;border-radius:22px}
+  .hd-stat{padding:0 10px}
+  .hd-stat strong{font-size:clamp(15px,4.6vw,19px)}
+  .hd-stat strong.long{font-size:clamp(13px,3.9vw,16px);letter-spacing:-.02em}
+  .act{min-height:132px;border-radius:18px}
+  .act-ic{width:60px;height:60px;border-radius:19px}
+  .act-ic svg{width:31px;height:31px}
+  .act-t{font-size:16px}
+}
+
+/* Desconto e combos */
+.desc-row{display:flex;gap:8px;align-items:center}
+.desc-row .seg{flex:none}
+.desc-row input{flex:1;min-width:0}
+.qchips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.v-lines{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:6px}
+.v-lines[hidden]{display:none}
+.tile-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(201,138,43,.22);border-radius:6px;padding:2px 7px;margin-bottom:4px}
+.tile.combo{border-color:rgba(201,138,43,.6)}
+.tile-m.ok{color:var(--ok);font-weight:500}
+.cb-head,.cb{display:grid;grid-template-columns:minmax(0,1fr) 72px 110px 32px;gap:8px;align-items:center}
+.cb-head{font-size:12px;font-weight:500;color:var(--mut);margin-bottom:6px}
+.cb{margin-bottom:8px}
+.cb input,.cb select{min-height:38px;padding:6px 10px;font-size:14px}
+.cb-v{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  .cb-head{display:none}
+  .cb{grid-template-columns:72px 1fr 32px;padding:8px 0;border-bottom:1px solid var(--line2)}
+  .cb .cb-p{grid-column:1 / -1}
+}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -483,7 +547,11 @@ const IP = {
   pix:'<path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M8.5 12h7"/>',
   dinheiro:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   cartao:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
-  fiado:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h4"/>'
+  fiado:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h4"/>',
+  'h-venda':'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M12 11.5v5M9.5 14h5"/>',
+  'h-desp':'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 7.5h6"/><path d="M9.5 12.5h5"/>',
+  'h-estoque':'<path d="M7.5 3h9v3.2h-9z"/><path d="M6.5 6.2h11v12.3A2.5 2.5 0 0 1 15 21H9a2.5 2.5 0 0 1-2.5-2.5V6.2z"/><path d="M6.5 11h11"/><path d="M9.5 14.5h.01M12 16h.01M14.5 14.5h.01"/>',
+  'h-admin':'<path d="M4 20.5h16"/><rect x="5.5" y="12" width="3.2" height="5.5" rx="1"/><rect x="10.4" y="8" width="3.2" height="9.5" rx="1"/><rect x="15.3" y="4.5" width="3.2" height="13" rx="1"/>'
 };
 const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[n] || ''}</svg>`;
 const CAT_IC = { 'Insumos':'leaf', 'Embalagens':'produtos', 'Gás':'flame', 'Transporte':'truck', 'Outros':'mais' };
@@ -594,6 +662,8 @@ function seed(){
   s.vendas.sort((a, b) => a.data.localeCompare(b.data));
   s.vendas.forEach(v => v.num = s.seq++);
   const canc = s.vendas[s.vendas.length - 6]; if (canc){ canc.cancelada = true; canc.canceladaEm = canc.data; }
+  s.produtos.push({ id:uid(), tipo:'combo', nome:'Combo Trio da Jake', categoria:'Combo', embalagem:'3 itens', preco:42, custo:0,
+    ativo:true, estoque:0, minimo:0, unidade:'un', validade:'', itens:[{ produtoId:pb.id, qtd:1 }, { produtoId:pc.id, qtd:1 }, { produtoId:pa.id, qtd:1 }] });
   const D = (descricao, categoria, valor, data) => ({ id:uid(), descricao, categoria, valor:r2(valor), data });
   for (let d = 175; d >= 0; d--){
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d);
@@ -629,7 +699,7 @@ function mov(itemTipo, item, tipo, qtd, motivo){
 }
 function itensBaixos(){
   const out = [];
-  S.produtos.filter(p => p.ativo && p.estoque < p.minimo).forEach(p => out.push({ tipo:'Produto', nome:p.nome, estoque:p.estoque, minimo:p.minimo, unidade:p.unidade }));
+  S.produtos.filter(p => p.ativo && !isCombo(p) && p.estoque < p.minimo).forEach(p => out.push({ tipo:'Produto', nome:p.nome, estoque:p.estoque, minimo:p.minimo, unidade:p.unidade }));
   S.insumos.filter(i => i.estoque < i.minimo).forEach(i => out.push({ tipo:'Insumo', nome:i.nome, estoque:i.estoque, minimo:i.minimo, unidade:i.unidade }));
   return out;
 }
@@ -641,6 +711,51 @@ function fichaCusto(f){
   }
   return { total, porcao: f.rendimento > 0 ? total / f.rendimento : 0 };
 }
+/* Combos promocionais e desconto */
+const isCombo = p => !!p && p.tipo === 'combo';
+const comboValido = p => !p.validade || p.validade >= hoje();
+const comboNormal = p => sum(p.itens || [], i => { const b = prodById(i.produtoId); return b ? b.preco * i.qtd : 0; });
+const custoDe = p => isCombo(p) ? sum(p.itens || [], i => { const b = prodById(i.produtoId); return b ? b.custo * i.qtd : 0; }) : p.custo;
+function comboDisp(p){
+  if (!p.itens || !p.itens.length) return 0;
+  return Math.min(...p.itens.map(c => { const b = prodById(c.produtoId); return b ? Math.floor(b.estoque / c.qtd) : 0; }));
+}
+const dispDe = p => isCombo(p) ? comboDisp(p) : p.estoque;
+const vendaProds = () => S.produtos.filter(p => p.ativo && (!isCombo(p) || (comboValido(p) && p.itens && p.itens.length)));
+// Quanto de cada produto "de verdade" um carrinho consome (combos viram seus itens).
+function demanda(itens){
+  const m = {};
+  for (const [id, q] of Object.entries(itens)){
+    const p = prodById(id); if (!p || q <= 0) continue;
+    if (isCombo(p)) p.itens.forEach(c => m[c.produtoId] = (m[c.produtoId] || 0) + c.qtd * q);
+    else m[id] = (m[id] || 0) + q;
+  }
+  return m;
+}
+const faltas = itens => Object.entries(demanda(itens)).filter(([id, q]) => { const b = prodById(id); return !b || q > b.estoque + 1e-9; }).map(([id]) => prodById(id));
+const faltaMsg = b => !b ? 'Um produto do combo não existe mais.' : b.estoque > 0 ? `${b.nome}: só ${fq(b.estoque)} em estoque.` : `${b.nome} está sem estoque.`;
+function descontoVenda(st, sub){
+  const txt = String(st.desc || '').trim(); if (!txt) return { dv:0, erro:'' };
+  const v = num(txt);
+  if (isNaN(v) || v < 0) return { dv:0, erro:'Desconto inválido.' };
+  if (st.dtipo === 'pct'){ if (v > 100) return { dv:0, erro:'Máximo de 100%.' }; return { dv:r2(sub * v / 100), erro:'' }; }
+  if (v > sub + 1e-9) return { dv:0, erro:'Maior que o subtotal.' };
+  return { dv:r2(v), erro:'' };
+}
+function vendaCalc(){
+  const st = ui.venda;
+  const linhas = Object.entries(st.itens).map(([id, q]) => ({ p:prodById(id), q })).filter(x => x.p && x.q > 0);
+  const sub = r2(sum(linhas, x => x.q * x.p.preco)), dsc = descontoVenda(st, sub);
+  return { linhas, sub, dsc, total:r2(sub - dsc.dv) };
+}
+function updVendaTotais(){
+  const { sub, dsc, total } = vendaCalc();
+  const l = document.getElementById('v-lines'), t = document.getElementById('v-total'), e = document.getElementById('v-desc-err');
+  if (l){ l.hidden = !(dsc.dv > 0); l.innerHTML = `<span>Subtotal ${brl(sub)}</span><span class="ok">Desconto −${brl(dsc.dv)}</span>`; }
+  if (t) t.textContent = brl(total);
+  if (e) e.textContent = dsc.erro;
+}
+
 const sugerido = c => { const m = (S.config.margem || 0) / 100; return m < 1 ? c / (1 - m) : c; };
 const margemDe = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : NaN;
 
@@ -705,48 +820,72 @@ function perFilter(sec, comTudo){
 function vHome(){
   const h = hoje();
   const vh = vendasAtivas().filter(v => dkey(v.data) === h);
-  const fat = sum(vh, v => v.total), desp = sum(S.despesas.filter(d => d.data === h), d => d.valor);
+  const fat = sum(vh, v => v.total), desp = sum(S.despesas.filter(d => d.data === h), d => d.valor), luc = fat - desp;
+  const ont = new Date(); ont.setDate(ont.getDate() - 1);
+  const fatOntem = sum(vendasAtivas().filter(v => dkey(v.data) === dkey(ont)), v => v.total);
+  const dif = fat - fatOntem;
+  const dia = new Intl.DateTimeFormat('pt-BR', { day:'numeric', month:'long' }).format(new Date());
+  const delta = !fat && !fatOntem ? '<span class="hd-delta">Nenhuma venda ainda hoje</span>'
+    : Math.abs(dif) < 0.005 ? '<span class="hd-delta">Igual a ontem</span>'
+    : `<span class="hd-delta ${dif < 0 ? 'neg' : ''}"><i></i>${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ontem</span>`;
   const baixos = itensBaixos().length;
-  const tile = (href, icon, t, s = '', cls = '', act = '') =>
-    `<a class="big ${cls}" href="${href}" ${act ? `data-act="${act}"` : ''}><span class="ico">${ic(icon)}</span><span class="big-txt"><span class="big-t">${t}</span>${s}</span></a>`;
+  const act = (href, icon, t, extra = '', cls = '', dataAct = '') =>
+    `<a class="act ${cls}" href="${href}" ${dataAct ? `data-act="${dataAct}"` : ''}><span class="act-ic">${ic(icon)}${extra}</span><span class="act-t">${t}</span></a>`;
   return `<div class="home">
     <header class="home-top">${logoHtml()}<h1>${esc(S.config.nome)}</h1></header>
-    <section class="hero" aria-label="Resumo de hoje">
-      <div><div class="hero-k">Vendido hoje · ${fmtD(h).slice(0, 5)}</div><div class="hero-v">${brl(fat)}</div></div>
-      <div class="hero-row">
-        <div class="hero-mini"><span>Vendas</span><strong>${vh.length}</strong></div>
-        <div class="hero-mini"><span>Despesas</span><strong>${brl(desp)}</strong></div>
-        <div class="hero-mini"><span>Lucro</span><strong>${brl(fat - desp)}</strong></div>
-      </div>
-    </section>
-    <nav class="home-grid">
-      ${tile('#/venda', 'vendas', 'Nova venda', '', 'primary', 'nova-venda')}
-      ${tile('#/despesa', 'despesas', 'Nova despesa')}
-      ${tile('#/estoque', 'estoque', 'Ver estoque', baixos ? `<span class="big-s bad">${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo</span>` : '')}
-      ${tile('#/admin/painel', 'painel', 'Área administrativa')}
-    </nav></div>`;
+    <div class="home-main">
+      <section class="hero-day" aria-label="Resumo de hoje">
+        <p class="hd-k">Vendido hoje, ${dia}</p>
+        <div class="hd-val">${brl(fat)}</div>
+        ${delta}
+        <div class="hd-stats">
+          <div class="hd-stat"><span>Vendas</span><strong>${vh.length}</strong></div>
+          <div class="hd-stat"><span>Despesas</span><strong class="${brl(desp).length > 11 ? 'long' : ''}">${brl(desp)}</strong></div>
+          <div class="hd-stat"><span>${fat || desp ? `<i class="dot ${luc < 0 ? 'neg' : ''}" aria-hidden="true"></i>` : ''}Lucro</span><strong class="${brl(luc).length > 11 ? 'long' : ''}">${brl(luc)}</strong></div>
+        </div>
+      </section>
+      <nav class="acts" aria-label="Ações do balcão">
+        ${act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda')}
+        ${act('#/despesa', 'h-desp', 'Nova despesa')}
+        ${act('#/estoque', 'h-estoque', 'Ver estoque', baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
+        ${act('#/admin/painel', 'h-admin', 'Área administrativa')}
+      </nav>
+      ${baixos ? `<p class="home-note"><i class="dot neg" aria-hidden="true"></i>${baixos} ${pl(baixos, 'item está abaixo', 'itens estão abaixo')} do estoque mínimo.</p>` : ''}
+    </div>
+  </div>`;
 }
 const topbar = t => `<header class="tb"><a href="${esc(ui.retorno || '#/')}" class="tb-back">${ICON.back}Voltar</a><h2>${t}</h2><span class="sp"></span></header>`;
 
 function vVenda(){
   const st = ui.venda;
-  const prods = S.produtos.filter(p => p.ativo);
-  const linhas = Object.entries(st.itens).map(([id, q]) => ({ p:prodById(id), q })).filter(x => x.p && x.q > 0);
-  const total = sum(linhas, x => x.q * x.p.preco);
+  const prods = vendaProds();
+  const { linhas, sub, dsc, total } = vendaCalc();
+  const dt = st.dtipo || 'valor';
   const clientes = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return `<div class="screen">${topbar('Nova venda')}
   <div class="venda">
     <section>${prods.length ? `<div class="tiles">${prods.map(p => { const q = st.itens[p.id] || 0;
-      return `<button type="button" class="tile ${q ? 'on' : ''} ${p.estoque <= 0 ? 'zero' : ''}" data-act="v-add" data-id="${p.id}">
-        <span class="tile-n">${esc(p.nome)}</span><span class="tile-m">${esc(p.embalagem)} · ${p.estoque > 0 ? fq(p.estoque) + ' em estoque' : 'sem estoque'}</span>
+      const d = dispDe(p), cb = isCombo(p), eco = cb ? comboNormal(p) - p.preco : 0;
+      return `<button type="button" class="tile ${q ? 'on' : ''} ${d <= 0 ? 'zero' : ''} ${cb ? 'combo' : ''}" data-act="v-add" data-id="${p.id}">
+        ${cb ? '<span class="tile-tag">Combo</span>' : ''}<span class="tile-n">${esc(p.nome)}</span>
+        ${cb ? `<span class="tile-m">${p.itens.map(c => { const b = prodById(c.produtoId); return c.qtd + '× ' + esc(b ? b.nome.replace(/^Farofa de /, '') : '?'); }).join(' + ')}</span>${eco > 0 ? `<span class="tile-m ok">Economize ${brl(eco)}</span>` : ''}` : ''}
+        <span class="tile-m">${cb ? '' : esc(p.embalagem) + ' · '}${d > 0 ? fq(d) + (cb ? ' disponíveis' : ' em estoque') : 'sem estoque'}</span>
         <span class="tile-p">${brl(p.preco)}</span>${q ? `<span class="tile-q">${q}</span>` : ''}</button>`; }).join('')}</div>`
       : vazio('Nenhum produto ativo. Cadastre em Área administrativa › Produtos.')}</section>
     <aside class="v-cart">
       <h3>Itens</h3>
       ${linhas.length ? `<ul class="cart">${linhas.map(({ p, q }) => `<li>
-        <div class="c-n">${esc(p.nome)}<small>${brl(p.preco)} cada</small></div>
+        <div class="c-n">${esc(p.nome)}<small>${brl(p.preco)} cada${isCombo(p) ? ' · combo' : ''}</small></div>
         <div class="qty"><button type="button" data-act="v-dec" data-id="${p.id}" aria-label="Diminuir">−</button><span>${q}</span><button type="button" data-act="v-inc" data-id="${p.id}" aria-label="Aumentar">+</button></div>
         <div class="c-t">${brl(p.preco * q)}</div></li>`).join('')}</ul>` : `<p class="muted small" style="margin:0 0 14px">Toque em um produto para adicionar.</p>`}
+      <div class="v-sec">
+        <div class="lblrow"><span>Desconto</span><span class="err" id="v-desc-err">${esc(dsc.erro)}</span></div>
+        <div class="desc-row">
+          <div class="seg"><button type="button" class="${dt === 'valor' ? 'on' : ''}" data-act="v-dtipo" data-t="valor">R$</button><button type="button" class="${dt === 'pct' ? 'on' : ''}" data-act="v-dtipo" data-t="pct">%</button></div>
+          <input id="v-desc" inputmode="decimal" placeholder="${dt === 'pct' ? '0' : '0,00'}" value="${esc(st.desc || '')}" data-input="v-desc" aria-label="Valor do desconto" autocomplete="off">
+        </div>
+        <div class="qchips">${['5','10','15'].map(v => `<button type="button" class="btn sm ${dt === 'pct' && st.desc === v ? 'primary' : ''}" data-act="v-dq" data-v="${v}">${v}%</button>`).join('')}${st.desc ? '<button type="button" class="btn sm" data-act="v-dq" data-v="">Sem desconto</button>' : ''}</div>
+      </div>
       <div class="v-sec">
         <div class="lblrow"><span>Cliente (opcional)</span><button type="button" class="link" data-act="v-novo-cli">Novo cliente</button></div>
         <select data-change="v-cli" aria-label="Cliente"><option value="">Sem cliente</option>${clientes.map(c => `<option value="${c.id}" ${c.id === st.cli ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>
@@ -756,8 +895,9 @@ function vVenda(){
         <div class="chips pay">${['Pix','Dinheiro','Cartão','Fiado'].map(p => `<button type="button" class="chipb ${st.pag === p ? 'on' : ''}" data-act="v-pag" data-p="${p}">${ic(PAY_IC[p])}<span>${p}</span></button>`).join('')}</div>
       </div>
       <div class="v-err" role="alert">${esc(ui.vErr)}</div>
+      <div class="v-lines" id="v-lines" ${dsc.dv > 0 ? '' : 'hidden'}><span>Subtotal ${brl(sub)}</span><span class="ok">Desconto −${brl(dsc.dv)}</span></div>
       <div class="v-bar">
-        <div class="v-total"><span>Total</span><strong>${brl(total)}</strong></div>
+        <div class="v-total"><span>Total</span><strong id="v-total">${brl(total)}</strong></div>
         <button type="button" class="btn primary xl" data-act="v-ok">Confirmar venda</button>
       </div>
     </aside>
@@ -778,7 +918,7 @@ function vDespesa(){
 }
 
 function vEstoqueRapido(){
-  const prods = S.produtos.filter(p => p.ativo).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const prods = S.produtos.filter(p => p.ativo && !isCombo(p)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const ins = [...S.insumos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const li = x => { const low = x.estoque < x.minimo;
     return `<li class="${low ? 'low' : ''}"><div><strong>${esc(x.nome)}</strong>${low ? '<div class="small bad">Abaixo do mínimo</div>' : ''}</div>
@@ -830,7 +970,7 @@ function aPainel(){
   const vs = vendasAtivas().filter(v => inR(dkey(v.data), a, b));
   const ds = S.despesas.filter(d => inR(d.data, a, b));
   const fat = sum(vs, v => v.total), desp = sum(ds, d => d.valor), luc = fat - desp;
-  const ativos = S.produtos.filter(p => p.ativo);
+  const ativos = S.produtos.filter(p => p.ativo && !isCombo(p));
   const qtd = sum(ativos, p => p.estoque);
   const alertas = itensBaixos();
   const top = {};
@@ -937,7 +1077,7 @@ function aVendas(){
       esc(nomeCliente(v)) || '<span class="muted">—</span>',
       v.itens.map(i => `${i.qtd} × ${esc(i.nome)}`).join('<br>'),
       esc(v.pagamento),
-      `<span class="strike">${brl(v.total)}</span>`,
+      `<span class="strike">${brl(v.total)}</span>${v.desconto ? `<span class="sub">desconto ${brl(v.desconto)}${v.descontoInfo && v.descontoInfo !== 'valor' ? ' (' + esc(v.descontoInfo) + ')' : ''}</span>` : ''}`,
       v.cancelada ? '<span class="tag">Cancelada</span>' : `<button type="button" class="btn sm danger" data-act="venda-cancel" data-id="${v.id}">Cancelar</button>`
     ] }))) + (list.length > shown.length ? `<p class="note">Mostrando ${shown.length} de ${list.length}. Use o filtro de período para refinar.</p>` : '')
   : vazio(S.vendas.length ? 'Nenhuma venda neste período ou busca.' : 'Nenhuma venda registrada. Clique em Nova venda.'));
@@ -1028,15 +1168,19 @@ function aProdutos(){
   const q = norm(ui.f.produtos.q);
   let list = [...S.produtos].sort((a, b) => (b.ativo - a.ativo) || a.nome.localeCompare(b.nome, 'pt-BR'));
   if (q) list = list.filter(p => norm(p.nome + ' ' + p.categoria).includes(q));
-  return secHead('Produtos', `<button type="button" class="btn primary" data-act="prod-novo">Novo produto</button>`) +
+  return secHead('Produtos', `<button type="button" class="btn" data-act="combo-novo">Novo combo</button><button type="button" class="btn primary" data-act="prod-novo">Novo produto</button>`) +
   `<div class="toolbar">${searchBox('produtos', 'Buscar produto ou categoria')}</div>` +
   (list.length ? table(
     [{ l:'Produto', c:'prim' }, { l:'Categoria' }, { l:'Embalagem' }, { l:'Preço', c:'num' }, { l:'Custo', c:'num' }, { l:'Margem', c:'num' }, { l:'Status' }, { l:'', c:'acts' }],
-    list.map(p => { const m = margemDe(p.preco, p.custo);
-      return { cls:p.ativo ? '' : 'off', cells:[
-        esc(p.nome), esc(p.categoria) || '<span class="muted">—</span>', esc(p.embalagem), brl(p.preco), brl(p.custo),
+    list.map(p => { const cb = isCombo(p), c = custoDe(p), m = margemDe(p.preco, c);
+      const venceu = cb && !comboValido(p);
+      const nomeCell = cb
+        ? `${esc(p.nome)} <span class="tag">Combo</span><span class="sub">${p.itens.map(i => { const b = prodById(i.produtoId); return i.qtd + '× ' + esc(b ? b.nome : '?'); }).join(' + ')} · normal ${brl(comboNormal(p))}${p.validade ? ' · até ' + fmtD(p.validade) : ''}</span>`
+        : esc(p.nome);
+      return { cls:p.ativo && !venceu ? '' : 'off', cells:[
+        nomeCell, esc(p.categoria) || '<span class="muted">—</span>', esc(p.embalagem), brl(p.preco), brl(c),
         `<span class="${m > 0 ? 'ok' : 'bad'}" style="font-weight:600">${pct(m)}</span>`,
-        p.ativo ? '<span class="tag ok">Ativo</span>' : '<span class="tag">Inativo</span>',
+        venceu ? '<span class="tag">Encerrado</span>' : p.ativo ? '<span class="tag ok">Ativo</span>' : '<span class="tag">Inativo</span>',
         `<button type="button" class="btn sm" data-act="prod-edit" data-id="${p.id}">Editar</button><button type="button" class="btn sm danger" data-act="prod-del" data-id="${p.id}">Excluir</button>`
       ] }; }))
   : vazio(S.produtos.length ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado. Clique em Novo produto.'));
@@ -1057,7 +1201,8 @@ function abrirProduto(p){
     <div class="grid2">${field('Preço de venda (R$)', 'preco', `<input name="preco" inputmode="decimal" value="${money(p && p.preco)}" placeholder="0,00">`)}
     ${field('Custo (R$)', 'custo', `<input name="custo" inputmode="decimal" value="${money(p && p.custo)}" placeholder="0,00">`)}</div>
     <div class="calc two" id="pm"></div>` +
-    chipsField('Status', 'status', [['ativo','Ativo'], ['inativo','Inativo']], p && !p.ativo ? 'inativo' : 'ativo', 'sm'),
+    chipsField('Status', 'status', [['ativo','Ativo'], ['inativo','Inativo']], p && !p.ativo ? 'inativo' : 'ativo', 'sm') +
+    (p ? '' : `<p class="small muted" style="margin:0 0 14px">Para vender produtos juntos com preço promocional, <button type="button" class="link" data-act="combo-novo">crie um combo</button>.</p>`),
     onOpen:calcMargemForm, onInput:calcMargemForm,
     onSubmit:form => {
       const e = {}, nome = val(form, 'nome'), embalagem = val(form, 'embalagem'), pt = val(form, 'preco'), ct = val(form, 'custo');
@@ -1074,6 +1219,61 @@ function abrirProduto(p){
     } });
 }
 
+/* ---------- Combo promocional ---------- */
+function cbRow(it = {}){
+  const prods = S.produtos.filter(p => !isCombo(p)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  return `<div class="cb"><select class="cb-p" aria-label="Produto"><option value="">Escolha o produto</option>${prods.map(p => `<option value="${p.id}" ${p.id === it.produtoId ? 'selected' : ''}>${esc(p.nome)}${p.ativo ? '' : ' (inativo)'} · ${brl(p.preco)}</option>`).join('')}</select>
+    <input class="cb-q" inputmode="numeric" aria-label="Quantidade" value="${it.qtd || 1}">
+    <span class="cb-v"></span><button type="button" class="x" data-act="cb-del" aria-label="Remover produto">${ICON.x}</button></div>`;
+}
+const lerCombo = form => [...form.querySelectorAll('.cb')].map(r => ({ el:r, produtoId:r.querySelector('.cb-p').value, qt:r.querySelector('.cb-q').value.trim() })).map(x => ({ ...x, qtd:num(x.qt) }));
+function calcCombo(form){
+  let normal = 0, custo = 0;
+  lerCombo(form).forEach(r => {
+    const p = prodById(r.produtoId), c = r.el.querySelector('.cb-v');
+    if (!p || !(r.qtd > 0)){ c.textContent = ''; return; }
+    normal += p.preco * r.qtd; custo += p.custo * r.qtd; c.textContent = brl(p.preco * r.qtd);
+  });
+  const preco = num(val(form, 'preco')), eco = normal - preco, tem = preco > 0;
+  form.querySelector('#cb-sum').innerHTML =
+    `<div><span>Preço normal</span><strong>${brl(normal)}</strong></div>
+     <div><span>Preço do combo</span><strong>${tem ? brl(preco) : '—'}</strong></div>
+     <div><span>Cliente economiza</span><strong class="${tem ? (eco > 0 ? 'ok' : 'bad') : ''}">${tem ? (eco > 0 ? brl(eco) + ' (' + pct(eco / normal * 100) + ')' : 'sem desconto') : '—'}</strong></div>
+     <div><span>Sua margem</span><strong class="${tem ? (preco - custo > 0 ? 'ok' : 'bad') : ''}">${tem ? pct(margemDe(preco, custo)) : '—'}</strong></div>`;
+}
+function abrirCombo(p){
+  if (!S.produtos.some(x => !isCombo(x))) return toast('Cadastre produtos antes de criar um combo.', true);
+  const rows = p ? p.itens : [{}, {}];
+  openModal({ title:p ? 'Editar combo' : 'Novo combo promocional', wide:true, body:
+    field('Nome do combo', 'nome', `<input name="nome" value="${esc(p ? p.nome : '')}" maxlength="80" placeholder="Combo Trio da Jake" autocomplete="off">`) +
+    `<div class="lblrow" style="margin-bottom:8px"><span>Produtos do combo</span><span class="err" data-err="itens"></span></div>
+     <div class="cb-head"><span>Produto</span><span>Qtd</span><span style="text-align:right">Preço normal</span><span></span></div>
+     <div id="cb-rows">${rows.map(cbRow).join('')}</div>
+     <button type="button" class="btn sm" data-act="cb-add" style="margin-bottom:14px">Adicionar produto</button>
+     <div class="grid2">${field('Preço promocional (R$)', 'preco', `<input name="preco" inputmode="decimal" value="${money(p && p.preco)}" placeholder="0,00" autocomplete="off">`)}
+     ${field('Válido até (opcional)', 'validade', `<input type="date" name="validade" value="${(p && p.validade) || ''}">`, 'Depois dessa data o combo sai da tela de venda.')}</div>
+     <div class="calc" id="cb-sum" style="margin:0 0 14px"></div>` +
+    chipsField('Status', 'status', [['ativo','Ativo'], ['inativo','Inativo']], p && !p.ativo ? 'inativo' : 'ativo', 'sm'),
+    onOpen:form => { calcCombo(form); if (matchMedia('(pointer:fine)').matches) form.elements.nome.focus(); },
+    onInput:calcCombo,
+    onSubmit:form => {
+      const e = {}, nome = val(form, 'nome'), pt = val(form, 'preco'), preco = num(pt), validade = val(form, 'validade');
+      if (!nome) e.nome = 'Informe o nome.';
+      else if (S.produtos.some(x => x !== p && norm(x.nome) === norm(nome))) e.nome = 'Já existe um produto com esse nome.';
+      const rows = lerCombo(form).filter(r => r.produtoId);
+      if (!rows.length) e.itens = 'Escolha os produtos do combo.';
+      else if (rows.some(r => !Number.isInteger(r.qtd) || r.qtd < 1)) e.itens = 'Quantidade inteira, a partir de 1.';
+      else if (new Set(rows.map(r => r.produtoId)).size !== rows.length) e.itens = 'Produto repetido. Aumente a quantidade.';
+      else if (sum(rows, r => r.qtd) < 2) e.itens = 'O combo precisa de pelo menos 2 unidades.';
+      if (!(preco > 0)) e.preco = pt ? 'Valor inválido.' : 'Informe o preço.';
+      if (showErrs(form, e)) return false;
+      const itens = rows.map(r => ({ produtoId:r.produtoId, qtd:r.qtd }));
+      const dados = { tipo:'combo', nome, categoria:'Combo', embalagem:`${sum(itens, i => i.qtd)} itens`, preco:r2(preco), ativo:val(form, 'status') !== 'inativo', itens, validade };
+      if (p) Object.assign(p, dados); else S.produtos.push({ id:uid(), ...dados, custo:0, estoque:0, minimo:0, unidade:'un' });
+      save(); toast(p ? 'Combo atualizado.' : 'Combo criado. Ele já aparece na tela de venda.'); render();
+    } });
+}
+
 /* ---------- Estoque ---------- */
 function aEstoque(){
   const t = ui.estTab, q = norm(ui.f.estoque.q);
@@ -1082,7 +1282,7 @@ function aEstoque(){
   const acts = (kind, x) => `<button type="button" class="btn sm" data-act="mov" data-k="${kind}" data-id="${x.id}" data-t="entrada">Entrada</button><button type="button" class="btn sm" data-act="mov" data-k="${kind}" data-id="${x.id}" data-t="saida">Saída</button><button type="button" class="btn sm" data-act="${kind === 'produto' ? 'estp-edit' : 'ins-edit'}" data-id="${x.id}">Editar</button>`;
   const status = x => x.estoque < x.minimo ? '<span class="tag bad">Abaixo</span>' : '<span class="tag ok">OK</span>';
   if (t === 'produtos'){
-    let list = [...S.produtos].sort((a, b) => (b.ativo - a.ativo) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    let list = S.produtos.filter(p => !isCombo(p)).sort((a, b) => (b.ativo - a.ativo) || a.nome.localeCompare(b.nome, 'pt-BR'));
     if (q) list = list.filter(p => norm(p.nome).includes(q));
     body = list.length ? table(
       [{ l:'Produto', c:'prim' }, { l:'Unidade' }, { l:'Atual', c:'num' }, { l:'Mínimo', c:'num' }, { l:'Situação' }, { l:'', c:'acts' }],
@@ -1251,7 +1451,7 @@ function calcFicha(form, ev){
      <div><span>Preço atual</span><strong class="${p && rend > 0 ? (p.preco >= sug ? 'ok' : 'bad') : ''}">${p ? brl(p.preco) : '—'}</strong></div>`;
 }
 function abrirFicha(f){
-  const prods = [...S.produtos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const prods = S.produtos.filter(p => !isCombo(p)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const rows = f && f.ingredientes.length ? f.ingredientes : [{}, {}, {}];
   openModal({ title:f ? 'Editar ficha técnica' : 'Nova ficha técnica', wide:true, body:
     `<div class="grid2">${field('Produto', 'produtoId', `<select name="produtoId"><option value="">Escolha o produto</option>${prods.map(p => `<option value="${p.id}" ${f && f.produtoId === p.id ? 'selected' : ''}>${esc(p.nome)}${p.ativo ? '' : ' (inativo)'}</option>`).join('')}</select>`)}
@@ -1420,6 +1620,11 @@ const A = {
   'v-add': el => vAdj(el.dataset.id, 1),
   'v-inc': el => vAdj(el.dataset.id, 1),
   'v-dec': el => vAdj(el.dataset.id, -1),
+  'v-dtipo': el => { ui.venda.dtipo = el.dataset.t; render(); },
+  'v-dq': el => { ui.venda.desc = el.dataset.v; if (el.dataset.v) ui.venda.dtipo = 'pct'; render(); },
+  'combo-novo': () => abrirCombo(null),
+  'cb-add': el => { const form = el.closest('form'); form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); const r = form.querySelectorAll('.cb'); r[r.length - 1].querySelector('select').focus(); calcCombo(form); },
+  'cb-del': el => { const form = el.closest('form'); el.closest('.cb').remove(); if (!form.querySelector('.cb')) form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); calcCombo(form); },
   'v-pag': el => { ui.venda.pag = el.dataset.p; if (ui.vErr) ui.vErr = ''; render(); },
   'v-novo-cli': () => abrirCliente(null, c => { ui.venda.cli = c.id; }),
   'v-ok': () => {
@@ -1427,15 +1632,20 @@ const A = {
     const linhas = Object.entries(st.itens).map(([id, q]) => ({ p:prodById(id), q })).filter(x => x.p && x.q > 0);
     const fail = m => { ui.vErr = m; render(); };
     if (!linhas.length) return fail('Adicione pelo menos um produto.');
-    for (const { p, q } of linhas) if (q > p.estoque) return fail(`${p.nome}: só ${fq(p.estoque)} em estoque.`);
+    const fl = faltas(st.itens); if (fl.length) return fail(faltaMsg(fl[0]));
+    const { sub, dsc } = vendaCalc();
+    if (dsc.erro) return fail('Desconto: ' + dsc.erro.charAt(0).toLowerCase() + dsc.erro.slice(1));
     if (!st.pag) return fail('Escolha a forma de pagamento.');
     if (st.pag === 'Fiado' && !st.cli) return fail('Venda fiado precisa de cliente.');
     const cli = cliById(st.cli), numV = S.seq++;
     const v = { id:uid(), num:numV, data:new Date().toISOString(), clienteId:cli ? cli.id : '', clienteNome:cli ? cli.nome : '',
-      itens:linhas.map(({ p, q }) => ({ produtoId:p.id, nome:p.nome, qtd:q, preco:p.preco })), pagamento:st.pag, cancelada:false };
-    v.total = r2(sum(v.itens, i => i.qtd * i.preco));
+      itens:linhas.map(({ p, q }) => ({ produtoId:p.id, nome:p.nome, qtd:q, preco:p.preco,
+        ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) })),
+      pagamento:st.pag, cancelada:false };
+    v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv);
+    if (v.desconto) v.descontoInfo = st.dtipo === 'pct' ? fq(num(st.desc)) + '%' : 'valor';
     S.vendas.push(v);
-    linhas.forEach(({ p, q }) => { p.estoque = r3(p.estoque - q); mov('produto', p, 'saida', q, `Venda #${n4(numV)}`); });
+    Object.entries(demanda(st.itens)).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Venda #${n4(numV)}`); });
     save();
     ui.venda = { itens:{}, cli:'', pag:'' }; ui.vErr = '';
     toast(`Venda #${n4(numV)} registrada · ${brl(v.total)}`);
@@ -1445,7 +1655,12 @@ const A = {
     const v = S.vendas.find(x => x.id === el.dataset.id); if (!v || v.cancelada) return;
     if (!await confirmar(`Cancelar a venda #${n4(v.num)} de ${brl(v.total)}? Os itens voltam para o estoque.`, 'Cancelar venda', 'Cancelar venda')) return;
     v.cancelada = true; v.canceladaEm = new Date().toISOString();
-    v.itens.forEach(it => { const p = prodById(it.produtoId); if (p){ p.estoque = r3(p.estoque + it.qtd); mov('produto', p, 'entrada', it.qtd, `Estorno da venda #${n4(v.num)}`); } });
+    const volta = {};
+    v.itens.forEach(it => {
+      if (it.combo) it.combo.forEach(c => volta[c.produtoId] = (volta[c.produtoId] || 0) + c.qtd * it.qtd);
+      else volta[it.produtoId] = (volta[it.produtoId] || 0) + it.qtd;
+    });
+    Object.entries(volta).forEach(([id, q]) => { const p = prodById(id); if (p && !isCombo(p)){ p.estoque = r3(p.estoque + q); mov('produto', p, 'entrada', q, `Estorno da venda #${n4(v.num)}`); } });
     save(); toast('Venda cancelada. Estoque estornado.'); render();
   },
   'per': el => { ui.f[el.dataset.sec].p = el.dataset.p; render(); },
@@ -1464,9 +1679,11 @@ const A = {
     S.clientes = S.clientes.filter(x => x !== c); save(); toast('Cliente excluído.'); render();
   },
   'prod-novo': () => abrirProduto(null),
-  'prod-edit': el => abrirProduto(prodById(el.dataset.id)),
+  'prod-edit': el => { const p = prodById(el.dataset.id); if (isCombo(p)) abrirCombo(p); else abrirProduto(p); },
   'prod-del': async el => {
     const p = prodById(el.dataset.id); if (!p) return;
+    const emCombos = S.produtos.filter(x => isCombo(x) && x.itens.some(i => i.produtoId === p.id));
+    if (emCombos.length) return toast(`${p.nome} faz parte de ${emCombos.length} ${pl(emCombos.length, 'combo', 'combos')}. Tire dos combos ou marque como inativo.`, true);
     const nf = S.fichas.filter(f => f.produtoId === p.id).length;
     if (!await confirmar(`Excluir o produto ${esc(p.nome)}?${nf ? ` ${nf} ${pl(nf, 'ficha técnica ligada a ele também será excluída', 'fichas técnicas ligadas a ele também serão excluídas')}.` : ''} As vendas antigas continuam no histórico. Se só parou de vender, prefira marcar como inativo.`, 'Excluir', 'Excluir produto')) return;
     S.produtos = S.produtos.filter(x => x !== p); S.fichas = S.fichas.filter(f => f.produtoId !== p.id);
@@ -1532,12 +1749,14 @@ const A = {
 function vAdj(id, d){
   const p = prodById(id); if (!p) return;
   const q = (ui.venda.itens[id] || 0) + d;
-  if (d > 0 && q > p.estoque){ ui.vErr = p.estoque > 0 ? `${p.nome}: só ${fq(p.estoque)} em estoque.` : `${p.nome} está sem estoque.`; }
+  const fl = d > 0 ? faltas(Object.assign({}, ui.venda.itens, { [id]:q })) : [];
+  if (fl.length){ ui.vErr = faltaMsg(fl[0]); }
   else { if (q > 0) ui.venda.itens[id] = q; else delete ui.venda.itens[id]; ui.vErr = ''; }
   render();
 }
 const INP = {
   q: el => { ui.f[el.dataset.sec].q = el.value; render(); },
+  'v-desc': el => { ui.venda.desc = el.value; updVendaTotais(); },
   tel: el => { const v = maskTel(el.value); if (v !== el.value) el.value = v; }
 };
 const CHG = {
