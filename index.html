@@ -441,6 +441,16 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .act-t{font-size:16px}
 }
 
+/* Fiado e Carteira */
+.hero-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:640px){ .hero-row.four{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.hd-delta{margin:0 6px 6px 0;color:inherit;text-decoration:none}
+.hd-delta.fiado i{background:var(--gd);box-shadow:0 0 0 3px rgba(201,138,43,.35)}
+.fiado-note{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(201,138,43,.14);font-size:13px;line-height:1.4}
+.fiado-note svg{width:20px;height:20px;flex:none;margin-top:1px}
+.tbl .acts a.btn+.btn{margin-left:4px}
+.tbl a.sub{text-decoration:none}
+
 /* Desconto e combos */
 .desc-row{display:flex;gap:8px;align-items:center}
 .desc-row .seg{flex:none}
@@ -548,6 +558,7 @@ const IP = {
   dinheiro:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   cartao:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
   fiado:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h4"/>',
+  carteira:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v2.5"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h2.5"/>',
   'h-venda':'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M12 11.5v5M9.5 14h5"/>',
   'h-desp':'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 7.5h6"/><path d="M9.5 12.5h5"/>',
   'h-estoque':'<path d="M7.5 3h9v3.2h-9z"/><path d="M6.5 6.2h11v12.3A2.5 2.5 0 0 1 15 21H9a2.5 2.5 0 0 1-2.5-2.5V6.2z"/><path d="M6.5 11h11"/><path d="M9.5 14.5h.01M12 16h.01M14.5 14.5h.01"/>',
@@ -661,6 +672,15 @@ function seed(){
   }
   s.vendas.sort((a, b) => a.data.localeCompare(b.data));
   s.vendas.forEach(v => v.num = s.seq++);
+  // Fiados antigos do exemplo já foram pagos; os das últimas semanas ficam em aberto na Carteira.
+  const limFiado = now.getTime() - 20 * 86400000;
+  s.vendas.forEach(v => {
+    v.pagamentos = [];
+    if (v.pagamento === 'Fiado' && new Date(v.data).getTime() < limFiado){
+      const d = new Date(new Date(v.data).getTime() + 6 * 86400000);
+      v.pagamentos.push({ id:uid(), data:dkey(d), valor:v.total, forma:'Pix', registrado:d.toISOString() });
+    }
+  });
   const canc = s.vendas[s.vendas.length - 6]; if (canc){ canc.cancelada = true; canc.canceladaEm = canc.data; }
   s.produtos.push({ id:uid(), tipo:'combo', nome:'Combo Trio da Jake', categoria:'Combo', embalagem:'3 itens', preco:42, custo:0,
     ativo:true, estoque:0, minimo:0, unidade:'un', validade:'', itens:[{ produtoId:pb.id, qtd:1 }, { produtoId:pc.id, qtd:1 }, { produtoId:pa.id, qtd:1 }] });
@@ -756,6 +776,22 @@ function updVendaTotais(){
   if (e) e.textContent = dsc.erro;
 }
 
+/* Fiado: fica na Carteira e só vira faturamento quando recebe baixa */
+const isFiado = v => v.pagamento === 'Fiado';
+const pagoDe = v => r2(sum(v.pagamentos || [], p => p.valor));
+const saldoDe = v => isFiado(v) ? Math.max(0, r2(v.total - pagoDe(v))) : 0;
+const fiadosAbertos = () => S.vendas.filter(v => !v.cancelada && isFiado(v) && saldoDe(v) > 0);
+// Tudo o que entrou de dinheiro: vendas à vista na data da venda e baixas de fiado na data da baixa.
+function recebimentos(){
+  const out = [];
+  for (const v of S.vendas){
+    if (v.cancelada) continue;
+    if (!isFiado(v)) out.push({ k:dkey(v.data), valor:v.total, venda:v, forma:v.pagamento, fiado:false });
+    else (v.pagamentos || []).forEach(p => out.push({ k:p.data, valor:p.valor, venda:v, forma:p.forma, fiado:true, pag:p }));
+  }
+  return out;
+}
+
 const sugerido = c => { const m = (S.config.margem || 0) / 100; return m < 1 ? c / (1 - m) : c; };
 const margemDe = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : NaN;
 
@@ -764,7 +800,7 @@ const margemDe = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : N
    ========================================================= */
 const ui = { venda:{ itens:{}, cli:'', pag:'' }, vErr:'', retorno:'#/', estTab:'produtos', f:{} };
 ['painel','vendas','despesas'].forEach(s => ui.f[s] = { p:'mes', ini:hoje().slice(0, 8) + '01', fim:hoje(), q:'' });
-['clientes','produtos','estoque','fichas'].forEach(s => ui.f[s] = { q:'' });
+['clientes','produtos','estoque','fichas','carteira'].forEach(s => ui.f[s] = { q:'' });
 
 function range(f){
   const h = hoje();
@@ -820,12 +856,14 @@ function perFilter(sec, comTudo){
 function vHome(){
   const h = hoje();
   const vh = vendasAtivas().filter(v => dkey(v.data) === h);
-  const fat = sum(vh, v => v.total), desp = sum(S.despesas.filter(d => d.data === h), d => d.valor), luc = fat - desp;
+  const rec = recebimentos();
+  const fat = sum(rec.filter(r => r.k === h), r => r.valor), desp = sum(S.despesas.filter(d => d.data === h), d => d.valor), luc = fat - desp;
+  const fiadoHoje = sum(vh.filter(isFiado), v => v.total);
   const ont = new Date(); ont.setDate(ont.getDate() - 1);
-  const fatOntem = sum(vendasAtivas().filter(v => dkey(v.data) === dkey(ont)), v => v.total);
+  const fatOntem = sum(rec.filter(r => r.k === dkey(ont)), r => r.valor);
   const dif = fat - fatOntem;
   const dia = new Intl.DateTimeFormat('pt-BR', { day:'numeric', month:'long' }).format(new Date());
-  const delta = !fat && !fatOntem ? '<span class="hd-delta">Nenhuma venda ainda hoje</span>'
+  const delta = !fat && !fatOntem ? (vh.length ? '' : '<span class="hd-delta">Nenhuma venda ainda hoje</span>')
     : Math.abs(dif) < 0.005 ? '<span class="hd-delta">Igual a ontem</span>'
     : `<span class="hd-delta ${dif < 0 ? 'neg' : ''}"><i></i>${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ontem</span>`;
   const baixos = itensBaixos().length;
@@ -835,9 +873,9 @@ function vHome(){
     <header class="home-top">${logoHtml()}<h1>${esc(S.config.nome)}</h1></header>
     <div class="home-main">
       <section class="hero-day" aria-label="Resumo de hoje">
-        <p class="hd-k">Vendido hoje, ${dia}</p>
+        <p class="hd-k">Faturado hoje, ${dia}</p>
         <div class="hd-val">${brl(fat)}</div>
-        ${delta}
+        ${delta}${fiadoHoje ? `<a class="hd-delta fiado" href="#/admin/carteira"><i></i>${brl(fiadoHoje)} em fiado, na Carteira</a>` : ''}
         <div class="hd-stats">
           <div class="hd-stat"><span>Vendas</span><strong>${vh.length}</strong></div>
           <div class="hd-stat"><span>Despesas</span><strong class="${brl(desp).length > 11 ? 'long' : ''}">${brl(desp)}</strong></div>
@@ -894,6 +932,7 @@ function vVenda(){
         <div class="lblrow"><span>Pagamento</span></div>
         <div class="chips pay">${['Pix','Dinheiro','Cartão','Fiado'].map(p => `<button type="button" class="chipb ${st.pag === p ? 'on' : ''}" data-act="v-pag" data-p="${p}">${ic(PAY_IC[p])}<span>${p}</span></button>`).join('')}</div>
       </div>
+      ${st.pag === 'Fiado' ? `<p class="fiado-note">${ic('carteira')}<span>O valor fica na <strong>Carteira</strong> até ser pago e só entra no faturamento quando você der baixa.</span></p>` : ''}
       <div class="v-err" role="alert">${esc(ui.vErr)}</div>
       <div class="v-lines" id="v-lines" ${dsc.dv > 0 ? '' : 'hidden'}><span>Subtotal ${brl(sub)}</span><span class="ok">Desconto −${brl(dsc.dv)}</span></div>
       <div class="v-bar">
@@ -932,9 +971,9 @@ function vEstoqueRapido(){
 /* =========================================================
    Área administrativa
    ========================================================= */
-const SECS = [['painel','Painel'],['vendas','Vendas'],['despesas','Despesas'],['clientes','Clientes'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações']];
-const BNAV_MAIN = ['painel','vendas','estoque','produtos'];
-const BNAV_EXTRA = ['despesas','clientes','fichas','config'];
+const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações']];
+const BNAV_MAIN = ['painel','vendas','carteira','estoque'];
+const BNAV_EXTRA = ['produtos','despesas','clientes','fichas','config'];
 const secLabel = k => (SECS.find(s => s[0] === k) || ['', ''])[1];
 function abrirMais(){
   const sec = route().sec, root = document.getElementById('modal-root');
@@ -948,7 +987,7 @@ function abrirMais(){
   ov.querySelector('a').focus();
 }
 function vAdmin(sec){
-  const fn = { painel:aPainel, vendas:aVendas, despesas:aDespesas, clientes:aClientes, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
+  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, despesas:aDespesas, clientes:aClientes, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
   const c = S.config;
   const nav = SECS.map(([k, l]) => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}">${ic(k)}<span>${l}</span></a>`).join('');
   const bnav = `<nav class="bnav">${BNAV_MAIN.map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="bi">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
@@ -969,7 +1008,9 @@ function aPainel(){
   const f = ui.f.painel, [a, b] = range(f);
   const vs = vendasAtivas().filter(v => inR(dkey(v.data), a, b));
   const ds = S.despesas.filter(d => inR(d.data, a, b));
-  const fat = sum(vs, v => v.total), desp = sum(ds, d => d.valor), luc = fat - desp;
+  const recP = recebimentos().filter(r => inR(r.k, a, b));
+  const fat = sum(recP, r => r.valor), desp = sum(ds, d => d.valor), luc = fat - desp;
+  const aReceber = sum(fiadosAbertos(), saldoDe);
   const ativos = S.produtos.filter(p => p.ativo && !isCombo(p));
   const qtd = sum(ativos, p => p.estoque);
   const alertas = itensBaixos();
@@ -978,6 +1019,7 @@ function aPainel(){
   const topL = Object.entries(top).sort((x, y) => y[1].v - x[1].v).slice(0, 5);
   const lanc = vs.map(v => ({ sk:dkey(v.data) + ' ' + fmtDT(v.data).slice(-5), v }))
     .concat(ds.map(d => ({ sk:d.data + ' 00:00', d })))
+    .concat(recP.filter(r => r.fiado).map(r => ({ sk:r.k + ' ' + ((r.pag.registrado && dkey(r.pag.registrado) === r.k) ? fmtDT(r.pag.registrado).slice(-5) : '23:59'), p:r })))
     .sort((x, y) => y.sk.localeCompare(x.sk)).slice(0, 7);
   const row = (icon, icls, t, s, v) => `<li><span class="hico ${icls}">${ic(icon)}</span><div style="min-width:0"><div class="t">${t}</div><div class="s">${s}</div></div><span class="v">${v}</span></li>`;
   const nada = msg => `<p class="muted small" style="margin:0">${msg}</p>`;
@@ -986,7 +1028,8 @@ function aPainel(){
   <section class="phero" aria-label="Resumo do período">
     <div><div class="hero-k">Lucro do período</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div></div>
-    <div class="hero-row">
+    <div class="hero-row four">
+      <a class="hero-mini" href="#/admin/carteira" style="color:inherit;text-decoration:none"><span>A receber</span><strong>${brl(aReceber)}</strong><em>fiado em aberto</em></a>
       <div class="hero-mini"><span>Faturamento</span><strong>${brl(fat)}</strong><em>${vs.length} ${pl(vs.length, 'venda', 'vendas')}</em></div>
       <div class="hero-mini"><span>Despesas</span><strong>${brl(desp)}</strong><em>${ds.length} ${pl(ds.length, 'lançamento', 'lançamentos')}</em></div>
       <div class="hero-mini"><span>Em estoque</span><strong>${fq(qtd)}</strong><em>potes · ${ativos.length} ${pl(ativos.length, 'produto', 'produtos')}</em></div>
@@ -1003,7 +1046,8 @@ function aPainel(){
   <div class="cols" style="margin-top:16px">
     <div class="box"><div class="box-h"><h3>Últimos lançamentos</h3><a class="btn sm" href="#/admin/vendas">Ver vendas</a></div>
       ${lanc.length ? `<ul class="hist">${lanc.map(x => x.v
-        ? row('vendas', '', esc(nomeCliente(x.v)) || `Venda #${n4(x.v.num)}`, `${x.v.itens.map(i => i.qtd + '× ' + esc(i.nome.replace(/^Farofa de /, ''))).join(', ')} · ${esc(x.v.pagamento)} · ${fmtDT(x.v.data).slice(0, 5)}`, `<span class="ok">+${brl(x.v.total)}</span>`)
+        ? row('vendas', '', esc(nomeCliente(x.v)) || `Venda #${n4(x.v.num)}`, `${x.v.itens.map(i => i.qtd + '× ' + esc(i.nome.replace(/^Farofa de /, ''))).join(', ')} · ${esc(x.v.pagamento)} · ${fmtDT(x.v.data).slice(0, 5)}`, (isFiado(x.v) ? `<span class="muted">fiado ${brl(x.v.total)}</span>` : `<span class="ok">+${brl(x.v.total)}</span>`))
+        : x.p ? row('carteira', '', esc(nomeCliente(x.p.venda)) || `Venda #${n4(x.p.venda.num)}`, `Fiado recebido · ${esc(x.p.forma)} · ${fmtD(x.p.k).slice(0, 5)}`, `<span class="ok">+${brl(x.p.valor)}</span>`)
         : row(CAT_IC[x.d.categoria] || 'mais', 'd', esc(x.d.descricao), `${esc(x.d.categoria)} · ${fmtD(x.d.data).slice(0, 5)}`, `<span class="bad">−${brl(x.d.valor)}</span>`)).join('')}</ul>`
         : nada('Nenhum lançamento no período.')}</div>
     <div class="box"><div class="box-h"><h3>Estoque abaixo do mínimo</h3>${alertas.length ? `<a class="btn sm" href="#/admin/estoque">Ver estoque</a>` : ''}</div>
@@ -1029,7 +1073,7 @@ function chart6m(){
   for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     meses.push({ k:d.getFullYear() + '-' + pad(d.getMonth() + 1), l:MES[d.getMonth()] + (d.getMonth() === 0 || i === 5 ? '/' + String(d.getFullYear()).slice(2) : ''), f:0, d:0 }); }
   const idx = Object.fromEntries(meses.map((m, i) => [m.k, i]));
-  vendasAtivas().forEach(v => { const k = dkey(v.data).slice(0, 7); if (k in idx) meses[idx[k]].f += v.total; });
+  recebimentos().forEach(r => { const k = r.k.slice(0, 7); if (k in idx) meses[idx[k]].f += r.valor; });
   S.despesas.forEach(d => { const k = d.data.slice(0, 7); if (k in idx) meses[idx[k]].d += d.valor; });
   const max = Math.max(1, ...meses.map(m => Math.max(m.f, m.d)));
   const step = niceStep(max / 4), top = Math.ceil(max / step) * step;
@@ -1068,7 +1112,7 @@ function aVendas(){
   const shown = list.slice(0, 300);
   return secHead('Vendas', `<a class="btn primary" href="#/venda" data-act="nova-venda">Nova venda</a>`) +
   `<div class="toolbar">${perFilter('vendas', true)}${searchBox('vendas', 'Buscar cliente, produto, pagamento')}</div>
-  <p class="resumo">${ativas.length} ${pl(ativas.length, 'venda', 'vendas')} · <strong>${brl(sum(ativas, v => v.total))}</strong>${nc ? ` · ${nc} ${pl(nc, 'cancelada', 'canceladas')}` : ''}</p>` +
+  <p class="resumo">${ativas.length} ${pl(ativas.length, 'venda', 'vendas')} · <strong>${brl(sum(ativas.filter(v => !isFiado(v)), v => v.total))}</strong> à vista${ativas.some(isFiado) ? ` · ${brl(sum(ativas.filter(isFiado), v => v.total))} no fiado` : ''}${nc ? ` · ${nc} ${pl(nc, 'cancelada', 'canceladas')}` : ''}</p>` +
   (list.length ? table(
     [{ l:'Nº' }, { l:'Data' }, { l:'Cliente' }, { l:'Itens' }, { l:'Pagamento' }, { l:'Total', c:'num' }, { l:'', c:'acts' }],
     shown.map(v => ({ cls:v.cancelada ? 'off' : '', cells:[
@@ -1076,11 +1120,115 @@ function aVendas(){
       `<span class="tab">${fmtDT(v.data)}</span>`,
       esc(nomeCliente(v)) || '<span class="muted">—</span>',
       v.itens.map(i => `${i.qtd} × ${esc(i.nome)}`).join('<br>'),
-      esc(v.pagamento),
+      isFiado(v) && !v.cancelada ? `Fiado<span class="sub ${saldoDe(v) > 0 ? 'bad' : 'ok'}">${saldoDe(v) > 0 ? 'em aberto ' + brl(saldoDe(v)) : 'pago'}</span>` : esc(v.pagamento),
       `<span class="strike">${brl(v.total)}</span>${v.desconto ? `<span class="sub">desconto ${brl(v.desconto)}${v.descontoInfo && v.descontoInfo !== 'valor' ? ' (' + esc(v.descontoInfo) + ')' : ''}</span>` : ''}`,
       v.cancelada ? '<span class="tag">Cancelada</span>' : `<button type="button" class="btn sm danger" data-act="venda-cancel" data-id="${v.id}">Cancelar</button>`
     ] }))) + (list.length > shown.length ? `<p class="note">Mostrando ${shown.length} de ${list.length}. Use o filtro de período para refinar.</p>` : '')
   : vazio(S.vendas.length ? 'Nenhuma venda neste período ou busca.' : 'Nenhuma venda registrada. Clique em Nova venda.'));
+}
+
+/* ---------- Carteira (fiado) ---------- */
+const chaveCli = v => v.clienteId || ('n:' + (nomeCliente(v) || 'sem-cliente'));
+const diasDesde = k => Math.max(0, Math.round((new Date(hoje()) - new Date(k)) / 86400000));
+function cobrarLink(v, saldo){
+  const c = cliById(v.clienteId);
+  if (!c || !c.telefone) return '';
+  const msg = `Olá, ${c.nome.split(' ')[0]}! Aqui é da ${S.config.nome}. Passando para lembrar do seu saldo de ${brl(saldo)} em aberto. Obrigado!`;
+  return `<a class="btn sm" href="${wa(c.telefone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`;
+}
+function aCarteira(){
+  const t = ui.cartTab || 'abertos', q = norm(ui.f.carteira.q);
+  const abertos = fiadosAbertos();
+  const aReceber = sum(abertos, saldoDe);
+  const devedores = new Set(abertos.map(chaveCli)).size;
+  const mes = hoje().slice(0, 7);
+  const recFiado = recebimentos().filter(r => r.fiado);
+  const recMes = sum(recFiado.filter(r => r.k.slice(0, 7) === mes), r => r.valor);
+  const atrasado = sum(abertos.filter(v => diasDesde(dkey(v.data)) > 30), saldoDe);
+  const busca = v => !q || norm([nomeCliente(v), '#' + n4(v.num), ...v.itens.map(i => i.nome)].join(' ')).includes(q);
+  const tabs = `<div class="seg">${[['abertos', `Em aberto (${abertos.length})`], ['clientes', 'Por cliente'], ['recebidos', 'Recebidos']].map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="cart-tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (t === 'abertos'){
+    const list = abertos.filter(busca).sort((a, b) => a.data.localeCompare(b.data));
+    body = list.length ? table(
+      [{ l:'Data' }, { l:'Cliente', c:'prim' }, { l:'Itens' }, { l:'Total', c:'num' }, { l:'Pago', c:'num' }, { l:'Saldo', c:'num' }, { l:'', c:'acts' }],
+      list.map(v => { const d = diasDesde(dkey(v.data)), s = saldoDe(v);
+        return { cells:[
+          `<span class="tab">${fmtD(dkey(v.data))}</span><span class="sub ${d > 30 ? 'bad' : ''}">${d === 0 ? 'hoje' : d === 1 ? 'há 1 dia' : 'há ' + d + ' dias'}</span>`,
+          `${esc(nomeCliente(v)) || '<span class="muted">Sem cliente</span>'}<span class="sub">Venda #${n4(v.num)}</span>`,
+          `<span class="small">${v.itens.map(i => `${i.qtd} × ${esc(i.nome)}`).join('<br>')}</span>`,
+          brl(v.total), pagoDe(v) ? brl(pagoDe(v)) : '<span class="muted">—</span>', `<strong class="bad">${brl(s)}</strong>`,
+          `${cobrarLink(v, s)}<button type="button" class="btn sm primary" data-act="fiado-receber" data-id="${v.id}">Receber</button>`
+        ] }; }))
+      : vazio(abertos.length ? 'Nenhum fiado encontrado.' : 'Nenhum fiado em aberto. Vendas no fiado aparecem aqui até serem pagas.');
+  } else if (t === 'clientes'){
+    const grupos = {};
+    abertos.filter(busca).forEach(v => { const k = chaveCli(v); const g = grupos[k] || (grupos[k] = { k, vendas:[], saldo:0, antiga:v.data, nome:nomeCliente(v) });
+      g.vendas.push(v); g.saldo += saldoDe(v); if (v.data < g.antiga) g.antiga = v.data; });
+    const list = Object.values(grupos).sort((a, b) => b.saldo - a.saldo);
+    body = list.length ? table(
+      [{ l:'Cliente', c:'prim' }, { l:'Vendas em aberto', c:'num' }, { l:'Mais antiga' }, { l:'Saldo', c:'num' }, { l:'', c:'acts' }],
+      list.map(g => { const d = diasDesde(dkey(g.antiga));
+        return { cells:[
+          esc(g.nome) || '<span class="muted">Sem cliente</span>', String(g.vendas.length),
+          `<span class="tab">${fmtD(dkey(g.antiga))}</span><span class="sub ${d > 30 ? 'bad' : ''}">há ${d} ${pl(d, 'dia', 'dias')}</span>`,
+          `<strong class="bad">${brl(g.saldo)}</strong>`,
+          `${cobrarLink(g.vendas[0], g.saldo)}<button type="button" class="btn sm primary" data-act="fiado-receber-cli" data-k="${esc(g.k)}">Receber</button>`
+        ] }; }))
+      : vazio(abertos.length ? 'Nenhum cliente encontrado.' : 'Nenhum cliente com fiado em aberto.');
+  } else {
+    const list = recFiado.filter(r => busca(r.venda)).sort((a, b) => (b.k + (b.pag.registrado || '')).localeCompare(a.k + (a.pag.registrado || '')));
+    body = list.length ? table(
+      [{ l:'Data' }, { l:'Cliente', c:'prim' }, { l:'Venda' }, { l:'Forma' }, { l:'Valor', c:'num' }, { l:'', c:'acts' }],
+      list.slice(0, 300).map(r => ({ cells:[
+        `<span class="tab">${fmtD(r.k)}</span>`, esc(nomeCliente(r.venda)) || '<span class="muted">Sem cliente</span>',
+        `#${n4(r.venda.num)}<span class="sub">vendida em ${fmtD(dkey(r.venda.data))}</span>`, esc(r.forma), `<span class="ok" style="font-weight:600">${brl(r.valor)}</span>`,
+        `<button type="button" class="btn sm danger" data-act="fiado-desfazer" data-v="${r.venda.id}" data-p="${r.pag.id}">Desfazer</button>`
+      ] })))
+      : vazio('Nenhum fiado recebido ainda. Use Receber na aba Em aberto.');
+  }
+  return secHead('Carteira') +
+  `<section class="phero" aria-label="Resumo do fiado">
+    <div><div class="hero-k">A receber no fiado</div>
+      <div class="hero-v">${brl(aReceber)}${abertos.length ? `<span class="badge neg">${abertos.length} ${pl(abertos.length, 'venda', 'vendas')}</span>` : ''}</div></div>
+    <div class="hero-row">
+      <div class="hero-mini"><span>Clientes devendo</span><strong>${devedores}</strong><em>com saldo em aberto</em></div>
+      <div class="hero-mini"><span>Recebido no mês</span><strong>${brl(recMes)}</strong><em>já no faturamento</em></div>
+      <div class="hero-mini"><span>Há mais de 30 dias</span><strong>${brl(atrasado)}</strong><em>para cobrar</em></div>
+    </div>
+  </section>
+  <p class="note" style="margin:-4px 0 14px">Vendas no fiado ficam aqui e só entram no faturamento quando você dá baixa, na data do pagamento.</p>
+  <div class="toolbar">${tabs}${searchBox('carteira', 'Buscar cliente, produto ou nº da venda')}</div>` + body;
+}
+function abrirRecebimento(vendas){
+  vendas = vendas.filter(v => saldoDe(v) > 0); if (!vendas.length) return;
+  const saldo = r2(sum(vendas, saldoDe)), nome = nomeCliente(vendas[0]) || 'Sem cliente';
+  openModal({ title:'Receber fiado', submit:'Dar baixa', body:
+    `<div class="calc two" style="margin:0 0 14px"><div><span>${vendas.length > 1 ? vendas.length + ' vendas em aberto' : 'Venda #' + n4(vendas[0].num)}</span><strong>${esc(nome)}</strong></div>
+      <div><span>Saldo em aberto</span><strong class="bad">${brl(saldo)}</strong></div></div>
+     <div class="grid2">${field('Valor recebido (R$)', 'valor', `<input name="valor" inputmode="decimal" value="${money(saldo)}" autocomplete="off">`, 'Pode ser parcial.')}
+     ${field('Data do pagamento', 'data', `<input type="date" name="data" value="${hoje()}">`)}</div>` +
+    chipsField('Forma de pagamento', 'forma', [['Pix', 'Pix', 'pix'], ['Dinheiro', 'Dinheiro', 'dinheiro'], ['Cartão', 'Cartão', 'cartao']], 'Pix', 'sm') +
+    `<p class="small muted" style="margin:0 0 14px">${vendas.length > 1 ? 'O valor quita primeiro as vendas mais antigas. ' : ''}Ele entra no faturamento na data do pagamento.</p>`,
+    onSubmit:form => {
+      const e = {}, vt = val(form, 'valor'), valor = num(vt), data = val(form, 'data'), forma = val(form, 'forma');
+      if (!(valor > 0)) e.valor = vt ? 'Valor inválido.' : 'Informe o valor.';
+      else if (valor > saldo + 0.004) e.valor = `Maior que o saldo (${brl(saldo)}).`;
+      if (!data) e.data = 'Informe a data.';
+      if (!forma) e.forma = 'Escolha a forma.';
+      if (showErrs(form, e)) return false;
+      let resto = r2(valor);
+      [...vendas].sort((a, b) => a.data.localeCompare(b.data)).forEach(v => {
+        if (resto <= 0) return;
+        const parte = r2(Math.min(saldoDe(v), resto)); if (parte <= 0) return;
+        (v.pagamentos = v.pagamentos || []).push({ id:uid(), data, valor:parte, forma, registrado:new Date().toISOString() });
+        resto = r2(resto - parte);
+      });
+      save();
+      const falta = r2(sum(vendas, saldoDe));
+      toast(falta > 0 ? `Recebido ${brl(valor)}. Falta ${brl(falta)}.` : `Fiado quitado. ${brl(valor)} entrou no faturamento de ${fmtD(data).slice(0, 5)}.`);
+      render();
+    } });
 }
 
 /* ---------- Despesas ---------- */
@@ -1121,8 +1269,8 @@ function abrirDespesa(d){
 /* ---------- Clientes ---------- */
 function cliStats(){
   const m = {};
-  vendasAtivas().forEach(v => { if (!v.clienteId) return; const s = m[v.clienteId] || (m[v.clienteId] = { tot:0, ult:'', n:0 });
-    s.tot += v.total; s.n++; if (v.data > s.ult) s.ult = v.data; });
+  vendasAtivas().forEach(v => { if (!v.clienteId) return; const s = m[v.clienteId] || (m[v.clienteId] = { tot:0, ult:'', n:0, aberto:0 });
+    s.tot += v.total; s.n++; s.aberto += saldoDe(v); if (v.data > s.ult) s.ult = v.data; });
   return m;
 }
 function aClientes(){
@@ -1138,7 +1286,7 @@ function aClientes(){
         esc(c.nome),
         c.telefone ? `<a class="wa" href="${wa(c.telefone)}" target="_blank" rel="noopener" title="Abrir no WhatsApp">${esc(c.telefone)}</a>` : '<span class="muted">—</span>',
         c.obs ? `<span class="small">${esc(c.obs)}</span>` : '<span class="muted">—</span>',
-        s ? `${brl(s.tot)}<span class="sub">${s.n} ${pl(s.n, 'compra', 'compras')}</span>` : '<span class="muted">—</span>',
+        s ? `${brl(s.tot)}<span class="sub">${s.n} ${pl(s.n, 'compra', 'compras')}</span>${s.aberto > 0 ? `<a class="sub bad" href="#/admin/carteira">fiado em aberto ${brl(s.aberto)}</a>` : ''}` : '<span class="muted">—</span>',
         s ? `<span class="tab">${fmtD(dkey(s.ult))}</span>` : '<span class="muted">—</span>',
         `<button type="button" class="btn sm" data-act="cli-edit" data-id="${c.id}">Editar</button><button type="button" class="btn sm danger" data-act="cli-del" data-id="${c.id}">Excluir</button>`
       ] }; }))
@@ -1620,6 +1768,15 @@ const A = {
   'v-add': el => vAdj(el.dataset.id, 1),
   'v-inc': el => vAdj(el.dataset.id, 1),
   'v-dec': el => vAdj(el.dataset.id, -1),
+  'cart-tab': el => { ui.cartTab = el.dataset.t; render(); },
+  'fiado-receber': el => { const v = S.vendas.find(x => x.id === el.dataset.id); if (v) abrirRecebimento([v]); },
+  'fiado-receber-cli': el => abrirRecebimento(fiadosAbertos().filter(v => chaveCli(v) === el.dataset.k)),
+  'fiado-desfazer': async el => {
+    const v = S.vendas.find(x => x.id === el.dataset.v), p = v && (v.pagamentos || []).find(x => x.id === el.dataset.p);
+    if (!p) return;
+    if (!await confirmar(`Desfazer o recebimento de ${brl(p.valor)} de ${esc(nomeCliente(v) || 'sem cliente')} (${fmtD(p.data)})? O valor volta para a Carteira e sai do faturamento.`, 'Desfazer', 'Desfazer recebimento')) return;
+    v.pagamentos = v.pagamentos.filter(x => x !== p); save(); toast('Recebimento desfeito. O valor voltou para a Carteira.'); render();
+  },
   'v-dtipo': el => { ui.venda.dtipo = el.dataset.t; render(); },
   'v-dq': el => { ui.venda.desc = el.dataset.v; if (el.dataset.v) ui.venda.dtipo = 'pct'; render(); },
   'combo-novo': () => abrirCombo(null),
@@ -1642,18 +1799,18 @@ const A = {
       itens:linhas.map(({ p, q }) => ({ produtoId:p.id, nome:p.nome, qtd:q, preco:p.preco,
         ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) })),
       pagamento:st.pag, cancelada:false };
-    v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv);
+    v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv); v.pagamentos = [];
     if (v.desconto) v.descontoInfo = st.dtipo === 'pct' ? fq(num(st.desc)) + '%' : 'valor';
     S.vendas.push(v);
     Object.entries(demanda(st.itens)).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Venda #${n4(numV)}`); });
     save();
     ui.venda = { itens:{}, cli:'', pag:'' }; ui.vErr = '';
-    toast(`Venda #${n4(numV)} registrada · ${brl(v.total)}`);
+    toast(isFiado(v) ? `Venda #${n4(numV)} no fiado. ${brl(v.total)} foi para a Carteira.` : `Venda #${n4(numV)} registrada · ${brl(v.total)}`);
     location.hash = ui.retorno || '#/';
   },
   'venda-cancel': async el => {
     const v = S.vendas.find(x => x.id === el.dataset.id); if (!v || v.cancelada) return;
-    if (!await confirmar(`Cancelar a venda #${n4(v.num)} de ${brl(v.total)}? Os itens voltam para o estoque.`, 'Cancelar venda', 'Cancelar venda')) return;
+    if (!await confirmar(`Cancelar a venda #${n4(v.num)} de ${brl(v.total)}? Os itens voltam para o estoque.${isFiado(v) && pagoDe(v) ? ` Os ${brl(pagoDe(v))} já recebidos desse fiado também saem do faturamento.` : ''}`, 'Cancelar venda', 'Cancelar venda')) return;
     v.cancelada = true; v.canceladaEm = new Date().toISOString();
     const volta = {};
     v.itens.forEach(it => {
