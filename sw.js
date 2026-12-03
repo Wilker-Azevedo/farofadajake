@@ -1,16 +1,16 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v4';
+const VERSAO = 'v5';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-64.png'
+  './icons/app-192.png',
+  './icons/app-512.png',
+  './icons/app-maskable-512.png',
+  './icons/app-apple-180.png',
+  './icons/app-favicon-64.png'
 ];
 
 self.addEventListener('install', e => {
