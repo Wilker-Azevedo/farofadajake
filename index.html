@@ -705,6 +705,22 @@ input,select,textarea{min-height:46px;font-size:16px}
 /* Login com fundo azul */
 .auth{background:linear-gradient(180deg,#0B1640 0%,#1C2E7A 44%,var(--bg) 44%)}
 .auth-card{box-shadow:0 20px 50px rgba(11,22,64,.22)}
+
+/* Busca de cliente na venda */
+.cli-busca input{width:100%}
+.cli-sug:empty{display:none}
+.cli-sug{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.cli-op{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:54px;padding:10px 14px;border:0;border-bottom:1px solid var(--line2);background:transparent;font:inherit;font-size:16.5px;color:var(--navy);text-align:left;cursor:pointer}
+.cli-op:last-child{border-bottom:0}
+.cli-op:hover,.cli-op:focus-visible{background:rgba(28,46,122,.07);outline:none}
+.cli-op small,.cli-sel small{font-size:14px;color:var(--mut);font-weight:500}
+.cli-sug-mais{margin:0;padding:8px 14px;font-size:14px;color:var(--mut);border-top:1px solid var(--line2)}
+.cli-sug-vazio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:15px;color:var(--mut)}
+.cli-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--navy2);border-radius:12px;background:rgba(28,46,122,.06)}
+.cli-sel-n{display:flex;align-items:center;gap:10px;min-width:0;color:var(--navy)}
+.cli-sel-n svg{flex:none;width:22px;height:22px}
+.cli-sel-n span{display:flex;flex-direction:column;min-width:0}
+.cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -1141,12 +1157,26 @@ function vHome(){
 }
 const topbar = t => `<header class="tb"><a href="${esc(ui.retorno || '#/')}" class="tb-back">${ICON.back}Voltar</a><h2>${t}</h2><span class="sp"></span></header>`;
 
+/* Busca de cliente na venda: só mostra sugestões depois que a pessoa digita. */
+function cliBusca(q){
+  const t = norm(q || '').trim(), d = telDigits(q || '');
+  if (!t) return [];
+  return S.clientes.filter(c => norm(c.nome).includes(t) || (d.length >= 3 && telDigits(c.telefone || '').includes(d)))
+    .sort((a, b) => (norm(b.nome).startsWith(t) - norm(a.nome).startsWith(t)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+function cliSugHTML(q){
+  if (!norm(q || '').trim()) return '';
+  const r = cliBusca(q), mais = r.length - 6;
+  if (!r.length) return `<div class="cli-sug-vazio"><span>Nenhum cliente encontrado.</span><button type="button" class="btn sm" data-act="v-novo-cli">Cadastrar “${esc(q.trim())}”</button></div>`;
+  return r.slice(0, 6).map(c => `<button type="button" class="cli-op" data-act="v-cli-pick" data-id="${c.id}"><strong>${esc(c.nome)}</strong>${c.telefone ? `<small>${esc(c.telefone)}</small>` : ''}</button>`).join('') +
+    (mais > 0 ? `<p class="cli-sug-mais">e mais ${mais}. Continue digitando para filtrar.</p>` : '');
+}
 function vVenda(){
   const st = ui.venda;
   const prods = vendaProds();
   const { linhas, sub, dsc, total } = vendaCalc();
   const dt = st.dtipo || 'valor';
-  const clientes = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const cliSel = st.cli ? cliById(st.cli) : null;
   return `<div class="screen">${topbar('Nova venda')}
   <div class="venda">
     <section>${prods.length ? `<div class="tiles">${prods.map(p => { const q = st.itens[p.id] || 0;
@@ -1173,7 +1203,9 @@ function vVenda(){
       </div>
       <div class="v-sec">
         <div class="lblrow"><span>Cliente (opcional)</span><button type="button" class="link" data-act="v-novo-cli">Novo cliente</button></div>
-        <select data-change="v-cli" aria-label="Cliente"><option value="">Sem cliente</option>${clientes.map(c => `<option value="${c.id}" ${c.id === st.cli ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>
+        ${cliSel ? `<div class="cli-sel"><div class="cli-sel-n">${ic('clientes')}<span><strong>${esc(cliSel.nome)}</strong>${cliSel.telefone ? `<small>${esc(cliSel.telefone)}</small>` : ''}</span></div><button type="button" class="btn sm" data-act="v-cli-limpar">Trocar</button></div>`
+        : `<div class="cli-busca"><input id="v-cli-q" type="search" enterkeyhint="done" placeholder="Digite o nome ou telefone do cliente" value="${esc(st.cliQ || '')}" data-input="v-cli-q" aria-label="Buscar cliente" autocomplete="off">
+          <div id="v-cli-sug" class="cli-sug">${cliSugHTML(st.cliQ)}</div></div>`}
       </div>
       <div class="v-sec">
         <div class="lblrow"><span>Pagamento</span></div>
@@ -1543,9 +1575,9 @@ function aClientes(){
       ] }; }))
   : vazio(S.clientes.length ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado. Clique em Novo cliente.'));
 }
-function abrirCliente(c, depois){
+function abrirCliente(c, depois, nomeIni){
   openModal({ title:c ? 'Editar cliente' : 'Novo cliente', body:
-    field('Nome', 'nome', `<input name="nome" value="${esc(c ? c.nome : '')}" maxlength="80" autocomplete="off">`) +
+    field('Nome', 'nome', `<input name="nome" value="${esc(c ? c.nome : (nomeIni || ''))}" maxlength="80" autocomplete="off">`) +
     field('Telefone', 'telefone', `<input name="telefone" type="tel" inputmode="tel" value="${esc(c ? c.telefone : '')}" placeholder="(11) 90000-0000" data-input="tel">`, 'Usado para o link do WhatsApp.') +
     field('Observações', 'obs', `<textarea name="obs" maxlength="300">${esc(c ? c.obs : '')}</textarea>`),
     onSubmit:form => {
@@ -2381,7 +2413,9 @@ const A = {
   'cb-add': el => { const form = el.closest('form'); form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); const r = form.querySelectorAll('.cb'); r[r.length - 1].querySelector('select').focus(); calcCombo(form); },
   'cb-del': el => { const form = el.closest('form'); el.closest('.cb').remove(); if (!form.querySelector('.cb')) form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); calcCombo(form); },
   'v-pag': el => { ui.venda.pag = el.dataset.p; if (ui.vErr) ui.vErr = ''; render(); },
-  'v-novo-cli': () => abrirCliente(null, c => { ui.venda.cli = c.id; }),
+  'v-novo-cli': () => abrirCliente(null, c => { ui.venda.cli = c.id; ui.venda.cliQ = ''; }, (ui.venda.cliQ || '').trim()),
+  'v-cli-pick': el => { ui.venda.cli = el.dataset.id; ui.venda.cliQ = ''; if (ui.vErr) ui.vErr = ''; render(); },
+  'v-cli-limpar': () => { ui.venda.cli = ''; ui.venda.cliQ = ''; render(); const i = document.getElementById('v-cli-q'); if (i) i.focus(); },
   'v-ok': () => {
     const st = ui.venda;
     const linhas = Object.entries(st.itens).map(([id, q]) => ({ p:prodById(id), q })).filter(x => x.p && x.q > 0);
@@ -2391,6 +2425,7 @@ const A = {
     const { sub, dsc } = vendaCalc();
     if (dsc.erro) return fail('Desconto: ' + dsc.erro.charAt(0).toLowerCase() + dsc.erro.slice(1));
     if (!st.pag) return fail('Escolha a forma de pagamento.');
+    if (!st.cli && (st.cliQ || '').trim()) return fail('Toque no nome do cliente na lista para escolher, ou apague o texto da busca.');
     if (st.pag === 'Fiado' && !st.cli) return fail('Venda fiado precisa de cliente.');
     const cli = cliById(st.cli), numV = S.seq++;
     const v = { id:uid(), num:numV, data:new Date().toISOString(), clienteId:cli ? cli.id : '', clienteNome:cli ? cli.nome : '',
@@ -2512,10 +2547,10 @@ function vAdj(id, d){
 const INP = {
   q: el => { ui.f[el.dataset.sec].q = el.value; render(); },
   'v-desc': el => { ui.venda.desc = el.value; updVendaTotais(); },
+  'v-cli-q': el => { ui.venda.cliQ = el.value; const s = document.getElementById('v-cli-sug'); if (s) s.innerHTML = cliSugHTML(el.value); },
   tel: el => { const v = maskTel(el.value); if (v !== el.value) el.value = v; }
 };
 const CHG = {
-  'v-cli': el => { ui.venda.cli = el.value; if (ui.vErr) { ui.vErr = ''; render(); } },
   'per-ini': el => { ui.f[el.dataset.sec].ini = el.value; render(); },
   'per-fim': el => { ui.f[el.dataset.sec].fim = el.value; render(); },
   logo: el => {
@@ -2598,7 +2633,11 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && INP[el.dataset.input]) INP[el.dataset.input](el, e); });
 document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CHG[el.dataset.change]) CHG[el.dataset.change](el, e); });
 document.addEventListener('submit', e => { const f = e.target; if (f.dataset.submit && SUB[f.dataset.submit]){ e.preventDefault(); SUB[f.dataset.submit](f); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modal-root').firstElementChild) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('modal-root').firstElementChild) closeModal();
+  // Enter na busca de cliente escolhe o primeiro da lista.
+  if (e.key === 'Enter' && e.target.id === 'v-cli-q'){ e.preventDefault(); const b = document.querySelector('#v-cli-sug .cli-op'); if (b) b.click(); }
+});
 
 /* =========================================================
    Renderização
