@@ -1,6 +1,6 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v12';
+const VERSAO = 'v13';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
@@ -34,8 +34,8 @@ self.addEventListener('fetch', e => {
   const sdk = url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
   if (url.origin !== self.location.origin && !sdk) return;
 
-  // Páginas: tenta a rede (para pegar atualizações) e cai no cache se estiver
-  // offline ou se a rede demorar mais de 3 s, para não travar o balcão.
+  // Páginas: abre na hora com a cópia guardada e busca a versão nova em segundo
+  // plano. Versões novas chegam pela troca de VERSAO (o app recarrega sozinho).
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
@@ -44,9 +44,8 @@ self.addEventListener('fetch', e => {
         return res;
       });
       const salvo = await cache.match('./index.html');
-      if (!salvo) return rede;
-      const espera = new Promise(r => setTimeout(() => r(salvo), 3000));
-      return Promise.race([rede.catch(() => salvo), espera]);
+      if (salvo) { e.waitUntil(rede.catch(() => {})); return salvo; }
+      return rede;
     })());
     return;
   }

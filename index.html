@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#0B1640">
 <meta name="description" content="Vendas, despesas, estoque e ficha técnica da Farofa da Jake.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <link rel="icon" type="image/png" href="icons/pote-favicon-64.png">
 <link rel="apple-touch-icon" href="icons/pote-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2032,7 +2036,12 @@ function cloudInit(){
     if (!user){ S = vazioDB(); sessao.estado = 'login'; render(); return; }
     sessao.estado = 'carregando'; render();
     try {
-      const m = await k.getDoc(k.doc(db, 'negocios', NID, 'membros', user.uid));
+      // Usa a cópia guardada no aparelho para abrir rápido; o servidor confirma em
+      // seguida pelo listener da própria conta (que tira o acesso se foi bloqueado).
+      const ref = k.doc(db, 'negocios', NID, 'membros', user.uid);
+      let m = null;
+      try { m = await k.getDocFromCache(ref); } catch (e) {}
+      if (!m || !m.exists()) m = await k.getDoc(ref);
       if (!m.exists() || m.data().ativo === false){ sessao.estado = 'sem-acesso'; render(); return; }
       sessao.membro = { uid:user.uid, ...m.data() };
       iniciarSync();
@@ -2265,9 +2274,12 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 window.addEventListener('appinstalled', () => { installEvt = null; toast('Aplicativo instalado.'); render(); });
 if (navigator.serviceWorker && /^https?:$/.test(location.protocol)){
   let tinhaControle = !!navigator.serviceWorker.controller;
+  // Versão nova instalada: recarrega sozinho se ninguém estiver no meio de algo.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (tinhaControle) toast('Nova versão instalada. Feche e abra o app para usar.');
-    tinhaControle = true;
+    if (!tinhaControle){ tinhaControle = true; return; }
+    const ocupado = document.getElementById('modal-root').firstElementChild || Object.keys(ui.venda.itens).length || [...document.querySelectorAll('.auth-form input')].some(i => i.value);
+    if (ocupado) toast('Nova versão instalada. Feche e abra o app para usar.');
+    else location.reload();
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
