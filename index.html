@@ -1845,6 +1845,7 @@ function msgErro(e){
   if (/network-request-failed|unavailable/.test(c)) return 'Sem internet. Confira a conexão e tente de novo.';
   if (/permission-denied|insufficient/.test(c)) return 'Sem permissão para essa ação.';
   if (/negocio-tem-dono/.test(c)) return 'Este negócio já tem dono. Peça para ele cadastrar você em Usuários.';
+  if (/operation-not-allowed|admin-restricted/.test(c)) return 'O login por e-mail e senha não está ativado no Firebase (Authentication › Método de login › E-mail/senha).';
   if (/api-key-not-valid|invalid-api-key/.test(c)) return 'Configuração do Firebase inválida. Confira o arquivo firebase-config.js.';
   return 'Não foi possível concluir. Tente de novo.';
 }
