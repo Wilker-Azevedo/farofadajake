@@ -575,6 +575,57 @@ body{background:var(--bg)}
   .bnav .on .bi{background:rgba(28,46,122,.12)}
   .bnav .on .bi svg{color:var(--navy2)}
 }
+/* ===== Leitura confortável: textos e botões maiores ===== */
+body{font-size:16px}
+.btn{height:42px;font-size:15px}
+.btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:10px}
+.seg button{height:42px;font-size:15px;padding:0 16px}
+.toolbar .search{min-height:44px;font-size:16px}
+.resumo{font-size:15px}
+.note{font-size:14.5px}
+.tag{font-size:12px;padding:2px 8px}
+.tbl{font-size:15px}
+.tbl th{font-size:12.5px}
+.tbl .sub{font-size:13px}
+.hero-mini span,.card .k,.hero-k{text-transform:none;letter-spacing:.01em;font-size:13px}
+.hero-mini strong{font-size:19px}
+.hero-mini em{font-size:13px;white-space:normal}
+.lblrow{font-size:14px}
+.hint{font-size:13px}
+.err{font-size:13px}
+.box h3{font-size:16px}
+.hist .t{font-size:15px}
+.hist .s{font-size:13px}
+.hist .v{font-size:15px}
+.legend{font-size:13px}
+@media (max-width:860px){
+  .main{font-size:16px}
+  .sec-h h2{font-size:24px}
+  .bnav a,.bnav button{font-size:12.5px;gap:4px;padding:6px 2px}
+  .bnav .bi{width:56px;height:32px}
+  .bnav .bi svg{width:24px;height:24px}
+  .m-top a{font-size:16px}
+  .toolbar{gap:12px}
+  .seg{gap:8px}
+}
+@media (max-width:720px){
+  .tbl tr{padding:16px 4px}
+  .tbl td{padding:5px 0;font-size:16px;align-items:baseline}
+  .tbl td::before{font-size:14px;padding-top:0}
+  .tbl td.prim{font-size:18px;padding:2px 0 6px}
+  .tbl .sub{font-size:14px}
+  .tbl td .small{font-size:15.5px;line-height:1.4}
+  .tbl td.acts{gap:10px;padding-top:12px;flex-wrap:wrap}
+  .tbl td.acts .btn{height:46px;padding:0 20px;font-size:16px;flex:1 1 auto;max-width:100%}
+  .tbl .acts .btn+.btn,.tbl .acts a.btn+.btn{margin-left:0}
+  .hero-row{gap:10px}
+  .hero-mini{padding:12px}
+  .hero-mini strong{font-size:18px}
+  .phero .hero-v{font-size:36px}
+  .badge{font-size:13px;padding:4px 10px}
+  .resumo{font-size:15.5px;line-height:1.5}
+}
+
 /* Login com fundo azul */
 .auth{background:linear-gradient(180deg,#0B1640 0%,#1C2E7A 44%,var(--bg) 44%)}
 .auth-card{box-shadow:0 20px 50px rgba(11,22,64,.22)}
