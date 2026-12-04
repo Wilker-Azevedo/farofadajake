@@ -1,17 +1,17 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v10';
+const VERSAO = 'v11';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './firebase-config.js',
-  './icons/app-192.png',
-  './icons/app-512.png',
-  './icons/app-maskable-512.png',
-  './icons/app-apple-180.png',
-  './icons/app-favicon-64.png'
+  './icons/pote-192.png',
+  './icons/pote-512.png',
+  './icons/pote-maskable-512.png',
+  './icons/pote-apple-180.png',
+  './icons/pote-favicon-64.png'
 ];
 
 self.addEventListener('install', e => {

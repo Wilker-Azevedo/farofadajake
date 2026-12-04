@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0B1640">
 <meta name="description" content="Vendas, despesas, estoque e ficha técnica da Farofa da Jake.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/app-favicon-64.png">
-<link rel="apple-touch-icon" href="icons/app-apple-180.png">
+<link rel="icon" type="image/png" href="icons/pote-favicon-64.png">
+<link rel="apple-touch-icon" href="icons/pote-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2108,7 +2108,7 @@ function sair(){
   closeModal(); location.hash = '#/'; render();
 }
 function vAuth(){
-  const shell = inner => `<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="icons/app-192.png" alt=""><h1>Farofa da Jake</h1></div>${inner}</div></div>`;
+  const shell = inner => `<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="icons/pote-192.png" alt=""><h1>Farofa da Jake</h1></div>${inner}</div></div>`;
   if (sessao.estado === 'carregando') return shell('<p class="muted" style="text-align:center">Carregando…</p>');
   if (sessao.estado === 'erro') return shell(`<p class="auth-err">${esc(sessao.erro)}</p><button type="button" class="btn primary xl" onclick="location.reload()">Tentar de novo</button>`);
   if (sessao.estado === 'sem-acesso') return shell(`<h2 class="auth-h">Sem acesso</h2><p class="muted">A conta <strong>${esc(sessao.user ? sessao.user.email : '')}</strong> ainda não tem acesso. Peça ao dono para cadastrar você em Área administrativa › Usuários.</p>
