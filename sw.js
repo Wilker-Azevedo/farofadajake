@@ -1,11 +1,12 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v6';
+const VERSAO = 'v7';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './firebase-config.js',
   './icons/app-192.png',
   './icons/app-512.png',
   './icons/app-maskable-512.png',
@@ -27,7 +28,11 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Guarda também a biblioteca do Firebase, para o app abrir sem internet.
+  const sdk = url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+  if (url.origin !== self.location.origin && !sdk) return;
 
   // Páginas: tenta a rede (para pegar atualizações) e cai no cache se estiver
   // offline ou se a rede demorar mais de 3 s, para não travar o balcão.

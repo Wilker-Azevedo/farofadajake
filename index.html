@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F3EA">
+<meta name="theme-color" content="#0B1640">
 <meta name="description" content="Vendas, despesas, estoque e ficha técnica da Farofa da Jake.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/app-favicon-64.png">
@@ -15,9 +15,9 @@
 <title>Farofa da Jake</title>
 <style>
 :root{
-  --bg:#F7F3EA; --card:#FBF8F1; --field:#FFFDF8;
-  --tx:#2B1D14; --gd:#C98A2B; --ok:#3E6B3A; --bad:#A9432B;
-  --mut:rgba(43,29,20,.62); --ls:rgba(43,29,20,.24); --line:rgba(43,29,20,.14); --line2:rgba(43,29,20,.08);
+  --bg:#F3F5FA; --card:#FFFFFF; --field:#FFFFFF;
+  --tx:#0F1B3D; --gd:#1C2E7A; --ok:#1F8A5B; --bad:#D64545;
+  --mut:rgba(15,27,61,.62); --ls:rgba(15,27,61,.24); --line:rgba(15,27,61,.14); --line2:rgba(15,27,61,.08);
   --r:10px; --t:150ms ease;
 }
 *{box-sizing:border-box}
@@ -34,17 +34,17 @@ svg.i{width:18px;height:18px;flex:none}
 
 /* Botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--ls);border-radius:var(--r);background:transparent;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background var(--t),border-color var(--t)}
-.btn:hover{background:rgba(43,29,20,.05)}
+.btn:hover{background:rgba(15,27,61,.05)}
 .btn.primary{background:var(--gd);border-color:var(--gd);font-weight:600}
 .btn.primary:hover{filter:brightness(.96)}
 .btn.sm{height:28px;padding:0 10px;font-size:13px;border-radius:8px}
-.btn.danger{color:var(--bad);border-color:rgba(169,67,43,.4)}
-.btn.danger:hover{background:rgba(169,67,43,.07)}
+.btn.danger{color:var(--bad);border-color:rgba(214,69,69,.4)}
+.btn.danger:hover{background:rgba(214,69,69,.07)}
 .btn.danger-solid{background:var(--bad);border-color:var(--bad);color:var(--bg);font-weight:600}
 .btn.xl{height:64px;width:100%;font-size:18px}
 .link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .x{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:none;border-radius:8px;color:var(--mut)}
-.x:hover{background:rgba(43,29,20,.06);color:var(--tx)}
+.x:hover{background:rgba(15,27,61,.06);color:var(--tx)}
 
 /* Campos */
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}
@@ -53,7 +53,7 @@ svg.i{width:18px;height:18px;flex:none}
 .hint{font-size:12px;color:var(--mut)}
 input,select,textarea{font:inherit;font-size:15px;color:var(--tx);background:var(--field);border:1px solid var(--ls);border-radius:var(--r);padding:9px 12px;min-height:42px;width:100%;transition:border-color var(--t),box-shadow var(--t)}
 textarea{min-height:76px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px rgba(201,138,43,.18)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px rgba(28,46,122,.18)}
 .invalid{border-color:var(--bad)!important}
 input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);margin:0}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:14px}
@@ -76,7 +76,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ls);border-radius:var(--r);overflow:hidden}
 .seg button{border:0;background:transparent;padding:0 12px;height:34px;font-size:13px;font-weight:500;transition:background var(--t)}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button:hover{background:rgba(43,29,20,.05)}
+.seg button:hover{background:rgba(15,27,61,.05)}
 .seg button.on{background:var(--gd);font-weight:600}
 
 /* Tela inicial */
@@ -86,12 +86,12 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .logo{width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
 .home-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
 .big{position:relative;min-height:72px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:22px 24px;border:1px solid var(--tx);border-radius:var(--r);text-decoration:none;transition:background var(--t)}
-.big:hover{background:rgba(43,29,20,.04)}
+.big:hover{background:rgba(15,27,61,.04)}
 .big.primary{background:var(--gd);border-color:var(--gd)}
 .big.primary:hover{filter:brightness(.97)}
 .big-t{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
 .big-s{font-size:14px;color:var(--mut)}
-.big.primary .big-s{color:rgba(43,29,20,.75)}
+.big.primary .big-s{color:rgba(15,27,61,.75)}
 .big .arr{position:absolute;top:20px;right:20px;width:22px;height:22px;opacity:.55}
 @media (max-width:640px){
   .home-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:10px}
@@ -149,7 +149,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 /* Estoque rápido */
 .est-list{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}
 .est-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
-.est-list li.low{background:rgba(169,67,43,.06);box-shadow:inset 3px 0 0 var(--bad);padding-left:12px}
+.est-list li.low{background:rgba(214,69,69,.06);box-shadow:inset 3px 0 0 var(--bad);padding-left:12px}
 .est-q{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
 .est-q small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .est-h{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:6px 0 8px}
@@ -160,10 +160,10 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .side-brand{display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
 .side-brand .logo{width:28px;height:28px}
 .side-back{display:inline-flex;align-items:center;gap:2px;margin:12px 0 14px;padding:6px 10px;font-size:13px;color:var(--mut);text-decoration:none;border-radius:8px}
-.side-back:hover{color:var(--tx);background:rgba(43,29,20,.05)}
+.side-back:hover{color:var(--tx);background:rgba(15,27,61,.05)}
 .side nav a{display:block;padding:8px 10px;margin-bottom:2px;border-radius:8px;text-decoration:none;font-size:14px;transition:background var(--t)}
-.side nav a:hover{background:rgba(43,29,20,.05)}
-.side nav a.on{background:rgba(201,138,43,.18);box-shadow:inset 2px 0 0 var(--gd);font-weight:600}
+.side nav a:hover{background:rgba(15,27,61,.05)}
+.side nav a.on{background:rgba(28,46,122,.18);box-shadow:inset 2px 0 0 var(--gd);font-weight:600}
 .side-foot{margin-top:auto;padding:0 10px;font-size:12px;color:var(--mut);line-height:1.6}
 .main{padding:24px 28px 48px;min-width:0;max-width:1180px}
 .m-top{display:none}
@@ -195,8 +195,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .alerts li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .alerts li:last-child{border-bottom:0}
 .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--mut);vertical-align:1px}
-.tag.bad{color:var(--bad);border-color:rgba(169,67,43,.35)}
-.tag.ok{color:var(--ok);border-color:rgba(62,107,58,.35)}
+.tag.bad{color:var(--bad);border-color:rgba(214,69,69,.35)}
+.tag.ok{color:var(--ok);border-color:rgba(31,138,91,.35)}
 .empty{border:1px solid var(--line);border-radius:var(--r);padding:28px 18px;text-align:center;color:var(--mut);font-size:14px;background:var(--card)}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 
@@ -207,11 +207,11 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .tbl td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
 .tbl tbody tr:last-child td{border-bottom:0}
 .tbl tbody tr{transition:background var(--t)}
-.tbl tbody tr:hover{background:rgba(43,29,20,.025)}
+.tbl tbody tr:hover{background:rgba(15,27,61,.025)}
 .tbl .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl .acts{text-align:right;white-space:nowrap;width:1%}
 .tbl .acts .btn+.btn{margin-left:4px}
-.tbl tr.low td{background:rgba(169,67,43,.06)}
+.tbl tr.low td{background:rgba(214,69,69,.06)}
 .tbl tr.low td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .tbl tr.off td{color:var(--mut)}
 .tbl tr.off .strike{text-decoration:line-through}
@@ -247,7 +247,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .tbl td.prim{text-align:left;font-weight:600;font-size:15px}
   .tbl td.prim::before,.tbl td.acts::before{content:none}
   .tbl td.acts{justify-content:flex-end;padding-top:8px;width:100%}
-  .tbl tr.low{background:rgba(169,67,43,.06);box-shadow:inset 3px 0 0 var(--bad);padding-left:10px}
+  .tbl tr.low{background:rgba(214,69,69,.06);box-shadow:inset 3px 0 0 var(--bad);padding-left:10px}
   .tbl tr.low td{background:none;box-shadow:none!important}
 }
 
@@ -272,7 +272,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 }
 
 /* Modal */
-.ov{position:fixed;inset:0;z-index:50;background:rgba(43,29,20,.32);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 24px;overflow:auto;animation:fade 150ms ease}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(15,27,61,.32);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 24px;overflow:auto;animation:fade 150ms ease}
 .mdl{width:100%;max-width:480px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
 .mdl.wide{max-width:780px}
 .mdl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--line)}
@@ -290,21 +290,21 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 @media (max-width:860px){ #toast{bottom:92px} }
 
 /* ===== Camada visual: cartões, ícones e navegação ===== */
-:root{--surface:#FFFDF8;--sh:0 1px 2px rgba(43,29,20,.04),0 8px 24px rgba(43,29,20,.05);--rl:16px}
+:root{--surface:#FFFFFF;--sh:0 1px 2px rgba(15,27,61,.04),0 8px 24px rgba(15,27,61,.05);--rl:16px}
 .card,.box,.tbl-w,.v-cart,.empty,.calc{background:var(--surface);border-color:var(--line2);box-shadow:var(--sh);border-radius:var(--rl)}
 .tile{background:var(--surface);border-color:var(--line2);box-shadow:var(--sh);border-radius:14px}
 .tile:hover{border-color:var(--ls)}
-.mdl{border-radius:var(--rl);box-shadow:0 20px 50px rgba(43,29,20,.18)}
+.mdl{border-radius:var(--rl);box-shadow:0 20px 50px rgba(15,27,61,.18)}
 .seg{border-radius:999px;background:var(--surface);border-color:var(--line2);box-shadow:var(--sh);padding:3px;gap:2px}
 .seg button{border-radius:999px;height:30px;padding:0 14px}
 .seg button+button{border-left:0}
 .legend i{border-radius:50%}
 .chip span,.chipb{gap:8px}
 .chip span svg,.chipb svg{width:18px;height:18px;flex:none}
-.ico,.hico{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(201,138,43,.15);color:var(--tx)}
+.ico,.hico{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(28,46,122,.15);color:var(--tx)}
 .hico{width:40px;height:40px}
-.hico.d{background:rgba(43,29,20,.07)}
-.hico.bad{background:rgba(169,67,43,.1);color:var(--bad)}
+.hico.d{background:rgba(15,27,61,.07)}
+.hico.bad{background:rgba(214,69,69,.1);color:var(--bad)}
 .hico svg{width:20px;height:20px}
 
 /* Cartão de destaque */
@@ -313,7 +313,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .hero-k{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 .hero-v{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:6px;font-variant-numeric:tabular-nums;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .hero-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hero-mini{background:rgba(247,243,234,.08);border:1px solid rgba(247,243,234,.1);border-radius:12px;padding:10px 12px;min-width:0}
+.hero-mini{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;min-width:0}
 .hero-mini span{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 .hero-mini strong{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .hero-mini em{display:block;font-style:normal;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -327,8 +327,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .big:hover{background:var(--surface);border-color:var(--ls)}
 .big .ico{width:52px;height:52px;border-radius:15px}
 .big .ico svg{width:26px;height:26px}
-.big.primary{border-color:var(--gd);box-shadow:0 8px 24px rgba(201,138,43,.25)}
-.big.primary .ico{background:rgba(43,29,20,.1)}
+.big.primary{border-color:var(--gd);box-shadow:0 8px 24px rgba(28,46,122,.25)}
+.big.primary .ico{background:rgba(15,27,61,.1)}
 .big-txt{display:flex;flex-direction:column;gap:4px}
 
 /* Listas com ícone */
@@ -352,23 +352,23 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .side{background:var(--surface);border-right-color:var(--line2)}
 .side nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px}
 .side nav a svg{width:18px;height:18px;color:var(--mut)}
-.side nav a.on{box-shadow:none;background:rgba(201,138,43,.16)}
+.side nav a.on{box-shadow:none;background:rgba(28,46,122,.16)}
 .side nav a.on svg{color:var(--tx)}
 .ov.sheet{align-items:flex-end;padding:0}
-.sheet-b{width:100%;max-width:520px;background:var(--surface);border-radius:20px 20px 0 0;padding:6px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(43,29,20,.15);animation:up 150ms ease}
+.sheet-b{width:100%;max-width:520px;background:var(--surface);border-radius:20px 20px 0 0;padding:6px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(15,27,61,.15);animation:up 150ms ease}
 @keyframes up{from{transform:translateY(20px)}to{transform:none}}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ls);margin:8px auto 10px}
 .sheet-b a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px}
-.sheet-b a.on{background:rgba(201,138,43,.14)}
+.sheet-b a.on{background:rgba(28,46,122,.14)}
 
 @media (max-width:860px){
   .phero{grid-template-columns:1fr;gap:14px}
-  .bnav{overflow:visible;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top-color:var(--line2);box-shadow:0 -6px 20px rgba(43,29,20,.05)}
+  .bnav{overflow:visible;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top-color:var(--line2);box-shadow:0 -6px 20px rgba(15,27,61,.05)}
   .bnav a,.bnav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;margin:0;border:0;background:none;font-size:11px;font-weight:500;color:var(--mut);text-decoration:none}
   .bnav .bi{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:999px;transition:background var(--t)}
   .bnav .bi svg{width:22px;height:22px}
   .bnav .on{color:var(--tx);font-weight:600}
-  .bnav .on .bi{background:rgba(201,138,43,.2)}
+  .bnav .on .bi{background:rgba(28,46,122,.2)}
 }
 @media (max-width:720px){ .tbl-w{background:transparent;box-shadow:none;border-radius:0} }
 @media (max-width:640px){
@@ -400,29 +400,29 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 /* Tela inicial v2: cartão do dia em destaque, ações compactas e centralizadas */
 .home{max-width:780px}
 .home-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:3vh}
-.hero-day{background:var(--tx);color:var(--bg);border-radius:24px;padding:26px 26px 22px;box-shadow:0 14px 34px rgba(43,29,20,.18)}
+.hero-day{background:var(--tx);color:var(--bg);border-radius:24px;padding:26px 26px 22px;box-shadow:0 14px 34px rgba(15,27,61,.18)}
 .hd-k{margin:0;font-size:15px;opacity:.72}
 .hd-val{font-size:clamp(46px,12vw,68px);font-weight:750;letter-spacing:-.035em;line-height:1;margin:10px 0 14px;font-variant-numeric:tabular-nums}
-.hd-delta{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(247,243,234,.1)}
-.hd-delta i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(62,107,58,.35)}
-.hd-delta.neg i{background:var(--bad);box-shadow:0 0 0 3px rgba(169,67,43,.35)}
+.hd-delta{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+.hd-delta i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(31,138,91,.35)}
+.hd-delta.neg i{background:var(--bad);box-shadow:0 0 0 3px rgba(214,69,69,.35)}
 .hd-stat span .dot{margin-right:6px;vertical-align:1px}
-.hd-stats{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr);margin-top:22px;padding-top:18px;border-top:1px solid rgba(247,243,234,.14)}
+.hd-stats{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr);margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
 .hd-stat{padding:0 14px;min-width:0}
 .hd-stat:first-child{padding-left:0}
-.hd-stat+.hd-stat{border-left:1px solid rgba(247,243,234,.14)}
+.hd-stat+.hd-stat{border-left:1px solid rgba(255,255,255,.14)}
 .hd-stat span{display:block;font-size:13px;opacity:.68}
 .hd-stat strong{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:clamp(17px,4.8vw,24px);font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 .dot.neg{background:var(--bad)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:140px;padding:18px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(43,29,20,.05);text-decoration:none;text-align:center;transition:transform 150ms ease,border-color 150ms ease}
+.act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:140px;padding:18px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(15,27,61,.05);text-decoration:none;text-align:center;transition:transform 150ms ease,border-color 150ms ease}
 .act:hover{border-color:var(--ls)}
 .act:active{transform:scale(.97)}
-.act-ic{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:21px;background:rgba(201,138,43,.16);color:var(--tx)}
+.act-ic{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:21px;background:rgba(28,46,122,.16);color:var(--tx)}
 .act-ic svg{width:34px;height:34px;stroke-width:1.75}
 .act-t{font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
-.act.primary{background:var(--gd);border-color:var(--gd);box-shadow:0 8px 22px rgba(201,138,43,.28)}
+.act.primary{background:var(--gd);border-color:var(--gd);box-shadow:0 8px 22px rgba(28,46,122,.28)}
 .act.primary .act-ic{background:var(--tx);color:var(--bg)}
 .act-badge{position:absolute;top:-7px;right:-9px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--bad);color:var(--bg);font-size:12px;font-weight:700;border:2px solid var(--surface)}
 .home-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;font-size:14px;color:var(--bad)}
@@ -441,12 +441,52 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .act-t{font-size:16px}
 }
 
+/* Login e conta */
+.auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.auth-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line2);border-radius:24px;padding:28px 24px 22px;box-shadow:0 14px 34px rgba(15,27,61,.08)}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:22px;text-align:center}
+.auth-brand img{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 22px rgba(15,27,61,.18)}
+.auth-brand h1{font-size:21px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.auth-h{font-size:18px;margin:0 0 10px}
+.auth-err{color:var(--bad);font-size:14px;font-weight:500;margin:0 0 8px;min-height:0}
+.auth-err:empty,.auth-ok:empty{display:none}
+.auth-ok{color:var(--ok);font-size:14px;font-weight:500;margin:0 0 8px}
+.auth-links{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
+.auth-links .link{font-size:14px}
+.av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--tx);color:var(--bg);font-weight:700;font-size:13px;letter-spacing:.02em;flex:none}
+.av.lg{width:56px;height:56px;font-size:18px}
+.av-btn{margin-left:auto;border:0;background:none;padding:2px;border-radius:50%;cursor:pointer}
+.av-btn:focus-visible{outline:2px solid var(--gd)}
+.home-top .av-btn .av{width:44px;height:44px;font-size:15px}
+.m-top-r{display:flex;align-items:center;gap:10px}
+.m-top-r .av{width:32px;height:32px;font-size:12px}
+.side-user{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:8px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);text-align:left;font-size:12px;line-height:1.35;cursor:pointer}
+.side-user:hover{border-color:var(--ls)}
+.side-user .av{width:32px;height:32px;font-size:12px}
+.sheet-b .sheet-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:12px;background:none;text-align:left;font-weight:500;font-size:15px;cursor:pointer}
+.hero-lite{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:22px;background:var(--tx);color:var(--bg)}
+.hero-lite span{font-size:15px;opacity:.72}
+.hero-lite strong{font-size:28px;letter-spacing:-.02em}
+@media (max-width:640px){ .acts > .act:last-child:nth-child(odd){grid-column:1 / -1} }
+
+/* Permissões no cadastro de usuário */
+.perm-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+.perm-g{margin:0;padding:10px 12px 6px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);min-width:0}
+.perm-g legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--mut)}
+.perm{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid var(--line2);cursor:pointer}
+.perm:last-child{border-bottom:0}
+.perm input{margin-top:2px}
+.perm strong{display:block;font-size:14px;font-weight:500}
+.perm small{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.perm input:disabled + span{opacity:.75}
+@media (max-width:640px){ .perm-grid{grid-template-columns:1fr} }
+
 /* Fiado e Carteira */
 .hero-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:640px){ .hero-row.four{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .hd-delta{margin:0 6px 6px 0;color:inherit;text-decoration:none}
-.hd-delta.fiado i{background:var(--gd);box-shadow:0 0 0 3px rgba(201,138,43,.35)}
-.fiado-note{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(201,138,43,.14);font-size:13px;line-height:1.4}
+.hd-delta.fiado i{background:var(--gd);box-shadow:0 0 0 3px rgba(28,46,122,.35)}
+.fiado-note{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(28,46,122,.14);font-size:13px;line-height:1.4}
 .fiado-note svg{width:20px;height:20px;flex:none;margin-top:1px}
 .tbl .acts a.btn+.btn{margin-left:4px}
 .tbl a.sub{text-decoration:none}
@@ -458,8 +498,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 .qchips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .v-lines{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:6px}
 .v-lines[hidden]{display:none}
-.tile-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(201,138,43,.22);border-radius:6px;padding:2px 7px;margin-bottom:4px}
-.tile.combo{border-color:rgba(201,138,43,.6)}
+.tile-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(28,46,122,.22);border-radius:6px;padding:2px 7px;margin-bottom:4px}
+.tile.combo{border-color:rgba(28,46,122,.6)}
 .tile-m.ok{color:var(--ok);font-weight:500}
 .cb-head,.cb{display:grid;grid-template-columns:minmax(0,1fr) 72px 110px 32px;gap:8px;align-items:center}
 .cb-head{font-size:12px;font-weight:500;color:var(--mut);margin-bottom:6px}
@@ -471,6 +511,73 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
   .cb{grid-template-columns:72px 1fr 32px;padding:8px 0;border-bottom:1px solid var(--line2)}
   .cb .cb-p{grid-column:1 / -1}
 }
+/* ===== Tema azul-marinho (referência) ===== */
+:root{--navy:#0B1640;--navy2:#1C2E7A;--sky:#9DB0E6;--grad:radial-gradient(120% 90% at 88% -10%,rgba(98,132,255,.38) 0%,rgba(98,132,255,0) 55%),linear-gradient(165deg,#0B1640 0%,#14246A 55%,#22408F 100%)}
+body{background:var(--bg)}
+/* Botões e estados ativos em azul com texto branco */
+.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.primary:hover{filter:brightness(1.15)}
+.chip input:checked+span,.chipb.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.tile-q{background:#fff;color:var(--navy2);box-shadow:0 2px 8px rgba(11,22,64,.25)}
+.card,.box,.tbl-w,.v-cart,.empty,.calc{box-shadow:0 1px 2px rgba(15,27,61,.04),0 10px 28px rgba(15,27,61,.06)}
+/* Pílulas de período, como o seletor de datas */
+.seg{background:transparent;border:0;box-shadow:none;padding:0;gap:8px;border-radius:0;overflow:visible}
+.seg button{background:#fff;border:1px solid var(--line);border-radius:12px;height:38px;padding:0 14px;box-shadow:0 1px 2px rgba(15,27,61,.04)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:#F7F9FD}
+.seg button.on{background:var(--navy2);border-color:var(--navy2);color:#fff;box-shadow:0 6px 16px rgba(28,46,122,.3)}
+/* Tela inicial: cabeçalho azul com rota tracejada */
+.home{padding:0;max-width:none;width:100%;margin:0}
+.home-head{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:0 0 30px 30px;padding:16px 20px 26px;box-shadow:0 14px 34px rgba(11,22,64,.22)}
+.home-head::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220' preserveAspectRatio='none'%3E%3Cpath d='M-20 200 Q200 -30 420 200' fill='none' stroke='white' stroke-opacity='.16' stroke-width='1.6' stroke-dasharray='5 8'/%3E%3Ccircle cx='38' cy='150' r='3' fill='white' fill-opacity='.35'/%3E%3Ccircle cx='362' cy='150' r='3' fill='white' fill-opacity='.35'/%3E%3C/svg%3E") no-repeat center 30%/100% 75%}
+.home-head > *{position:relative;z-index:1;max-width:780px;margin-left:auto;margin-right:auto}
+.home-head .home-top{margin-bottom:14px}
+.home-head .home-top h1{color:#fff}
+.home-head .home-top .logo{border-color:rgba(255,255,255,.3);background:#fff}
+.home-head .av-btn .av{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.home-head .hero-day,.home-head .hero-lite{background:transparent;box-shadow:none;border-radius:0;padding:4px 2px 0}
+.home-main{display:block;flex:1;max-width:780px;width:100%;margin:0 auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+.home-main .acts{margin-bottom:14px}
+.act{background:#fff;border:1px solid var(--line2);box-shadow:0 1px 2px rgba(15,27,61,.04),0 10px 26px rgba(15,27,61,.07)}
+.act-ic{background:rgba(28,46,122,.08);color:var(--navy2)}
+.act.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 12px 28px rgba(28,46,122,.35)}
+.act.primary .act-ic{background:rgba(255,255,255,.15);color:#fff}
+.act-badge{border-color:#fff}
+/* Cabeçalhos em degradê */
+.hero-day,.phero,.hero-lite{background:var(--grad)}
+.tb{background:var(--grad);color:#fff;border-bottom:0;border-radius:0 0 24px 24px;padding:12px 16px 16px;box-shadow:0 10px 26px rgba(11,22,64,.18)}
+.tb h2,.tb-back{color:#fff}
+/* Produtos da venda em formato de bilhete */
+.tile{padding:0 14px 12px;border-radius:16px;overflow:hidden;background:#fff}
+.tile-n{order:-1;align-self:stretch;margin:0 -14px 8px;padding:10px 44px 10px 14px;background:var(--grad);color:#fff;font-size:14px;line-height:1.25}
+.tile-q{top:7px;right:8px}
+.tile-p{width:100%;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);color:var(--navy2);font-size:20px}
+.tile.on{border-color:var(--navy2);box-shadow:0 0 0 2px var(--navy2)}
+.tile-tag{background:rgba(28,46,122,.1);color:var(--navy2)}
+/* Área administrativa */
+.side{background:var(--grad);color:#fff;border-right:0}
+.side-brand,.side nav a{color:#fff}
+.side nav a svg{color:rgba(255,255,255,.65)}
+.side nav a:hover{background:rgba(255,255,255,.08)}
+.side nav a.on{background:rgba(255,255,255,.16);box-shadow:inset 3px 0 0 #fff;font-weight:600}
+.side nav a.on svg{color:#fff}
+.side-back{color:rgba(255,255,255,.7)}
+.side-back:hover{color:#fff;background:rgba(255,255,255,.08)}
+.side-foot{color:rgba(255,255,255,.7)}
+.side-user{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+.side-user .av{background:#fff;color:var(--navy2)}
+.side-brand .logo{background:#fff}
+@media (max-width:860px){
+  .m-top{background:var(--grad);color:#fff;border-bottom:0;border-radius:0 0 22px 22px;margin-bottom:18px;height:56px}
+  .m-top a{color:#fff}
+  .m-top-r .av{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .bnav .on{color:var(--navy2)}
+  .bnav .on .bi{background:rgba(28,46,122,.12)}
+  .bnav .on .bi svg{color:var(--navy2)}
+}
+/* Login com fundo azul */
+.auth{background:linear-gradient(180deg,#0B1640 0%,#1C2E7A 44%,var(--bg) 44%)}
+.auth-card{box-shadow:0 20px 50px rgba(11,22,64,.22)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -478,6 +585,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gd);
 <div id="app"></div>
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="firebase-config.js"></script>
 
 <script>
 'use strict';
@@ -558,6 +666,7 @@ const IP = {
   dinheiro:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
   cartao:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
   fiado:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h4"/>',
+  usuarios:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/>',
   carteira:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v2.5"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h2.5"/>',
   'h-venda':'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M12 11.5v5M9.5 14h5"/>',
   'h-desp':'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 7.5h6"/><path d="M9.5 12.5h5"/>',
@@ -591,6 +700,7 @@ function load(){
   return s;
 }
 function save(){
+  if (CLOUD){ syncDiff(); return; }
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast('Não foi possível salvar. O armazenamento do navegador está cheio.', true); }
 }
@@ -708,7 +818,14 @@ function seed(){
   return s;
 }
 
-let S = load();
+/* Nuvem: ligada quando firebase-config.js tem a configuração do projeto */
+const FBC = window.FIREBASE_CONFIG;
+const CLOUD = !!(FBC && FBC.apiKey && FBC.projectId);
+const NID = window.NEGOCIO_ID || 'farofadajake';
+const COLS = ['produtos','insumos','clientes','vendas','despesas','movimentos','fichas'];
+const sessao = { estado:CLOUD ? 'carregando' : 'local', user:null, membro:null, erro:'', aviso:'', modoLogin:'entrar', membros:[], criandoDono:false };
+
+let S = CLOUD ? vazioDB() : load();
 const prodById = id => S.produtos.find(p => p.id === id);
 const insById = id => S.insumos.find(i => i.id === id);
 const cliById = id => S.clientes.find(c => c.id === id);
@@ -870,9 +987,9 @@ function vHome(){
   const act = (href, icon, t, extra = '', cls = '', dataAct = '') =>
     `<a class="act ${cls}" href="${href}" ${dataAct ? `data-act="${dataAct}"` : ''}><span class="act-ic">${ic(icon)}${extra}</span><span class="act-t">${t}</span></a>`;
   return `<div class="home">
-    <header class="home-top">${logoHtml()}<h1>${esc(S.config.nome)}</h1></header>
-    <div class="home-main">
-      <section class="hero-day" aria-label="Resumo de hoje">
+    <div class="home-head">
+    <header class="home-top">${logoHtml()}<h1>${esc(S.config.nome)}</h1>${contaBtn()}</header>
+      ${can('valores') ? `<section class="hero-day" aria-label="Resumo de hoje">
         <p class="hd-k">Faturado hoje, ${dia}</p>
         <div class="hd-val">${brl(fat)}</div>
         ${delta}${fiadoHoje ? `<a class="hd-delta fiado" href="#/admin/carteira"><i></i>${brl(fiadoHoje)} em fiado, na Carteira</a>` : ''}
@@ -881,13 +998,16 @@ function vHome(){
           <div class="hd-stat"><span>Despesas</span><strong class="${brl(desp).length > 11 ? 'long' : ''}">${brl(desp)}</strong></div>
           <div class="hd-stat"><span>${fat || desp ? `<i class="dot ${luc < 0 ? 'neg' : ''}" aria-hidden="true"></i>` : ''}Lucro</span><strong class="${brl(luc).length > 11 ? 'long' : ''}">${brl(luc)}</strong></div>
         </div>
-      </section>
+      </section>` : `<section class="hero-lite"><span>Olá, ${esc(((sessao.membro && sessao.membro.nome) || '').split(' ')[0])}</span><strong>${vh.length} ${pl(vh.length, 'venda', 'vendas')} hoje</strong></section>`}
+    </div>
+    <div class="home-main">
       <nav class="acts" aria-label="Ações do balcão">
-        ${act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda')}
-        ${act('#/despesa', 'h-desp', 'Nova despesa')}
-        ${act('#/estoque', 'h-estoque', 'Ver estoque', baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
-        ${act('#/admin/painel', 'h-admin', 'Área administrativa')}
+        ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda') : ''}
+        ${can('despesa') ? act('#/despesa', 'h-desp', 'Nova despesa') : ''}
+        ${!can('estoque_ver') ? '' : act('#/estoque', 'h-estoque', 'Ver estoque',baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
+        ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
       </nav>
+      ${!can('venda') && !can('despesa') && !can('estoque_ver') && !temAdmin() ? '<p class="home-note" style="color:var(--mut)">Sua conta ainda não tem permissões. Fale com o dono.</p>' : ''}
       ${baixos ? `<p class="home-note"><i class="dot neg" aria-hidden="true"></i>${baixos} ${pl(baixos, 'item está abaixo', 'itens estão abaixo')} do estoque mínimo.</p>` : ''}
     </div>
   </div>`;
@@ -965,21 +1085,25 @@ function vEstoqueRapido(){
   return `<div class="screen">${topbar('Estoque')}<div class="form-col" style="max-width:720px">
     <h3 class="est-h">Produtos</h3>${prods.length ? `<ul class="est-list">${prods.map(li).join('')}</ul>` : vazio('Nenhum produto ativo.')}
     <h3 class="est-h">Insumos</h3>${ins.length ? `<ul class="est-list">${ins.map(li).join('')}</ul>` : vazio('Nenhum insumo cadastrado.')}
-    <a class="btn" href="#/admin/estoque">Registrar entrada ou saída</a></div></div>`;
+    ${can('estoque') ? '<a class="btn" href="#/admin/estoque">Registrar entrada ou saída</a>' : ''}</div></div>`;
 }
 
 /* =========================================================
    Área administrativa
    ========================================================= */
-const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações']];
+const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações'],['usuarios','Usuários']];
 const BNAV_MAIN = ['painel','vendas','carteira','estoque'];
 const BNAV_EXTRA = ['produtos','despesas','clientes','fichas','config'];
+const extrasNav = () => (CLOUD ? BNAV_EXTRA.concat(['usuarios']) : BNAV_EXTRA).filter(can);
+const secsVisiveis = () => SECS.filter(([k]) => (k !== 'usuarios' || CLOUD) && can(k));
+const contaBtn = () => CLOUD && sessao.membro ? `<button type="button" class="av-btn" data-act="conta" aria-label="Sua conta: ${esc(sessao.membro.nome || '')}"><span class="av">${esc(iniciais(sessao.membro.nome || sessao.membro.email))}</span></button>` : '';
 const secLabel = k => (SECS.find(s => s[0] === k) || ['', ''])[1];
 function abrirMais(){
   const sec = route().sec, root = document.getElementById('modal-root');
   root.innerHTML = `<div class="ov sheet"><div class="sheet-b" role="dialog" aria-modal="true" aria-label="Mais seções"><div class="grab"></div>
-    ${BNAV_EXTRA.map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="hico">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
-    <a href="#/"><span class="hico d">${ic('back')}</span>Voltar ao balcão</a></div></div>`;
+    ${extrasNav().map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="hico">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
+    <a href="#/"><span class="hico d">${ic('back')}</span>Voltar ao balcão</a>
+    ${CLOUD && sessao.membro ? `<button type="button" class="sheet-btn" data-act="conta"><span class="hico d">${esc(iniciais(sessao.membro.nome || sessao.membro.email))}</span>Sua conta e sair</button>` : ''}</div></div>`;
   const ov = root.firstElementChild;
   document.body.classList.add('noscroll');
   ov.addEventListener('mousedown', e => { if (e.target === ov) closeModal(); });
@@ -987,19 +1111,19 @@ function abrirMais(){
   ov.querySelector('a').focus();
 }
 function vAdmin(sec){
-  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, despesas:aDespesas, clientes:aClientes, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
+  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, usuarios:aUsuarios, despesas:aDespesas, clientes:aClientes, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
   const c = S.config;
-  const nav = SECS.map(([k, l]) => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}">${ic(k)}<span>${l}</span></a>`).join('');
-  const bnav = `<nav class="bnav">${BNAV_MAIN.map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="bi">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
-    <button type="button" class="${BNAV_EXTRA.includes(sec) ? 'on' : ''}" data-act="mais"><span class="bi">${ic('mais')}</span>Mais</button></nav>`;
+  const nav = secsVisiveis().map(([k, l]) => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}">${ic(k)}<span>${l}</span></a>`).join('');
+  const bnav = `<nav class="bnav">${BNAV_MAIN.filter(can).map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="bi">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
+    <button type="button" class="${extrasNav().includes(sec) ? 'on' : ''}" data-act="mais"><span class="bi">${ic('mais')}</span>Mais</button></nav>`;
   return `<div class="adm">
     <aside class="side">
       <a href="#/" class="side-brand">${logoHtml()}${esc(c.nome)}</a>
       <a href="#/" class="side-back">${ICON.back}Balcão</a>
       <nav>${nav}</nav>
-      <div class="side-foot">${c.telefone ? esc(c.telefone) + '<br>' : ''}${c.instagram ? '@' + esc(c.instagram) : ''}</div>
+      <div class="side-foot">${CLOUD && sessao.membro ? `<button type="button" class="side-user" data-act="conta"><span class="av">${esc(iniciais(sessao.membro.nome || sessao.membro.email))}</span><span><strong>${esc((sessao.membro.nome || '').split(' ')[0])}</strong><br>${perfilLabel(sessao.membro)} · Sair</span></button>` : ''}${c.telefone ? esc(c.telefone) + '<br>' : ''}${c.instagram ? '@' + esc(c.instagram) : ''}</div>
     </aside>
-    <main class="main"><div class="m-top"><a href="#/">${ICON.back}Balcão</a><span>${esc(c.nome)}</span></div>${fn()}</main>
+    <main class="main"><div class="m-top"><a href="#/">${ICON.back}Balcão</a><span class="m-top-r">${esc(c.nome)}${contaBtn()}</span></div>${fn()}</main>
     ${bnav}</div>`;
 }
 
@@ -1036,7 +1160,7 @@ function aPainel(){
     </div>
   </section>
   <div class="box chart"><div class="box-h"><h3>Faturamento x despesas · últimos 6 meses</h3>
-    <div class="legend"><span><i style="background:var(--gd)"></i>Faturamento</span><span><i style="background:var(--tx)"></i>Despesas</span></div></div>${chart6m()}</div>
+    <div class="legend"><span><i style="background:var(--gd)"></i>Faturamento</span><span><i style="background:#9DB0E6"></i>Despesas</span></div></div>${chart6m()}</div>
   <div class="cols">
     <div class="box"><div class="box-h"><h3>Despesas por categoria</h3><span class="range">${brl(desp)}</span></div>
       ${ds.length ? donuts(ds, desp) : nada('Nenhuma despesa no período.')}</div>
@@ -1060,9 +1184,9 @@ function donuts(ds, tot){
   return `<div class="donuts">${CATS.map(c => {
     const v = sum(ds.filter(d => d.categoria === c), d => d.valor), p = tot ? v / tot : 0;
     return `<div class="dn"><svg viewBox="0 0 64 64" width="68" height="68" role="img" aria-label="${c}: ${Math.round(p * 100)}%">
-      <circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(43,29,20,.08)" stroke-width="6"/>
-      ${p > 0 ? `<circle cx="32" cy="32" r="${R}" fill="none" stroke="#C98A2B" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(p * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 32 32)"/>` : ''}
-      <text x="32" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#2B1D14">${Math.round(p * 100)}%</text></svg>
+      <circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(15,27,61,.08)" stroke-width="6"/>
+      ${p > 0 ? `<circle cx="32" cy="32" r="${R}" fill="none" stroke="#1C2E7A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(p * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 32 32)"/>` : ''}
+      <text x="32" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#0F1B3D">${Math.round(p * 100)}%</text></svg>
       <div class="dn-l">${ic(CAT_IC[c])}${c}</div><div class="dn-v">${brl(v)}</div></div>`;
   }).join('')}</div>`;
 }
@@ -1084,19 +1208,19 @@ function chart6m(){
   let g = '';
   for (let v = 0; v <= top + 1e-9; v += step){
     const y = T + ih - v / top * ih;
-    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(43,29,20,${v === 0 ? .35 : .1})" stroke-width="1"/>
-      <text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="rgba(43,29,20,.6)">${v === 0 ? '0' : compact(v)}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(15,27,61,${v === 0 ? .35 : .1})" stroke-width="1"/>
+      <text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="rgba(15,27,61,.6)">${v === 0 ? '0' : compact(v)}</text>`;
   }
   meses.forEach((m, i) => {
     const cx = L + gw * i + gw / 2;
     const hf = m.f / top * ih, hd = m.d / top * ih, lu = m.f - m.d;
     const x1 = cx - bw - 3, x2 = cx + 3, rr = bw / 2;
-    g += `<rect x="${x1}" y="${T}" width="${bw}" height="${ih}" rx="${rr}" fill="rgba(43,29,20,.05)"/>
-      <rect x="${x2}" y="${T}" width="${bw}" height="${ih}" rx="${rr}" fill="rgba(43,29,20,.05)"/>
-      ${hf > 0 ? `<rect x="${x1}" y="${T + ih - hf}" width="${bw}" height="${hf}" rx="${Math.min(rr, hf / 2)}" fill="#C98A2B"><title>${m.l}: faturamento ${brl(m.f)}</title></rect>` : ''}
-      ${hd > 0 ? `<rect x="${x2}" y="${T + ih - hd}" width="${bw}" height="${hd}" rx="${Math.min(rr, hd / 2)}" fill="#2B1D14"><title>${m.l}: despesas ${brl(m.d)}</title></rect>` : ''}
-      <text x="${cx}" y="${T + ih + 17}" text-anchor="middle" font-size="12" fill="#2B1D14">${m.l}</text>
-      <text x="${cx}" y="${T + ih + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="${lu >= 0 ? '#3E6B3A' : '#A9432B'}">${lu >= 0 ? '' : '−'}${compact(Math.abs(lu))}</text>`;
+    g += `<rect x="${x1}" y="${T}" width="${bw}" height="${ih}" rx="${rr}" fill="rgba(15,27,61,.05)"/>
+      <rect x="${x2}" y="${T}" width="${bw}" height="${ih}" rx="${rr}" fill="rgba(15,27,61,.05)"/>
+      ${hf > 0 ? `<rect x="${x1}" y="${T + ih - hf}" width="${bw}" height="${hf}" rx="${Math.min(rr, hf / 2)}" fill="#1C2E7A"><title>${m.l}: faturamento ${brl(m.f)}</title></rect>` : ''}
+      ${hd > 0 ? `<rect x="${x2}" y="${T + ih - hd}" width="${bw}" height="${hd}" rx="${Math.min(rr, hd / 2)}" fill="#9DB0E6"><title>${m.l}: despesas ${brl(m.d)}</title></rect>` : ''}
+      <text x="${cx}" y="${T + ih + 17}" text-anchor="middle" font-size="12" fill="#0F1B3D">${m.l}</text>
+      <text x="${cx}" y="${T + ih + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="${lu >= 0 ? '#1F8A5B' : '#D64545'}">${lu >= 0 ? '' : '−'}${compact(Math.abs(lu))}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de faturamento e despesas dos últimos 6 meses" font-family="inherit">${g}</svg>
     <p class="note" style="margin-top:4px">Linha verde/vermelha: lucro do mês em R$.</p>`;
@@ -1122,7 +1246,7 @@ function aVendas(){
       v.itens.map(i => `${i.qtd} × ${esc(i.nome)}`).join('<br>'),
       isFiado(v) && !v.cancelada ? `Fiado<span class="sub ${saldoDe(v) > 0 ? 'bad' : 'ok'}">${saldoDe(v) > 0 ? 'em aberto ' + brl(saldoDe(v)) : 'pago'}</span>` : esc(v.pagamento),
       `<span class="strike">${brl(v.total)}</span>${v.desconto ? `<span class="sub">desconto ${brl(v.desconto)}${v.descontoInfo && v.descontoInfo !== 'valor' ? ' (' + esc(v.descontoInfo) + ')' : ''}</span>` : ''}`,
-      v.cancelada ? '<span class="tag">Cancelada</span>' : `<button type="button" class="btn sm danger" data-act="venda-cancel" data-id="${v.id}">Cancelar</button>`
+      v.cancelada ? '<span class="tag">Cancelada</span>' : !can('cancelar') ? '' : `<button type="button" class="btn sm danger" data-act="venda-cancel" data-id="${v.id}">Cancelar</button>`
     ] }))) + (list.length > shown.length ? `<p class="note">Mostrando ${shown.length} de ${list.length}. Use o filtro de período para refinar.</p>` : '')
   : vazio(S.vendas.length ? 'Nenhuma venda neste período ou busca.' : 'Nenhuma venda registrada. Clique em Nova venda.'));
 }
@@ -1652,16 +1776,314 @@ function aConfig(){
   <div>
     <div class="box"><div class="box-h"><h3>Aplicativo</h3></div>${appBox()}</div>
     <div class="box"><div class="box-h"><h3>Backup</h3></div>
-      <p class="small muted" style="margin:0 0 12px">Os dados ficam salvos só neste navegador (${kb} KB). Exporte um backup com frequência e guarde o arquivo em local seguro.<br>Último backup: ${c.ultimoBackup ? fmtDT(c.ultimoBackup) : 'nunca'}.</p>
+      <p class="small muted" style="margin:0 0 12px">${CLOUD ? `Os dados ficam na nuvem (Firebase) e aparecem em todos os aparelhos de quem tem acesso (${kb} KB). Mesmo assim, exporte um backup de vez em quando.` : `Os dados ficam salvos só neste navegador (${kb} KB). Exporte um backup com frequência e guarde o arquivo em local seguro.`}<br>Último backup: ${c.ultimoBackup ? fmtDT(c.ultimoBackup) : 'nunca'}.</p>
       <div class="sec-a"><button type="button" class="btn primary" data-act="exportar">Exportar backup</button>
-        <label class="btn" style="cursor:pointer">Importar backup<input type="file" accept="application/json,.json" data-change="importar" hidden></label></div>
+        ${isDono() ? '<label class="btn" style="cursor:pointer">Importar backup<input type="file" accept="application/json,.json" data-change="importar" hidden></label>' : ''}</div>
     </div>
-    <div class="box"><div class="box-h"><h3>Dados</h3></div>
+    ${!isDono() ? '' : `<div class="box"><div class="box-h"><h3>Dados</h3></div>
       <p class="small muted" style="margin:0 0 12px">Zerar apaga vendas, despesas, clientes, produtos, insumos, fichas e movimentações. As configurações do negócio são mantidas.</p>
-      <div class="sec-a"><button type="button" class="btn" data-act="seed">Carregar dados de exemplo</button><button type="button" class="btn danger" data-act="zerar">Zerar dados</button></div>
-    </div>
+      <div class="sec-a">${CLOUD && temDados(lerLocal()) ? '<button type="button" class="btn" data-act="migrar">Enviar dados deste aparelho</button>' : ''}<button type="button" class="btn" data-act="seed">Carregar dados de exemplo</button><button type="button" class="btn danger" data-act="zerar">Zerar dados</button></div>
+    </div>`}
   </div></div>`;
 }
+/* ---------- Nuvem: login, usuários e sincronização (Firebase) ---------- */
+let fb = null, synced = null, unsubs = [], pendRender = false, rT = null, authSec = null;
+function stable(v){
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+const limpo = o => JSON.parse(JSON.stringify(o));
+const isDono = () => !CLOUD || (!!sessao.membro && sessao.membro.papel === 'dono');
+/* Permissões por tela. Dono tem todas; os outros, só as marcadas no cadastro. */
+const PERMS = [
+  { g:'Balcão', k:'venda', l:'Nova venda' },
+  { g:'Balcão', k:'despesa', l:'Nova despesa' },
+  { g:'Balcão', k:'estoque_ver', l:'Ver estoque' },
+  { g:'Balcão', k:'valores', l:'Ver valores do dia', d:'Faturado, despesas e lucro na tela inicial' },
+  { g:'Área administrativa', k:'painel', l:'Painel' },
+  { g:'Área administrativa', k:'vendas', l:'Vendas', d:'Lista de vendas' },
+  { g:'Área administrativa', k:'cancelar', l:'Cancelar vendas', d:'Junto com Vendas' },
+  { g:'Área administrativa', k:'carteira', l:'Carteira', d:'Ver fiado e dar baixa' },
+  { g:'Área administrativa', k:'despesas', l:'Despesas', d:'Lista, editar e excluir' },
+  { g:'Área administrativa', k:'clientes', l:'Clientes' },
+  { g:'Área administrativa', k:'produtos', l:'Produtos e combos' },
+  { g:'Área administrativa', k:'estoque', l:'Estoque', d:'Entradas, saídas e insumos' },
+  { g:'Área administrativa', k:'fichas', l:'Ficha técnica' },
+  { g:'Área administrativa', k:'config', l:'Configurações', d:'Dados do negócio, logo e backup' },
+  { g:'Área administrativa', k:'usuarios', l:'Usuários', d:'Cadastrar pessoas e dar permissões' }
+];
+const PRESET_ATENDENTE = { venda:true, despesa:true, estoque_ver:true };
+const ADMIN_SECS = ['painel','vendas','carteira','despesas','clientes','produtos','estoque','fichas','config','usuarios'];
+function permsDe(m){
+  if (!m) return {};
+  if (m.papel === 'dono') return Object.fromEntries(PERMS.map(p => [p.k, true]));
+  if (m.perms) return m.perms;
+  return m.papel === 'atendente' ? PRESET_ATENDENTE : {};
+}
+const can = k => !CLOUD || !!permsDe(sessao.membro)[k];
+const temAdmin = () => ADMIN_SECS.some(can);
+const ehAtendente = p => stable(Object.fromEntries(Object.entries(p).filter(([, v]) => v))) === stable(PRESET_ATENDENTE);
+const perfilLabel = m => !m ? '' : m.papel === 'dono' ? 'Dono' : ehAtendente(permsDe(m)) ? 'Atendente' : 'Personalizado';
+const permsResumo = m => m.papel === 'dono' ? 'Acesso total' : (PERMS.filter(p => permsDe(m)[p.k]).map(p => p.l).join(', ') || 'Nenhuma permissão');
+function rotaPermitida(r){
+  if (!CLOUD) return true;
+  if (r.view === 'venda') return can('venda');
+  if (r.view === 'despesa') return can('despesa');
+  if (r.view === 'estoque') return can('estoque_ver');
+  if (r.view === 'admin') return can(r.sec);
+  return true;
+}
+const iniciais = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+function msgErro(e){
+  const c = String((e && (e.code || e.message)) || '');
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'E-mail ou senha incorretos.';
+  if (/invalid-email/.test(c)) return 'E-mail inválido.';
+  if (/email-already-in-use/.test(c)) return 'Esse e-mail já tem conta.';
+  if (/weak-password/.test(c)) return 'Senha fraca. Use pelo menos 6 caracteres.';
+  if (/too-many-requests/.test(c)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (/network-request-failed|unavailable/.test(c)) return 'Sem internet. Confira a conexão e tente de novo.';
+  if (/permission-denied|insufficient/.test(c)) return 'Sem permissão para essa ação.';
+  if (/negocio-tem-dono/.test(c)) return 'Este negócio já tem dono. Peça para ele cadastrar você em Usuários.';
+  if (/api-key-not-valid|invalid-api-key/.test(c)) return 'Configuração do Firebase inválida. Confira o arquivo firebase-config.js.';
+  return 'Não foi possível concluir. Tente de novo.';
+}
+function agendarRender(){
+  clearTimeout(rT);
+  rT = setTimeout(() => { if (document.getElementById('modal-root').firstElementChild){ pendRender = true; return; } render(); }, 150);
+}
+function pararSync(){ unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; synced = null; }
+if (CLOUD){
+  window.addEventListener('fbsdk', cloudInit);
+  window.addEventListener('fbsdk-erro', () => { if (fb) return; sessao.estado = 'erro'; sessao.erro = 'Não foi possível carregar o sistema online. Confira a internet e abra de novo.'; render(); });
+  setTimeout(() => { if (!fb){ sessao.estado = 'erro'; sessao.erro = 'Sem conexão para carregar o sistema. Confira a internet e abra de novo.'; render(); } }, 20000);
+}
+function cloudInit(){
+  if (fb) return;
+  const k = window.fbsdk, app = k.initializeApp(FBC);
+  let db;
+  try { db = k.initializeFirestore(app, { localCache:k.persistentLocalCache({ tabManager:k.persistentMultipleTabManager() }) }); }
+  catch (e) { db = k.getFirestore(app); }
+  const auth = k.getAuth(app); auth.languageCode = 'pt';
+  fb = { k, app, db, auth, neg:k.doc(db, 'negocios', NID) };
+  k.onAuthStateChanged(auth, async user => {
+    if (sessao.criandoDono) return;
+    pararSync(); sessao.user = user; sessao.membro = null; sessao.membros = [];
+    if (!user){ S = vazioDB(); sessao.estado = 'login'; render(); return; }
+    sessao.estado = 'carregando'; render();
+    try {
+      const m = await k.getDoc(k.doc(db, 'negocios', NID, 'membros', user.uid));
+      if (!m.exists() || m.data().ativo === false){ sessao.estado = 'sem-acesso'; render(); return; }
+      sessao.membro = { uid:user.uid, ...m.data() };
+      iniciarSync();
+    } catch (e) { sessao.estado = 'sem-acesso'; sessao.erro = msgErro(e); render(); }
+  });
+}
+function iniciarSync(){
+  const k = fb.k; pararSync();
+  synced = {}; COLS.forEach(c => synced[c] = new Map());
+  S = vazioDB();
+  let faltam = COLS.length + 1, primeiraNeg = true;
+  const pronto = () => { if (--faltam === 0){ sessao.estado = 'pronto'; render(); ofertarMigracao(); } };
+  const erro = e => { toast(msgErro(e), true); if (/permission/.test(String(e && e.code))) { sessao.estado = 'sem-acesso'; render(); } };
+  unsubs.push(k.onSnapshot(fb.neg, snap => {
+    const d = snap.data() || {};
+    S.config = Object.assign(vazioDB().config, d.config || {});
+    S.seq = Math.max(d.seq || 1, 1);
+    synced._cfg = stable({ config:S.config }); synced._seq = S.seq;
+    if (primeiraNeg){ primeiraNeg = false; pronto(); } else agendarRender();
+  }, erro));
+  COLS.forEach(col => {
+    let primeira = true;
+    unsubs.push(k.onSnapshot(k.collection(fb.db, 'negocios', NID, col), snap => {
+      const idx = new Map(S[col].map((r, i) => [r.id, i]));
+      snap.docChanges().forEach(ch => {
+        const id = ch.doc.id, i = idx.get(id);
+        if (ch.type === 'removed'){ if (i !== undefined){ S[col].splice(i, 1); idx.clear(); S[col].forEach((r, j) => idx.set(r.id, j)); } synced[col].delete(id); return; }
+        const rec = { ...ch.doc.data(), id };
+        if (i !== undefined){ const alvo = S[col][i]; Object.keys(alvo).forEach(key => delete alvo[key]); Object.assign(alvo, rec); }
+        else { S[col].push(rec); idx.set(id, S[col].length - 1); }
+        synced[col].set(id, stable(rec));
+      });
+      if (primeira){ primeira = false; pronto(); } else agendarRender();
+    }, erro));
+  });
+  // Mudanças na própria conta (bloqueio ou troca de perfil) valem na hora.
+  unsubs.push(k.onSnapshot(k.doc(fb.db, 'negocios', NID, 'membros', sessao.user.uid), snap => {
+    if (!snap.exists() || snap.data().ativo === false){ toast('Seu acesso foi bloqueado pelo dono.', true); sair(); return; }
+    const antes = stable(permsDe(sessao.membro));
+    sessao.membro = { uid:sessao.user.uid, ...snap.data() };
+    if (antes !== stable(permsDe(sessao.membro))){ toast('Suas permissões foram atualizadas.'); agendarRender(); }
+  }, () => {}));
+  if (can('usuarios')){
+    unsubs.push(k.onSnapshot(k.collection(fb.db, 'negocios', NID, 'membros'), snap => {
+      sessao.membros = snap.docs.map(d => ({ uid:d.id, ...d.data() })); agendarRender();
+    }, () => {}));
+  }
+}
+// Compara o estado atual com o último sincronizado e grava só o que mudou.
+function syncDiff(){
+  if (!fb || !synced || sessao.estado !== 'pronto') return;
+  const k = fb.k, ops = [];
+  for (const col of COLS){
+    const prev = synced[col], vistos = new Set();
+    for (const rec of S[col]){
+      if (!rec.id) rec.id = uid();
+      vistos.add(rec.id);
+      const j = stable(rec), old = prev.get(rec.id);
+      if (old !== j){ ops.push({ col, id:rec.id, rec, old:old ? JSON.parse(old) : null }); prev.set(rec.id, j); }
+    }
+    for (const id of [...prev.keys()]) if (!vistos.has(id)){ ops.push({ col, id, del:true }); prev.delete(id); }
+  }
+  const cfg = stable({ config:S.config });
+  if (cfg !== synced._cfg){ ops.push({ cfg:true }); synced._cfg = cfg; }
+  if (S.seq !== synced._seq){ ops.push({ seq:S.seq - synced._seq }); synced._seq = S.seq; }
+  for (let i = 0; i < ops.length; i += 400){
+    const b = k.writeBatch(fb.db);
+    ops.slice(i, i + 400).forEach(o => {
+      if (o.cfg) b.set(fb.neg, { config:limpo(S.config) }, { merge:true });
+      else if (o.seq !== undefined) b.set(fb.neg, { seq:k.increment(o.seq) }, { merge:true });
+      else {
+        const ref = k.doc(fb.db, 'negocios', NID, o.col, o.id);
+        if (o.del) b.delete(ref);
+        else {
+          const data = limpo(o.rec); delete data.id;
+          // Estoque vai como incremento para duas vendas ao mesmo tempo não se sobrescreverem.
+          if (o.old && (o.col === 'produtos' || o.col === 'insumos') && typeof o.old.estoque === 'number' && typeof o.rec.estoque === 'number' && o.old.estoque !== o.rec.estoque)
+            data.estoque = k.increment(r3(o.rec.estoque - o.old.estoque));
+          b.set(ref, data, { merge:true });
+        }
+      }
+    });
+    b.commit().catch(e => toast('Não foi possível salvar na nuvem: ' + msgErro(e), true));
+  }
+}
+function lerLocal(){ try { const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; } }
+const temDados = d => !!d && (d.produtos.length || d.vendas.length || d.clientes.length);
+function ofertarMigracao(){
+  if (!isDono() || localStorage.getItem(KEY + ':nuvem') || temDados(S)) return;
+  const d = lerLocal(); if (!temDados(d)) return;
+  localStorage.setItem(KEY + ':nuvem', '1');
+  setTimeout(() => migrarLocal(d, true), 400);
+}
+async function migrarLocal(d, auto){
+  d = d || lerLocal();
+  if (!temDados(d)) return toast('Não há dados salvos neste aparelho.', true);
+  const substitui = temDados(S);
+  if (!await confirmar(`${auto ? 'Encontramos dados salvos neste aparelho' : 'Este aparelho tem'}: ${d.produtos.length} produtos, ${d.vendas.length} vendas e ${d.clientes.length} clientes. ${substitui ? 'Enviar substitui os dados que já estão na nuvem.' : 'Enviar para a nuvem para todos os usuários verem?'}`, 'Enviar para a nuvem', 'Dados deste aparelho', substitui)) return;
+  S = d; save(); toast('Dados enviados para a nuvem.'); render();
+}
+function sair(){
+  pararSync(); S = vazioDB(); ui.venda = { itens:{}, cli:'', pag:'' };
+  sessao.membro = null; sessao.estado = 'login'; sessao.erro = ''; sessao.aviso = '';
+  if (fb) fb.k.signOut(fb.auth);
+  closeModal(); location.hash = '#/'; render();
+}
+function vAuth(){
+  const shell = inner => `<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="icons/app-192.png" alt=""><h1>Farofa da Jake</h1></div>${inner}</div></div>`;
+  if (sessao.estado === 'carregando') return shell('<p class="muted" style="text-align:center">Carregando…</p>');
+  if (sessao.estado === 'erro') return shell(`<p class="auth-err">${esc(sessao.erro)}</p><button type="button" class="btn primary xl" onclick="location.reload()">Tentar de novo</button>`);
+  if (sessao.estado === 'sem-acesso') return shell(`<h2 class="auth-h">Sem acesso</h2><p class="muted">A conta <strong>${esc(sessao.user ? sessao.user.email : '')}</strong> ainda não tem acesso. Peça ao dono para cadastrar você em Área administrativa › Usuários.</p><button type="button" class="btn xl" data-act="sair">Sair e entrar com outra conta</button>`);
+  const criar = sessao.modoLogin === 'dono';
+  return shell(`${criar ? '<h2 class="auth-h">Criar conta do dono</h2><p class="small muted" style="margin:-6px 0 16px">Só na primeira vez. Depois, o dono cadastra as outras pessoas.</p>' : ''}
+    <form class="auth-form" data-submit="${criar ? 'criarDono' : 'entrar'}" novalidate>
+      ${criar ? field('Seu nome', 'nome', '<input name="nome" autocomplete="name" maxlength="60">') : ''}
+      ${field('E-mail', 'email', '<input name="email" type="email" inputmode="email" autocomplete="email">')}
+      ${field('Senha', 'senha', `<input name="senha" type="password" autocomplete="${criar ? 'new-password' : 'current-password'}">`, criar ? 'Mínimo de 6 caracteres.' : '')}
+      <p class="auth-err" id="auth-err">${esc(sessao.erro)}</p>
+      <p class="auth-ok" id="auth-ok">${esc(sessao.aviso)}</p>
+      <button type="submit" class="btn primary xl">${criar ? 'Criar conta do dono' : 'Entrar'}</button>
+    </form>
+    <div class="auth-links">${criar
+      ? '<button type="button" class="link" data-act="auth-modo" data-m="entrar">Já tenho conta</button>'
+      : '<button type="button" class="link" data-act="esqueci">Esqueci a senha</button><button type="button" class="link" data-act="auth-modo" data-m="dono">Primeiro acesso: criar conta do dono</button>'}</div>`);
+}
+function authMsg(erro, aviso){
+  sessao.erro = erro || ''; sessao.aviso = aviso || '';
+  const e = document.getElementById('auth-err'), o = document.getElementById('auth-ok');
+  if (e) e.textContent = sessao.erro; if (o) o.textContent = sessao.aviso;
+}
+function ocupado(form, sim, texto){ const b = form.querySelector('[type=submit]'); if (!b) return; if (sim){ b.dataset.t = b.textContent; b.textContent = texto || 'Aguarde…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = sim; }
+async function criarUsuario({ nome, email, senha, papel, perms }){
+  const k = fb.k;
+  if (!authSec){ const app2 = k.initializeApp(FBC, 'cadastro'); authSec = k.initializeAuth(app2, { persistence:k.inMemoryPersistence }); }
+  const cred = await k.createUserWithEmailAndPassword(authSec, email, senha);
+  try { await k.setDoc(k.doc(fb.db, 'negocios', NID, 'membros', cred.user.uid), { nome, email, papel, perms:perms || {}, ativo:true, criadoEm:new Date().toISOString(), criadoPor:sessao.user.uid }); }
+  finally { await k.signOut(authSec); }
+}
+function aUsuarios(){
+  if (!CLOUD) return secHead('Usuários') + vazio('Os usuários funcionam quando o sistema está ligado ao Firebase.');
+  const list = [...sessao.membros].sort((a, b) => (a.papel === b.papel ? 0 : a.papel === 'dono' ? -1 : 1) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  return secHead('Usuários', '<button type="button" class="btn primary" data-act="user-novo">Novo usuário</button>') +
+    '<p class="note" style="margin:-6px 0 14px">Cada pessoa entra com o próprio e-mail e vê só o que estiver marcado no cadastro dela.</p>' +
+    (list.length ? table(
+      [{ l:'Nome', c:'prim' }, { l:'E-mail' }, { l:'Perfil' }, { l:'Pode acessar' }, { l:'Situação' }, { l:'', c:'acts' }],
+      list.map(m => { const eu = m.uid === sessao.user.uid, bloqueiaEdicao = eu || (m.papel === 'dono' && !isDono());
+        return { cls:m.ativo === false ? 'off' : '', cells:[
+          esc(m.nome || '—') + (eu ? ' <span class="tag">você</span>' : ''), esc(m.email || ''),
+          `<span class="tag ${m.papel === 'dono' ? 'ok' : ''}">${perfilLabel(m)}</span>`,
+          `<span class="small">${esc(permsResumo(m))}</span>`,
+          m.ativo === false ? '<span class="tag">Bloqueado</span>' : '<span class="tag ok">Ativo</span>',
+          bloqueiaEdicao ? '' : `<button type="button" class="btn sm" data-act="user-edit" data-id="${m.uid}">Editar</button><button type="button" class="btn sm" data-act="user-reset" data-id="${m.uid}">Enviar troca de senha</button>`
+        ] }; }))
+      : vazio('Carregando usuários…'));
+}
+function syncPerms(form, ev){
+  const t = ev && ev.target, boxes = PERMS.map(p => form.querySelector(`[name="perm_${p.k}"]`));
+  if (t && t.name === 'preset'){
+    boxes.forEach((b, i) => { const k = PERMS[i].k;
+      if (t.value === 'dono') b.checked = true; else if (t.value === 'atendente') b.checked = !!PRESET_ATENDENTE[k];
+      b.disabled = t.value === 'dono'; });
+  } else if (t && t.name && t.name.indexOf('perm_') === 0){
+    const cur = {}; boxes.forEach((b, i) => { if (b.checked) cur[PERMS[i].k] = true; });
+    const alvo = form.querySelector(`[name=preset][value="${ehAtendente(cur) ? 'atendente' : 'personalizado'}"]`);
+    if (alvo) alvo.checked = true;
+  }
+  const n = boxes.filter(b => b.checked).length, c = form.querySelector('#perm-n');
+  if (c) c.textContent = `${n} de ${PERMS.length} marcadas`;
+}
+function abrirUsuario(m){
+  const novo = !m;
+  const pr = m ? (m.papel === 'dono' ? 'dono' : ehAtendente(permsDe(m)) ? 'atendente' : 'personalizado') : 'atendente';
+  const atual = m ? permsDe(m) : PRESET_ATENDENTE;
+  const presets = [['atendente', 'Atendente'], ['personalizado', 'Personalizado']].concat(isDono() ? [['dono', 'Dono (acesso total)']] : []);
+  const grupos = [...new Set(PERMS.map(p => p.g))];
+  openModal({ title:novo ? 'Novo usuário' : 'Editar usuário', submit:novo ? 'Cadastrar' : 'Salvar', wide:true, body:
+    `<div class="grid2">${field('Nome', 'nome', `<input name="nome" value="${esc(m ? m.nome || '' : '')}" maxlength="60" autocomplete="off">`)}
+    ${field('E-mail', 'email', `<input name="email" type="email" inputmode="email" value="${esc(m ? m.email || '' : '')}" ${m ? 'disabled' : ''} autocomplete="off">`, m ? 'O e-mail não pode ser trocado.' : 'É com ele que a pessoa vai entrar.')}</div>` +
+    (novo ? field('Senha inicial', 'senha', '<input name="senha" type="text" autocomplete="off" style="max-width:280px">', 'Mínimo de 6 caracteres. Passe para a pessoa; ela troca depois em "Esqueci a senha".') : '') +
+    chipsField('Perfil', 'preset', presets, pr, 'sm') +
+    `<div class="fld"><span class="lblrow"><span>O que pode acessar <span class="muted" id="perm-n"></span></span><span class="err" data-err="perms"></span></span>
+      <div class="perm-grid">${grupos.map(g => `<fieldset class="perm-g"><legend>${g}</legend>${PERMS.filter(p => p.g === g).map(p =>
+        `<label class="perm"><input type="checkbox" name="perm_${p.k}" ${pr === 'dono' || atual[p.k] ? 'checked' : ''} ${pr === 'dono' ? 'disabled' : ''}><span><strong>${p.l}</strong>${p.d ? `<small>${p.d}</small>` : ''}</span></label>`).join('')}</fieldset>`).join('')}</div></div>` +
+    (novo ? '' : chipsField('Situação', 'ativo', [['sim', 'Ativo'], ['nao', 'Bloqueado']], m.ativo === false ? 'nao' : 'sim', 'sm')) +
+    '<p class="small muted" style="margin:0 0 14px">Quem tem acesso a Usuários consegue mudar as permissões das outras pessoas. Dê só para quem você confia.</p>',
+    onOpen:form => { syncPerms(form); if (matchMedia('(pointer:fine)').matches) form.elements.nome.focus(); },
+    onInput:syncPerms,
+    onSubmit:form => {
+      const e = {}, nome = val(form, 'nome'), preset = val(form, 'preset');
+      const papel = preset === 'dono' ? 'dono' : preset === 'atendente' ? 'atendente' : 'personalizado';
+      const perms = {};
+      if (papel !== 'dono') PERMS.forEach(p => { if (form.querySelector(`[name="perm_${p.k}"]`).checked) perms[p.k] = true; });
+      if (papel !== 'dono' && !Object.keys(perms).length) e.perms = 'Marque pelo menos uma permissão.';
+      let email = '', senha = '';
+      if (!nome) e.nome = 'Informe o nome.';
+      if (novo){
+        email = val(form, 'email').toLowerCase(); senha = form.elements.senha.value;
+        if (!/^\S+@\S+\.\S+$/.test(email)) e.email = 'E-mail inválido.';
+        else if (sessao.membros.some(x => String(x.email || '').toLowerCase() === email)) e.email = 'Esse e-mail já está cadastrado.';
+        if (senha.length < 6) e.senha = 'Mínimo de 6 caracteres.';
+      }
+      if (showErrs(form, e)) return false;
+      ocupado(form, true, 'Salvando…');
+      const fim = msg => { toast(msg); closeModal(); render(); };
+      const falha = err => { ocupado(form, false); fErr(form, novo ? 'email' : 'nome', msgErro(err)); };
+      if (novo) criarUsuario({ nome, email, senha, papel, perms }).then(() => fim(`${nome} cadastrado. Já pode entrar com o e-mail e a senha inicial.`)).catch(falha);
+      else fb.k.updateDoc(fb.k.doc(fb.db, 'negocios', NID, 'membros', m.uid), { nome, papel, perms, ativo:val(form, 'ativo') !== 'nao' }).then(() => fim('Usuário atualizado.')).catch(falha);
+      return false;
+    } });
+}
+
 /* ---------- PWA ---------- */
 let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1743,6 +2165,7 @@ function closeModal(){
   root.innerHTML = ''; document.body.classList.remove('noscroll');
   const m = modal; modal = null;
   if (m){ if (m.onClose) m.onClose(); if (m.prevFocus && document.contains(m.prevFocus)) m.prevFocus.focus(); }
+  if (pendRender){ pendRender = false; setTimeout(render, 0); }
 }
 function confirmar(msg, ok = 'Excluir', title = 'Confirmar', danger = true){
   return new Promise(res => { let done = false;
@@ -1768,6 +2191,30 @@ const A = {
   'v-add': el => vAdj(el.dataset.id, 1),
   'v-inc': el => vAdj(el.dataset.id, 1),
   'v-dec': el => vAdj(el.dataset.id, -1),
+  'auth-modo': el => { sessao.modoLogin = el.dataset.m; sessao.erro = ''; sessao.aviso = ''; render(); },
+  'esqueci': () => {
+    const f = document.querySelector('.auth-form'); if (!f || !fb) return;
+    const email = val(f, 'email');
+    if (!email){ showErrs(f, { email:'Digite seu e-mail e toque em Esqueci a senha.' }); return; }
+    fb.k.sendPasswordResetEmail(fb.auth, email)
+      .then(() => authMsg('', `Se ${email} tiver conta, chega um link para criar uma nova senha. Veja também o spam.`))
+      .catch(e => authMsg(msgErro(e), ''));
+  },
+  'sair': () => sair(),
+  'conta': () => {
+    const m = sessao.membro || {};
+    openModal({ title:'Sua conta', submit:'Sair', cancel:'Fechar', danger:true,
+      body:`<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px"><span class="av lg">${esc(iniciais(m.nome || m.email))}</span><div><strong>${esc(m.nome || '')}</strong><br><span class="muted small">${esc(m.email || (sessao.user && sessao.user.email) || '')}</span><br><span class="tag ${m.papel === 'dono' ? 'ok' : ''}">${perfilLabel(m)}</span></div></div><p class="small muted" style="margin:0 0 14px">Pode acessar: ${esc(permsResumo(m))}.</p>`,
+      onSubmit:() => { setTimeout(sair, 0); } });
+  },
+  'user-novo': () => abrirUsuario(null),
+  'user-edit': el => abrirUsuario(sessao.membros.find(m => m.uid === el.dataset.id)),
+  'user-reset': async el => {
+    const m = sessao.membros.find(x => x.uid === el.dataset.id); if (!m) return;
+    if (!await confirmar(`Enviar para ${esc(m.email)} um link para criar uma nova senha?`, 'Enviar link', 'Troca de senha', false)) return;
+    fb.k.sendPasswordResetEmail(fb.auth, m.email).then(() => toast(`Link enviado para ${m.email}.`)).catch(e => toast(msgErro(e), true));
+  },
+  'migrar': () => migrarLocal(null, false),
   'cart-tab': el => { ui.cartTab = el.dataset.t; render(); },
   'fiado-receber': el => { const v = S.vendas.find(x => x.id === el.dataset.id); if (v) abrirRecebimento([v]); },
   'fiado-receber-cli': el => abrirRecebimento(fiadosAbertos().filter(v => chaveCli(v) === el.dataset.k)),
@@ -1946,6 +2393,35 @@ const CHG = {
   }
 };
 const SUB = {
+  entrar: async form => {
+    const e = {}, email = val(form, 'email'), senha = form.elements.senha.value;
+    if (!email) e.email = 'Informe o e-mail.';
+    if (!senha) e.senha = 'Informe a senha.';
+    if (showErrs(form, e) || !fb) return;
+    authMsg('', ''); ocupado(form, true, 'Entrando…');
+    try { await fb.k.signInWithEmailAndPassword(fb.auth, email, senha); }
+    catch (err) { ocupado(form, false); authMsg(msgErro(err), ''); }
+  },
+  criarDono: async form => {
+    const e = {}, nome = val(form, 'nome'), email = val(form, 'email').toLowerCase(), senha = form.elements.senha.value;
+    if (!nome) e.nome = 'Informe seu nome.';
+    if (!/^\S+@\S+\.\S+$/.test(email)) e.email = 'E-mail inválido.';
+    if (senha.length < 6) e.senha = 'Mínimo de 6 caracteres.';
+    if (showErrs(form, e) || !fb) return;
+    const k = fb.k;
+    authMsg('', ''); ocupado(form, true, 'Criando…'); sessao.criandoDono = true;
+    try {
+      const cred = await k.createUserWithEmailAndPassword(fb.auth, email, senha);
+      try { await k.setDoc(fb.neg, { donoUid:cred.user.uid, criadoEm:new Date().toISOString(), seq:1, config:limpo(vazioDB().config) }); }
+      catch (err) { try { await k.deleteUser(cred.user); } catch (x) {} throw { code:'negocio-tem-dono' }; }
+      await k.setDoc(k.doc(fb.db, 'negocios', NID, 'membros', cred.user.uid), { nome, email, papel:'dono', ativo:true, criadoEm:new Date().toISOString() });
+      sessao.criandoDono = false; sessao.user = cred.user; sessao.membro = { uid:cred.user.uid, nome, email, papel:'dono', ativo:true };
+      sessao.modoLogin = 'entrar'; iniciarSync();
+    } catch (err) {
+      sessao.criandoDono = false; ocupado(form, false); authMsg(msgErro(err), '');
+      if (fb.auth.currentUser && err.code === 'negocio-tem-dono') k.signOut(fb.auth);
+    }
+  },
   despesa: form => {
     const d = lerDespesa(form); if (!d) return;
     S.despesas.push({ id:uid(), ...d }); save();
@@ -1983,6 +2459,18 @@ function route(){
 }
 let lastKey = '';
 function render(){
+  if (CLOUD && sessao.estado !== 'pronto'){
+    const jaTinha = !!document.querySelector('.auth-form');
+    document.getElementById('app').innerHTML = vAuth();
+    document.title = 'Entrar · Farofa da Jake'; lastKey = 'auth';
+    const em = document.querySelector('.auth-form [name=email]');
+    if (em && !jaTinha && matchMedia('(pointer:fine)').matches) em.focus();
+    return;
+  }
+  if (!rotaPermitida(route())){
+    const alt = route().view === 'admin' ? ADMIN_SECS.find(can) : null;
+    history.replaceState(null, '', alt ? '#/admin/' + alt : '#/');
+  }
   const r = route(), key = r.view + '/' + (r.view === 'admin' ? r.sec : '');
   const ae = document.activeElement;
   const fid = ae && ae.id && !ae.closest('#modal-root') ? ae.id : null;
@@ -2006,8 +2494,22 @@ function render(){
 window.addEventListener('hashchange', () => { closeModal(); render(); });
 let rzT;
 window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { const r = route(); if (r.view === 'admin' && r.sec === 'painel') render(); }, 200); });
-window.addEventListener('storage', e => { if (e.key === KEY){ S = load(); render(); } });
+window.addEventListener('storage', e => { if (!CLOUD && e.key === KEY){ S = load(); render(); } });
 render();
+</script>
+<script type="module">
+  // Carrega o Firebase só quando firebase-config.js estiver preenchido.
+  const c = window.FIREBASE_CONFIG;
+  if (c && c.apiKey && c.projectId) {
+    const V = '10.14.1', base = `https://www.gstatic.com/firebasejs/${V}/`;
+    try {
+      const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+      window.fbsdk = { ...app, ...auth, ...fs };
+      window.dispatchEvent(new Event('fbsdk'));
+    } catch (e) {
+      window.dispatchEvent(new CustomEvent('fbsdk-erro', { detail:String(e) }));
+    }
+  }
 </script>
 </body>
 </html>
