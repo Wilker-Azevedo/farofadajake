@@ -725,6 +725,21 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n svg{flex:none;width:22px;height:22px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Recuperar vendas guardadas no aparelho */
+.rec-alerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 16px;max-width:720px;padding:14px 16px;border:1.5px solid #A9432B;border-radius:14px;background:#FBF0EC;color:var(--navy)}
+.rec-alerta svg{flex:none;width:26px;height:26px;color:#A9432B}
+.rec-alerta span{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.rec-alerta strong{font-size:16.5px}
+.rec-dias{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto}
+.rec-dia{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line2);cursor:pointer}
+.rec-dia:last-child{border-bottom:0}
+.rec-dia input,.rec-op input{width:22px;height:22px;flex:none;accent-color:var(--navy2)}
+.rec-dia span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rec-dia strong{font-size:16.5px}
+.rec-dia small{font-size:14px;color:var(--mut)}
+.rec-dia b{font-size:16px;white-space:nowrap}
+.rec-op{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15.5px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -1148,6 +1163,7 @@ function vHome(){
       </section>` : `<section class="hero-lite"><span>Olá, ${esc(((sessao.membro && sessao.membro.nome) || '').split(' ')[0])}</span><strong>${vh.length} ${pl(vh.length, 'venda', 'vendas')} hoje</strong></section>`}
     </div>
     <div class="home-main">
+      ${localPend ? `<div class="rec-alerta" role="status">${ic('vendas')}<span><strong>${localPend.vendas.length} ${pl(localPend.vendas.length, 'venda ficou guardada', 'vendas ficaram guardadas')} só neste aparelho</strong>Elas não estão no sistema online. Toque para conferir e recuperar.</span><button type="button" class="btn primary" data-act="recuperar">Recuperar</button></div>` : ''}
       <nav class="acts" aria-label="Ações do balcão">
         ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda') : ''}
         ${can('despesa') ? act('#/despesa', 'h-desp', 'Nova despesa') : ''}
@@ -1945,12 +1961,12 @@ function aConfig(){
     </div>
     ${!isDono() ? '' : `<div class="box"><div class="box-h"><h3>Dados</h3></div>
       <p class="small muted" style="margin:0 0 12px">Zerar apaga vendas, despesas, clientes, produtos, insumos, fichas e movimentações. As configurações do negócio são mantidas.</p>
-      <div class="sec-a">${CLOUD && temDados(lerLocal()) ? '<button type="button" class="btn" data-act="migrar">Enviar dados deste aparelho</button>' : ''}<button type="button" class="btn" data-act="seed">Carregar dados de exemplo</button><button type="button" class="btn danger" data-act="zerar">Zerar dados</button></div>
+      <div class="sec-a">${CLOUD && localPend ? `<button type="button" class="btn" data-act="recuperar">Recuperar vendas deste aparelho (${localPend.vendas.length})</button>` : ''}${CLOUD && !temDados(S) && temDados(lerLocal()) ? '<button type="button" class="btn" data-act="migrar">Enviar dados deste aparelho</button>' : ''}${CLOUD ? '' : '<button type="button" class="btn" data-act="seed">Carregar dados de exemplo</button>'}<button type="button" class="btn danger" data-act="zerar">Zerar dados</button></div>
     </div>`}
   </div></div>`;
 }
 /* ---------- Nuvem: login, usuários e sincronização (Firebase) ---------- */
-let fb = null, synced = null, unsubs = [], pendRender = false, rT = null, authSec = null;
+let fb = null, synced = null, unsubs = [], pendRender = false, rT = null, authSec = null, vendasOk = false, localPend = null;
 function stable(v){
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
@@ -2062,9 +2078,13 @@ function iniciarSync(){
     synced._cfg = stable({ config:S.config }); synced._seq = S.seq;
     if (primeiraNeg){ primeiraNeg = false; pronto(); } else agendarRender();
   }, erro));
+  vendasOk = false; localPend = null;
   COLS.forEach(col => {
     let primeira = true;
-    unsubs.push(k.onSnapshot(k.collection(fb.db, 'negocios', NID, col), snap => {
+    // Em vendas, pede também o aviso de "confirmado pelo servidor" para só então
+    // comparar com as vendas guardadas no aparelho.
+    unsubs.push(k.onSnapshot(k.collection(fb.db, 'negocios', NID, col), col === 'vendas' ? { includeMetadataChanges:true } : {}, snap => {
+      if (col === 'vendas' && !snap.metadata.fromCache && !vendasOk){ vendasOk = true; setTimeout(() => { calcLocalPend(); agendarRender(); }, 0); }
       const idx = new Map(S[col].map((r, i) => [r.id, i]));
       snap.docChanges().forEach(ch => {
         const id = ch.doc.id, i = idx.get(id);
@@ -2141,6 +2161,69 @@ async function migrarLocal(d, auto){
   const substitui = temDados(S);
   if (!await confirmar(`${auto ? 'Encontramos dados salvos neste aparelho' : 'Este aparelho tem'}: ${d.produtos.length} produtos, ${d.vendas.length} vendas e ${d.clientes.length} clientes. ${substitui ? 'Enviar substitui os dados que já estão na nuvem.' : 'Enviar para a nuvem para todos os usuários verem?'}`, 'Enviar para a nuvem', 'Dados deste aparelho', substitui)) return;
   S = d; save(); toast('Dados enviados para a nuvem.'); render();
+}
+
+/* ---------- Recuperar vendas guardadas só neste aparelho ----------
+   Vendas feitas numa versão antiga (sem login) ficam no aparelho e não vão para
+   a nuvem. Aqui elas são comparadas com as da nuvem e podem ser juntadas, sem
+   apagar nada do que já está lá. */
+const IGN_KEY = KEY + ':ignoradas';
+function calcLocalPend(){
+  localPend = null;
+  if (!CLOUD || sessao.estado !== 'pronto' || !vendasOk || !(can('venda') || can('vendas'))) return;
+  const d = lerLocal(); if (!d || !d.vendas.length) return;
+  let ign = []; try { ign = JSON.parse(localStorage.getItem(IGN_KEY) || '[]'); } catch (e) {}
+  const ids = new Set(S.vendas.map(v => v.id).concat(ign));
+  const vendas = d.vendas.filter(v => v.id && !ids.has(v.id) && !v.cancelada);
+  if (vendas.length) localPend = { d, vendas };
+}
+function prodNuvem(id, nome){ return prodById(id) || (nome ? S.produtos.find(p => norm(p.nome) === norm(nome)) : null); }
+function abrirRecuperacao(){
+  calcLocalPend();
+  if (!localPend) return toast('Não há vendas pendentes neste aparelho.');
+  const { vendas } = localPend, lim = dkey(new Date(Date.now() - 7 * 86400000));
+  const dias = {};
+  vendas.forEach(v => { const k = dkey(v.data); (dias[k] = dias[k] || []).push(v); });
+  const ks = Object.keys(dias).sort().reverse();
+  openModal({ title:'Vendas guardadas só neste aparelho', wide:true, submit:'Recuperar selecionadas', body:
+    `<p class="small muted" style="margin:0 0 12px">Estas vendas foram registradas neste aparelho mas não estão no sistema online. Marque os dias que quer recuperar. Nada do que já está online será apagado.</p>
+    <div class="rec-dias">${ks.map(k => { const l = dias[k];
+      return `<label class="rec-dia"><input type="checkbox" name="dia" value="${k}" ${k >= lim ? 'checked' : ''}>
+        <span><strong>${fmtD(k)}</strong><small>${l.length} ${pl(l.length, 'venda', 'vendas')} · ${l.map(v => v.itens.map(i => i.qtd + '× ' + esc(i.nome.replace(/^Farofa de /, ''))).join(', ') + (v.clienteNome ? ' (' + esc(v.clienteNome) + ')' : '')).slice(0, 4).join(' · ')}${l.length > 4 ? ' …' : ''}</small></span>
+        <b>${brl(sum(l, v => v.total))}</b></label>`; }).join('')}</div>
+    <label class="rec-op"><input type="checkbox" name="estoque" checked><span>Dar baixa no estoque online pelos produtos dessas vendas</span></label>
+    <p class="small muted" style="margin:6px 0 0">Desmarque a baixa se você já ajustou o estoque online depois dessas vendas.</p>
+    <div style="margin-top:14px"><button type="button" class="btn sm" data-act="rec-ignorar">Não recuperar estas vendas</button></div>`,
+    onSubmit:form => {
+      const sel = new Set([...form.querySelectorAll('[name=dia]:checked')].map(i => i.value));
+      if (!sel.size){ toast('Marque pelo menos um dia.', true); return false; }
+      const baixa = form.querySelector('[name=estoque]').checked;
+      const ja = new Set(S.vendas.map(v => v.id));
+      const lista = localPend.vendas.filter(v => sel.has(dkey(v.data)) && !ja.has(v.id)).sort((a, b) => a.data.localeCompare(b.data));
+      const dl = localPend.d;
+      lista.forEach(v => {
+        const nv = JSON.parse(JSON.stringify(v)), numV = S.seq++;
+        nv.numAparelho = v.num; nv.num = numV; nv.recuperada = new Date().toISOString();
+        if (nv.clienteId && !cliById(nv.clienteId)){
+          const lc = dl.clientes.find(c => c.id === nv.clienteId);
+          const igual = S.clientes.find(c => norm(c.nome) === norm(lc ? lc.nome : nv.clienteNome || ''));
+          if (igual) nv.clienteId = igual.id;
+          else if (lc) S.clientes.push(JSON.parse(JSON.stringify(lc)));
+          else nv.clienteId = '';
+        }
+        const dem = {};
+        nv.itens.forEach(it => {
+          const p = prodNuvem(it.produtoId, it.nome); if (p) it.produtoId = p.id;
+          (it.combo && it.combo.length ? it.combo.map(c => [c.produtoId, c.nome, c.qtd * it.qtd]) : [[it.produtoId, it.nome, it.qtd]])
+            .forEach(([id, nome, q]) => { const b = prodNuvem(id, nome); if (b && !isCombo(b)) dem[b.id] = (dem[b.id] || 0) + q; });
+        });
+        S.vendas.push(nv);
+        if (baixa) Object.entries(dem).forEach(([id, q]) => { const b = prodById(id); b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Venda #${n4(numV)} (recuperada do aparelho)`); });
+      });
+      save(); calcLocalPend();
+      toast(`${lista.length} ${pl(lista.length, 'venda recuperada', 'vendas recuperadas')}.`);
+      render();
+    } });
 }
 function sair(){
   pararSync(); S = vazioDB(); ui.venda = { itens:{}, cli:'', pag:'' };
@@ -2409,7 +2492,16 @@ const A = {
     if (!await confirmar(`Enviar para ${esc(m.email)} um link para criar uma nova senha?`, 'Enviar link', 'Troca de senha', false)) return;
     fb.k.sendPasswordResetEmail(fb.auth, m.email).then(() => toast(`Link enviado para ${m.email}.`)).catch(e => toast(msgErro(e), true));
   },
-  'migrar': () => migrarLocal(null, false),
+  'migrar': () => CLOUD && temDados(S) ? abrirRecuperacao() : migrarLocal(null, false),
+  'recuperar': () => abrirRecuperacao(),
+  'rec-ignorar': async () => {
+    if (!localPend) return;
+    const n = localPend.vendas.length;
+    if (!await confirmar(`Deixar de avisar sobre ${n} ${pl(n, 'venda guardada', 'vendas guardadas')} neste aparelho? Elas continuam guardadas aqui, só não serão recuperadas.`, 'Não recuperar', 'Vendas do aparelho')) return;
+    let ign = []; try { ign = JSON.parse(localStorage.getItem(IGN_KEY) || '[]'); } catch (e) {}
+    localStorage.setItem(IGN_KEY, JSON.stringify(ign.concat(localPend.vendas.map(v => v.id))));
+    calcLocalPend(); render();
+  },
   'cart-tab': el => { ui.cartTab = el.dataset.t; render(); },
   'fiado-receber': el => { const v = S.vendas.find(x => x.id === el.dataset.id); if (v) abrirRecebimento([v]); },
   'fiado-receber-cli': el => abrirRecebimento(fiadosAbertos().filter(v => chaveCli(v) === el.dataset.k)),
@@ -2534,6 +2626,7 @@ const A = {
     render();
   },
   'seed': async () => {
+    if (CLOUD) return toast('Dados de exemplo não podem ser carregados no sistema online: apagariam as vendas reais.', true);
     if (!await confirmar('Substituir todos os dados atuais pelos dados de exemplo? Exporte um backup antes se quiser guardar o que existe.', 'Carregar exemplo', 'Dados de exemplo')) return;
     const cfg = S.config; S = seed(); S.config = Object.assign(S.config, { telefone:cfg.telefone, instagram:cfg.instagram, logo:cfg.logo, margem:cfg.margem, nome:cfg.nome, ultimoBackup:cfg.ultimoBackup });
     save(); toast('Dados de exemplo carregados.'); render();
