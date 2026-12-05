@@ -1,6 +1,6 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v16';
+const VERSAO = 'v17';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',

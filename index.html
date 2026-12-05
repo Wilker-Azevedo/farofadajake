@@ -786,13 +786,15 @@ const fmtDT = iso => { const d = new Date(iso); return pad(d.getDate()) + '/' + 
 const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const inR = (k, a, b) => k >= a && k <= b;
 const intUnit = u => u === 'un' || u === 'pote';
-const compat = (a, b) => a === b || (['g','kg'].includes(a) && ['g','kg'].includes(b));
+// Peso (g/kg) e volume (ml/lt) se convertem entre si; o resto só com a mesma unidade.
+const compat = (a, b) => a === b || (['g','kg'].includes(a) && ['g','kg'].includes(b)) || (['ml','lt'].includes(a) && ['ml','lt'].includes(b));
 function conv(q, from, to){
   if (from === to) return q;
-  if (from === 'g' && to === 'kg') return q / 1000;
-  if (from === 'kg' && to === 'g') return q * 1000;
+  if ((from === 'g' && to === 'kg') || (from === 'ml' && to === 'lt')) return q / 1000;
+  if ((from === 'kg' && to === 'g') || (from === 'lt' && to === 'ml')) return q * 1000;
   return q;
 }
+const unidPar = u => u === 'kg' || u === 'g' ? 'g ou kg' : u === 'lt' || u === 'ml' ? 'ml ou lt' : u;
 const telDigits = t => String(t || '').replace(/\D/g, '');
 const telOk = t => { const d = telDigits(t); return d.length >= 10 && d.length <= 13; };
 function wa(t){ let d = telDigits(t); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; }
@@ -1822,7 +1824,7 @@ function abrirEstProduto(p){
 function abrirInsumo(i){
   openModal({ title:i ? 'Editar insumo' : 'Novo insumo', body:
     field('Nome', 'nome', `<input name="nome" value="${esc(i ? i.nome : '')}" maxlength="80" autocomplete="off">`) +
-    `<div class="grid2">${field('Unidade', 'unidade', `<select name="unidade">${opts(['kg','g','un','pote'], i ? i.unidade : 'kg')}</select>`)}
+    `<div class="grid2">${field('Unidade', 'unidade', `<select name="unidade">${opts(['kg','g','lt','ml','un','pote'], i ? i.unidade : 'kg')}</select>`)}
      ${field('Custo por unidade (R$)', 'custo', `<input name="custo" inputmode="decimal" value="${money(i && i.custo)}" placeholder="0,00">`)}</div>
      <div class="grid2">${field('Estoque mínimo', 'minimo', `<input name="minimo" inputmode="decimal" value="${i ? numIn(i.minimo) : ''}">`)}
      ${i ? '' : field('Estoque inicial', 'estoque', `<input name="estoque" inputmode="decimal" value="">`)}</div>
@@ -1868,7 +1870,7 @@ function igRow(ig = {}){
   const i = insById(ig.insumoId);
   return `<div class="ig"><select class="ig-ins" aria-label="Insumo"><option value="">Escolha o insumo</option>${ins.map(x => `<option value="${x.id}" ${x.id === ig.insumoId ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>
     <input class="ig-q" inputmode="decimal" aria-label="Quantidade" placeholder="Qtd" value="${numIn(ig.qtd)}">
-    <select class="ig-u" aria-label="Unidade">${opts(['g','kg','un','pote'], ig.unidade || (i ? i.unidade : 'g'))}</select>
+    <select class="ig-u" aria-label="Unidade">${opts(['g','kg','ml','lt','un','pote'], ig.unidade || (i ? i.unidade : 'g'))}</select>
     <span class="ig-c"></span><button type="button" class="x" data-act="ig-del" aria-label="Remover ingrediente">${ICON.x}</button></div>`;
 }
 function lerRows(form){
@@ -1878,7 +1880,7 @@ function lerRows(form){
 function calcFicha(form, ev){
   if (ev && ev.target.classList && ev.target.classList.contains('ig-ins')){
     const i = insById(ev.target.value), u = ev.target.closest('.ig').querySelector('.ig-u');
-    if (i) u.value = i.unidade === 'kg' ? 'g' : i.unidade;
+    if (i) u.value = i.unidade === 'kg' ? 'g' : i.unidade === 'lt' ? 'ml' : i.unidade;
   }
   if (ev && ev.target.name === 'produtoId'){
     const p = prodById(ev.target.value), n = form.elements.nome;
@@ -1890,7 +1892,7 @@ function calcFicha(form, ev){
     const i = insById(r.insumoId), c = r.el.querySelector('.ig-c');
     c.className = 'ig-c';
     if (!i || !(r.qtd > 0)){ c.textContent = ''; return; }
-    if (!compat(r.unidade, i.unidade)){ c.textContent = `Use ${i.unidade === 'kg' || i.unidade === 'g' ? 'g ou kg' : i.unidade}`; c.classList.add('bad'); return; }
+    if (!compat(r.unidade, i.unidade)){ c.textContent = `Use ${unidPar(i.unidade)}`; c.classList.add('bad'); return; }
     const v = conv(r.qtd, r.unidade, i.unidade) * i.custo; total += v; c.textContent = brl(v);
   });
   const rend = num(val(form, 'rendimento')), por = rend > 0 ? total / rend : 0, sug = sugerido(por);
