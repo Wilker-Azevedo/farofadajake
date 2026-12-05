@@ -760,6 +760,9 @@ const n4 = n => String(n).padStart(4, '0');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BRL = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
 const brl = v => BRL.format(Math.abs(v || 0) < 0.005 ? 0 : v);
+// Valores pequenos (custo por g ou ml) com até 4 casas, para não virar R$ 0,01.
+const BRL4 = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL', minimumFractionDigits:2, maximumFractionDigits:4 });
+const brlFino = v => Math.abs(v || 0) >= 1 || !v ? brl(v) : BRL4.format(v);
 const NQ = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:3});
 const fq = v => NQ.format(v || 0);
 const NP = new Intl.NumberFormat('pt-BR', {maximumFractionDigits:1});
@@ -1748,7 +1751,7 @@ function aEstoque(){
     body = list.length ? table(
       [{ l:'Insumo', c:'prim' }, { l:'Unidade' }, { l:'Atual', c:'num' }, { l:'Mínimo', c:'num' }, { l:'Custo por unidade', c:'num' }, { l:'Situação' }, { l:'', c:'acts' }],
       list.map(i => ({ cls:i.estoque < i.minimo ? 'low' : '', cells:[
-        esc(i.nome), i.unidade, `<strong>${fq(i.estoque)}</strong>`, fq(i.minimo), `${brl(i.custo)} / ${i.unidade}`, status(i),
+        esc(i.nome), i.unidade, `<strong>${fq(i.estoque)}</strong>`, fq(i.minimo), `${brlFino(i.custo)} / ${i.unidade}${i.embQtd > 0 && porEmb(i.unidade) ? `<span class="sub">${brl(i.precoEmb)} por ${fq(i.embQtd)} ${i.unidade}</span>` : ''}`, status(i),
         acts('insumo', i) + `<button type="button" class="btn sm danger" data-act="ins-del" data-id="${i.id}">Excluir</button>`] })))
       : vazio(S.insumos.length ? 'Nenhum insumo encontrado.' : 'Nenhum insumo cadastrado. Clique em Novo insumo.');
   } else {
@@ -1821,26 +1824,47 @@ function abrirEstProduto(p){
       p.minimo = r3(m); p.unidade = val(form, 'unidade'); save(); toast('Estoque atualizado.'); render();
     } });
 }
+/* Em g ou ml o custo de 1 unidade é muito pequeno: a pessoa informa o preço e a
+   quantidade da embalagem (ex.: R$ 9,00 por 900 ml) e o app calcula o custo por g/ml. */
+const porEmb = u => u === 'g' || u === 'ml';
+function insumoForm(form){
+  const u = form.elements.unidade.value, emb = porEmb(u);
+  form.querySelector('.ins-emb').hidden = !emb;
+  form.querySelector('.ins-custo-l').textContent = emb ? 'Preço da embalagem (R$)' : `Custo por ${u} (R$)`;
+  form.querySelector('.ins-emb-u').textContent = u;
+  form.querySelectorAll('.ins-un').forEach(s => s.textContent = '(' + u + ')');
+  const out = form.querySelector('.ins-calc');
+  const preco = num(form.elements.custo.value), q = num(form.elements.embQtd.value);
+  out.textContent = emb ? (preco >= 0 && q > 0 ? `Custo por ${u}: ${brlFino(preco / q)}` : `Informe o preço e a quantidade da embalagem (em ${u}).`)
+    : `O custo é o valor pago por 1 ${u}. É usado no cálculo da ficha técnica.`;
+}
 function abrirInsumo(i){
+  const u0 = i ? i.unidade : 'kg', emb0 = i && porEmb(u0) && i.embQtd > 0;
   openModal({ title:i ? 'Editar insumo' : 'Novo insumo', body:
     field('Nome', 'nome', `<input name="nome" value="${esc(i ? i.nome : '')}" maxlength="80" autocomplete="off">`) +
-    `<div class="grid2">${field('Unidade', 'unidade', `<select name="unidade">${opts(['kg','g','lt','ml','un','pote'], i ? i.unidade : 'kg')}</select>`)}
-     ${field('Custo por unidade (R$)', 'custo', `<input name="custo" inputmode="decimal" value="${money(i && i.custo)}" placeholder="0,00">`)}</div>
-     <div class="grid2">${field('Estoque mínimo', 'minimo', `<input name="minimo" inputmode="decimal" value="${i ? numIn(i.minimo) : ''}">`)}
-     ${i ? '' : field('Estoque inicial', 'estoque', `<input name="estoque" inputmode="decimal" value="">`)}</div>
-     <p class="muted small">O custo é o valor pago por 1 unidade (ex.: R$ por kg). É usado no cálculo da ficha técnica.</p>`,
+    `<div class="grid2">${field('Unidade', 'unidade', `<select name="unidade">${opts(['kg','g','lt','ml','un','pote'], u0)}</select>`)}
+     ${field('<span class="ins-custo-l">Custo por unidade (R$)</span>', 'custo', `<input name="custo" inputmode="decimal" value="${i ? (emb0 ? money(i.precoEmb) : (porEmb(u0) ? numIn(i.custo) : money(i.custo))) : ''}" placeholder="0,00" autocomplete="off">`)}</div>
+     <div class="ins-emb" ${porEmb(u0) ? '' : 'hidden'}>${field('Quantidade na embalagem (<span class="ins-emb-u">' + u0 + '</span>)', 'embQtd', `<input name="embQtd" inputmode="decimal" value="${emb0 ? numIn(i.embQtd) : ''}" placeholder="ex.: 900" autocomplete="off">`)}</div>
+     <div class="grid2">${field('Estoque mínimo <span class="ins-un">(' + u0 + ')</span>', 'minimo', `<input name="minimo" inputmode="decimal" value="${i ? numIn(i.minimo) : ''}">`)}
+     ${i ? '' : field('Estoque inicial <span class="ins-un">(' + u0 + ')</span>', 'estoque', `<input name="estoque" inputmode="decimal" value="">`)}</div>
+     <p class="muted small ins-calc"></p>`,
+    onOpen:insumoForm, onInput:insumoForm,
     onSubmit:form => {
-      const e = {}, nome = val(form, 'nome'), ct = val(form, 'custo'), custo = num(ct), mt = val(form, 'minimo'), minimo = mt ? num(mt) : 0;
+      const e = {}, nome = val(form, 'nome'), unidade = val(form, 'unidade'), emb = porEmb(unidade);
+      const ct = val(form, 'custo'), preco = num(ct), qt = val(form, 'embQtd'), embQtd = num(qt);
+      const mt = val(form, 'minimo'), minimo = mt ? num(mt) : 0;
       const et = i ? '' : val(form, 'estoque'), estoque = et ? num(et) : 0;
       if (!nome) e.nome = 'Informe o nome.';
       else if (S.insumos.some(x => x !== i && norm(x.nome) === norm(nome))) e.nome = 'Já existe um insumo com esse nome.';
-      if (!(custo >= 0)) e.custo = ct ? 'Valor inválido.' : 'Informe o custo.';
+      if (!(preco >= 0)) e.custo = ct ? 'Valor inválido.' : (emb ? 'Informe o preço da embalagem.' : 'Informe o custo.');
+      if (emb && !(embQtd > 0)) e.embQtd = qt ? 'Quantidade inválida.' : `Informe quantos ${unidade} tem a embalagem.`;
       if (!(minimo >= 0)) e.minimo = 'Valor inválido.';
       if (!(estoque >= 0)) e.estoque = 'Valor inválido.';
       if (showErrs(form, e)) return false;
-      const unidade = val(form, 'unidade');
-      if (i) Object.assign(i, { nome, unidade, custo:r2(custo), minimo:r3(minimo) });
-      else { const n = { id:uid(), nome, unidade, custo:r2(custo), minimo:r3(minimo), estoque:r3(estoque) }; S.insumos.push(n); if (estoque > 0) mov('insumo', n, 'entrada', n.estoque, 'Estoque inicial'); }
+      const dados = emb ? { nome, unidade, custo:Math.round(preco / embQtd * 1e6) / 1e6, precoEmb:r2(preco), embQtd:r3(embQtd), minimo:r3(minimo) }
+        : { nome, unidade, custo:r2(preco), precoEmb:null, embQtd:null, minimo:r3(minimo) };
+      if (i) Object.assign(i, dados);
+      else { const n = { id:uid(), ...dados, estoque:r3(estoque) }; S.insumos.push(n); if (estoque > 0) mov('insumo', n, 'entrada', n.estoque, 'Estoque inicial'); }
       save(); toast(i ? 'Insumo atualizado.' : 'Insumo cadastrado.'); render();
     } });
 }
