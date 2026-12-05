@@ -726,6 +726,10 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Cadastro de usuário com e-mail que já tem conta */
+.conta-existe{margin:-4px 0 16px;padding:12px 14px;border:1.5px solid #A9432B;border-radius:12px;background:#FBF0EC;font-size:15px;color:var(--navy)}
+.conta-existe p{margin:0 0 10px}
+
 /* Recuperar vendas guardadas no aparelho */
 .rec-alerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 16px;max-width:720px;padding:14px 16px;border:1.5px solid #A9432B;border-radius:14px;background:#FBF0EC;color:var(--navy)}
 .rec-alerta svg{flex:none;width:26px;height:26px;color:#A9432B}
@@ -2045,6 +2049,8 @@ function msgErro(e){
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'E-mail ou senha incorretos.';
   if (/invalid-email/.test(c)) return 'E-mail inválido.';
   if (/email-already-in-use/.test(c)) return 'Esse e-mail já tem conta.';
+  if (/conta-existente-senha/.test(c)) return 'Esse e-mail já tem conta, com outra senha. Digite no campo Senha a senha que essa conta usa, ou toque em "Enviar troca de senha" abaixo, crie uma senha nova pelo link do e-mail e cadastre de novo com ela.';
+  if (/ja-membro/.test(c)) return 'Essa pessoa já está na lista de usuários. Use Editar para mudar o que ela acessa.';
   if (/weak-password/.test(c)) return 'Senha fraca. Use pelo menos 6 caracteres.';
   if (/too-many-requests/.test(c)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
   if (/network-request-failed|unavailable/.test(c)) return 'Sem internet. Confira a conexão e tente de novo.';
@@ -2289,7 +2295,17 @@ function ocupado(form, sim, texto){ const b = form.querySelector('[type=submit]'
 async function criarUsuario({ nome, email, senha, papel, perms }){
   const k = fb.k;
   if (!authSec){ const app2 = k.initializeApp(FBC, 'cadastro'); authSec = k.initializeAuth(app2, { persistence:k.inMemoryPersistence }); }
-  const cred = await k.createUserWithEmailAndPassword(authSec, email, senha);
+  let cred;
+  try { cred = await k.createUserWithEmailAndPassword(authSec, email, senha); }
+  catch (e) {
+    if (!/email-already-in-use/.test(String(e && e.code))) throw e;
+    // A conta de login já existe (ex.: um cadastro anterior criou a conta mas não
+    // terminou). Entra nela com a senha informada para pegar o código da conta
+    // e liberar o acesso, sem criar outra.
+    try { cred = await k.signInWithEmailAndPassword(authSec, email, senha); }
+    catch (e2) { const err = new Error('conta-existente-senha'); err.code = /too-many/.test(String(e2 && e2.code)) ? e2.code : 'conta-existente-senha'; throw err; }
+    if (sessao.membros.some(m => m.uid === cred.user.uid)){ await k.signOut(authSec); const err = new Error('ja-membro'); err.code = 'ja-membro'; throw err; }
+  }
   try { await k.setDoc(k.doc(fb.db, 'negocios', NID, 'membros', cred.user.uid), { nome, email, papel, perms:perms || {}, ativo:true, criadoEm:new Date().toISOString(), criadoPor:sessao.user.uid }); }
   finally { await k.signOut(authSec); }
 }
@@ -2359,7 +2375,16 @@ function abrirUsuario(m){
       if (showErrs(form, e)) return false;
       ocupado(form, true, 'Salvando…');
       const fim = msg => { toast(msg); closeModal(); render(); };
-      const falha = err => { ocupado(form, false); fErr(form, novo ? 'email' : 'nome', msgErro(err)); };
+      const falha = err => {
+        ocupado(form, false);
+        if (/conta-existente-senha/.test(String(err && err.code))){
+          fErr(form, 'senha', 'Senha diferente da conta que já existe.');
+          if (!form.querySelector('.conta-existe')) form.elements.senha.closest('.fld').insertAdjacentHTML('afterend',
+            `<div class="conta-existe"><p>${esc(msgErro(err))}</p><button type="button" class="btn sm" data-act="user-reset-email">Enviar troca de senha</button></div>`);
+          return;
+        }
+        fErr(form, novo ? 'email' : 'nome', msgErro(err));
+      };
       if (novo) criarUsuario({ nome, email, senha, papel, perms }).then(() => fim(`${nome} cadastrado. Já pode entrar com o e-mail e a senha inicial.`)).catch(falha);
       else fb.k.updateDoc(fb.k.doc(fb.db, 'negocios', NID, 'membros', m.uid), { nome, papel, perms, ativo:val(form, 'ativo') !== 'nao' }).then(() => fim('Usuário atualizado.')).catch(falha);
       return false;
@@ -2512,6 +2537,12 @@ const A = {
       onSubmit:() => { setTimeout(sair, 0); } });
   },
   'user-novo': () => abrirUsuario(null),
+  'user-reset-email': el => {
+    const form = el.closest('form'), email = val(form, 'email').toLowerCase();
+    fb.k.sendPasswordResetEmail(fb.auth, email)
+      .then(() => { el.closest('.conta-existe').querySelector('p').textContent = `Link enviado para ${email} (veja também o spam). Pela mensagem, crie uma senha nova, digite essa senha no campo Senha e toque em Cadastrar de novo.`; el.remove(); })
+      .catch(e => toast(msgErro(e), true));
+  },
   'user-edit': el => abrirUsuario(sessao.membros.find(m => m.uid === el.dataset.id)),
   'user-reset': async el => {
     const m = sessao.membros.find(x => x.uid === el.dataset.id); if (!m) return;
