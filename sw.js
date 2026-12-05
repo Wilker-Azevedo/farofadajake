@@ -1,6 +1,6 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v14';
+const VERSAO = 'v15';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
@@ -36,15 +36,22 @@ self.addEventListener('fetch', e => {
 
   // Páginas: abre na hora com a cópia guardada e busca a versão nova em segundo
   // plano. Versões novas chegam pela troca de VERSAO (o app recarrega sozinho).
+  // Só vale para o endereço do app (pasta ou index.html); abrir outro arquivo do
+  // site (um ícone, o sw.js) vai direto para a rede e nunca é guardado como app.
+  const raiz = new URL('./', self.location).pathname;
+  const ehApp = url.origin === self.location.origin && (url.pathname === raiz || url.pathname === raiz + 'index.html');
+  const ehHtml = res => (res.headers.get('content-type') || '').includes('text/html');
   if (req.mode === 'navigate') {
+    if (!ehApp) return;
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const rede = fetch(req).then(res => {
-        if (res.ok) cache.put('./index.html', res.clone());
-        return res;
-      });
+      const rede = fetch(req);
+      // Guardar a cópia nova só termina depois de gravada (o navegador espera).
+      const guardar = rede.then(res => res.ok && ehHtml(res) ? cache.put('./index.html', res.clone()) : null).catch(() => {});
+      e.waitUntil(guardar);
       const salvo = await cache.match('./index.html');
-      if (salvo) { e.waitUntil(rede.catch(() => {})); return salvo; }
+      // Cópia guardada estragada (não é a página do app): ignora e usa a rede.
+      if (salvo && ehHtml(salvo)) return salvo;
       return rede;
     })());
     return;
