@@ -1,6 +1,6 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v20';
+const VERSAO = 'v21';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 const ARQUIVOS = [
   './',
@@ -32,7 +32,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Guarda também a biblioteca do Firebase, para o app abrir sem internet.
   const sdk = url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
-  if (url.origin !== self.location.origin && !sdk) return;
+  // E a fonte do nome (Google Fonts), para o nome não mudar de letra sem internet.
+  const fonte = url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com';
+  if (url.origin !== self.location.origin && !sdk && !fonte) return;
 
   // Páginas: abre na hora com a cópia guardada e busca a versão nova em segundo
   // plano. Versões novas chegam pela troca de VERSAO (o app recarrega sozinho).

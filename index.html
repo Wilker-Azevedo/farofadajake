@@ -7,6 +7,9 @@
 <meta name="description" content="Vendas, despesas, estoque e ficha técnica da Farofa da Jake.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&display=swap">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
@@ -726,6 +729,12 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n svg{flex:none;width:22px;height:22px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Nome da marca: serifa artesanal e grossa, como o "FAROFA" do rótulo */
+.home-top h1,.auth-brand h1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:900;font-optical-sizing:auto;letter-spacing:.03em;text-transform:uppercase}
+.home-top h1{font-size:clamp(26px,4.8vw,40px);line-height:1.02}
+.auth-brand h1{font-size:26px;letter-spacing:.02em;color:var(--navy)}
+@media (max-width:640px){ .home-top h1{font-size:clamp(24px,7.4vw,32px);letter-spacing:.02em} }
 
 /* Cadastro de usuário com e-mail que já tem conta */
 .conta-existe{margin:-4px 0 16px;padding:12px 14px;border:1.5px solid #A9432B;border-radius:12px;background:#FBF0EC;font-size:15px;color:var(--navy)}
