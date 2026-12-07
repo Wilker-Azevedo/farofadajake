@@ -739,9 +739,11 @@ input,select,textarea{min-height:46px;font-size:16px}
 .ppag-nota{margin:8px 0 0;font-size:13px;opacity:.7}
 .hero-row.pagto strong.neg{color:#FFB4A3}
 .chips.pay3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Pix, Dinheiro e Cartão em cima; Fiado recebido e Bonificação lado a lado embaixo */
+.hero-row.pagto .hero-mini:nth-child(4){grid-column:1}
 @media (max-width:640px){
   .hero-row.pagto{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero-row.pagto .hero-mini:last-child:nth-child(odd){grid-column:1/-1}
+  .hero-row.pagto .hero-mini:nth-child(3){grid-column:1/-1}
 }
 
 /* Nome da marca: serifa artesanal e grossa, como o "FAROFA" do rótulo */
@@ -1357,18 +1359,27 @@ function vAdmin(sec){
    menos as despesas pagas com ela. Despesas antigas, sem forma informada, saem do
    Pix. A soma dá exatamente o Lucro do período (faturamento − despesas). */
 function painelPagamentos(recP, vs, ds){
-  const g = {}; PAGS.forEach(p => g[p] = { valor:0, desp:0, vendas:new Set(), produtos:0 });
-  recP.forEach(r => { const t = g[r.fiado ? 'Fiado' : r.venda.pagamento] || g.Pix; t.valor += r.valor; t.vendas.add(r.venda.id); });
+  // Baixa de fiado soma na forma em que foi paga (Pix, Dinheiro ou Cartão); o quadro
+  // "Fiado recebido" só mostra quanto entrou de fiado e como foi pago.
+  const g = {}; PAGS.forEach(p => g[p] = { valor:0, desp:0, fiado:0, vendas:new Set(), produtos:0 });
+  recP.forEach(r => {
+    const forma = r.fiado ? (PAGS_DESP.includes(r.forma) ? r.forma : 'Pix') : r.venda.pagamento, t = g[forma] || g.Pix;
+    t.valor += r.valor; t.vendas.add(r.venda.id);
+    if (r.fiado){ t.fiado += r.valor; g.Fiado.valor += r.valor; g.Fiado.vendas.add(r.venda.id); }
+  });
   vs.filter(isBonif).forEach(v => { const t = g['Bonificação']; t.vendas.add(v.id); t.produtos += valorBonif(v); });
   let semForma = 0;
   ds.forEach(d => { if (PAGS_DESP.includes(d.pagamento)) g[d.pagamento].desp += d.valor; else { g.Pix.desp += d.valor; semForma += d.valor; } });
-  const fat = sum(PAGS, p => g[p].valor), desp = sum(PAGS, p => g[p].desp), luc = r2(fat - desp);
+  const fat = sum(PAGS_DESP, p => g[p].valor), desp = sum(PAGS_DESP, p => g[p].desp), luc = r2(fat - desp);
   const card = p => { const t = g[p], n = t.vendas.size, l = r2(t.valor - t.desp);
     if (p === 'Bonificação') return `<div class="hero-mini"><span>${ic(PAY_IC[p])}Bonificação</span><strong>${brl(t.produtos)}</strong>
       <em>${n ? `${n} ${pl(n, 'bonificação', 'bonificações')} · não entra no lucro` : 'nenhuma no período'}</em></div>`;
-    return `<div class="hero-mini"><span>${ic(PAY_IC[p])}${p === 'Fiado' ? 'Fiado recebido' : p}</span>
+    if (p === 'Fiado'){ const como = PAGS_DESP.filter(x => g[x].fiado > 0).map(x => `${x} ${brl(g[x].fiado)}`).join(' · ');
+      return `<div class="hero-mini"><span>${ic(PAY_IC[p])}Fiado recebido</span><strong>${brl(t.valor)}</strong>
+        <em>${t.valor > 0 ? `já somado em ${como}` : 'nenhuma baixa no período'}</em></div>`; }
+    return `<div class="hero-mini"><span>${ic(PAY_IC[p])}${p}</span>
       <strong class="${l < 0 ? 'neg' : ''}">${brl(l)}</strong>
-      <em>vendido ${brl(t.valor)}${p === 'Fiado' ? '' : ` − despesas ${brl(t.desp)}`}${p === 'Pix' && semForma > 0 ? ` (inclui ${brl(semForma)} sem forma informada)` : ''} · ${n} ${pl(n, 'venda', 'vendas')}</em></div>`; };
+      <em>vendido ${brl(t.valor)}${t.fiado > 0 ? ` (com ${brl(t.fiado)} de fiado)` : ''} − despesas ${brl(t.desp)}${p === 'Pix' && semForma > 0 ? ` (inclui ${brl(semForma)} sem forma informada)` : ''} · ${n} ${pl(n, 'venda', 'vendas')}</em></div>`; };
   return `<section class="phero ppag" aria-label="Lucro por tipo de pagamento">
     <div><div class="hero-k">Lucro por tipo de pagamento</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div>
