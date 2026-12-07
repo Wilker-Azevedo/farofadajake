@@ -740,9 +740,11 @@ input,select,textarea{min-height:46px;font-size:16px}
 .hero-row.pagto strong.neg{color:#FFB4A3}
 .chips.pay3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Pix, Dinheiro e Cartão em cima; Fiado recebido e Bonificação lado a lado embaixo */
-.hero-row.pagto .hero-mini:nth-child(4){grid-column:1}
+/* Linha branca separando Fiado recebido e Bonificação dos outros quadros */
+.hero-row.pagto .pagto-sep{grid-column:1/-1;height:2px;margin:4px 2px;border-radius:2px;background:rgba(255,255,255,.75)}
+.hero-row.pagto .pagto-sep + .hero-mini{grid-column:1}
 /* Fiado recebido e Bonificação em destaque: branco clarinho e translúcido */
-.hero-row.pagto .hero-mini:nth-child(n+4){background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.hero-row.pagto .pagto-sep ~ .hero-mini{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 @media (max-width:640px){
   .hero-row.pagto{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero-row.pagto .hero-mini:nth-child(3){grid-column:1/-1}
@@ -1386,7 +1388,7 @@ function painelPagamentos(recP, vs, ds){
     <div><div class="hero-k">Lucro por tipo de pagamento</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div>
       <p class="ppag-nota">Vendido ${brl(fat)} − despesas ${brl(desp)}, cada despesa na forma em que foi paga. Igual ao Lucro do período.</p></div>
-    <div class="hero-row pagto">${PAGS.map(card).join('')}</div>
+    <div class="hero-row pagto">${PAGS.slice(0, 3).map(card).join('')}<div class="pagto-sep" role="separator"></div>${PAGS.slice(3).map(card).join('')}</div>
   </section>`;
 }
 function aPainel(){
