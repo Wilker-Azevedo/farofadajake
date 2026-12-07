@@ -1353,26 +1353,27 @@ function vAdmin(sec){
 }
 
 /* ---------- Painel ---------- */
-/* Lucro por tipo de pagamento: o que entrou por cada forma menos as despesas
-   pagas com ela. A soma dá exatamente o Lucro do período (faturamento − despesas). */
+/* Lucro por tipo de pagamento: valor vendido por cada forma (sem custo de material)
+   menos as despesas pagas com ela. Despesas antigas, sem forma informada, saem do
+   Pix. A soma dá exatamente o Lucro do período (faturamento − despesas). */
 function painelPagamentos(recP, vs, ds){
   const g = {}; PAGS.forEach(p => g[p] = { valor:0, desp:0, vendas:new Set(), produtos:0 });
   recP.forEach(r => { const t = g[r.fiado ? 'Fiado' : r.venda.pagamento] || g.Pix; t.valor += r.valor; t.vendas.add(r.venda.id); });
   vs.filter(isBonif).forEach(v => { const t = g['Bonificação']; t.vendas.add(v.id); t.produtos += valorBonif(v); });
-  let semForma = 0, nSem = 0;
-  ds.forEach(d => { if (g[d.pagamento] && PAGS_DESP.includes(d.pagamento)) g[d.pagamento].desp += d.valor; else { semForma += d.valor; nSem++; } });
-  const fat = sum(PAGS, p => g[p].valor), desp = sum(PAGS, p => g[p].desp) + semForma, luc = r2(fat - desp);
+  let semForma = 0;
+  ds.forEach(d => { if (PAGS_DESP.includes(d.pagamento)) g[d.pagamento].desp += d.valor; else { g.Pix.desp += d.valor; semForma += d.valor; } });
+  const fat = sum(PAGS, p => g[p].valor), desp = sum(PAGS, p => g[p].desp), luc = r2(fat - desp);
   const card = p => { const t = g[p], n = t.vendas.size, l = r2(t.valor - t.desp);
     if (p === 'Bonificação') return `<div class="hero-mini"><span>${ic(PAY_IC[p])}Bonificação</span><strong>${brl(t.produtos)}</strong>
       <em>${n ? `${n} ${pl(n, 'bonificação', 'bonificações')} · não entra no lucro` : 'nenhuma no período'}</em></div>`;
     return `<div class="hero-mini"><span>${ic(PAY_IC[p])}${p === 'Fiado' ? 'Fiado recebido' : p}</span>
       <strong class="${l < 0 ? 'neg' : ''}">${brl(l)}</strong>
-      <em>entrou ${brl(t.valor)}${p === 'Fiado' ? '' : ` − despesas ${brl(t.desp)}`} · ${n} ${pl(n, 'venda', 'vendas')}</em></div>`; };
+      <em>vendido ${brl(t.valor)}${p === 'Fiado' ? '' : ` − despesas ${brl(t.desp)}`}${p === 'Pix' && semForma > 0 ? ` (inclui ${brl(semForma)} sem forma informada)` : ''} · ${n} ${pl(n, 'venda', 'vendas')}</em></div>`; };
   return `<section class="phero ppag" aria-label="Lucro por tipo de pagamento">
     <div><div class="hero-k">Lucro por tipo de pagamento</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div>
-      <p class="ppag-nota">Entrou ${brl(fat)} − despesas ${brl(desp)}. Igual ao Lucro do período.</p></div>
-    <div class="hero-row pagto">${PAGS.map(card).join('')}${semForma > 0 ? `<a class="hero-mini" href="#/admin/despesas" style="color:inherit;text-decoration:none"><span>Despesas sem forma</span><strong class="neg">−${brl(semForma)}</strong><em>${nSem} ${pl(nSem, 'lançamento antigo', 'lançamentos antigos')} · toque para editar</em></a>` : ''}</div>
+      <p class="ppag-nota">Vendido ${brl(fat)} − despesas ${brl(desp)}, cada despesa na forma em que foi paga. Igual ao Lucro do período.</p></div>
+    <div class="hero-row pagto">${PAGS.map(card).join('')}</div>
   </section>`;
 }
 function aPainel(){
@@ -1618,7 +1619,7 @@ function aDespesas(){
     [{ l:'Data' }, { l:'Descrição', c:'prim' }, { l:'Categoria' }, { l:'Pagamento' }, { l:'Valor', c:'num' }, { l:'', c:'acts' }],
     list.slice(0, 400).map(d => ({ cells:[
       `<span class="tab">${fmtD(d.data)}</span>`, esc(d.descricao), esc(d.categoria),
-      d.pagamento ? esc(d.pagamento) : '<span class="muted">não informado</span>', brl(d.valor),
+      d.pagamento ? esc(d.pagamento) : '<span class="muted">não informado (conta no Pix)</span>', brl(d.valor),
       `<button type="button" class="btn sm" data-act="desp-edit" data-id="${d.id}">Editar</button><button type="button" class="btn sm danger" data-act="desp-del" data-id="${d.id}">Excluir</button>`
     ] })))
   : vazio(S.despesas.length ? 'Nenhuma despesa neste período ou busca.' : 'Nenhuma despesa registrada. Clique em Nova despesa.'));
