@@ -730,6 +730,18 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Painel: lucro por tipo de pagamento */
+.toolbar [data-act=painel-pag]{display:inline-flex;align-items:center;gap:6px}
+.toolbar [data-act=painel-pag] svg{width:18px;height:18px}
+.hero-row.pagto{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hero-row.pagto .hero-mini span{display:flex;align-items:center;gap:6px}
+.hero-row.pagto .hero-mini span svg{width:16px;height:16px;flex:none;opacity:.9}
+.ppag-nota{margin:8px 0 0;font-size:13px;opacity:.7}
+@media (max-width:640px){
+  .hero-row.pagto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-row.pagto .hero-mini:last-child{grid-column:1/-1}
+}
+
 /* Nome da marca: serifa artesanal e grossa, como o "FAROFA" do rótulo */
 .home-top h1,.auth-brand h1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:900;font-optical-sizing:auto;letter-spacing:.03em;text-transform:uppercase}
 .home-top h1{font-size:clamp(26px,4.8vw,40px);line-height:1.02}
@@ -1336,6 +1348,32 @@ function vAdmin(sec){
 }
 
 /* ---------- Painel ---------- */
+/* Lucro por tipo de pagamento: valor recebido no período menos o custo dos
+   produtos daquelas vendas (custo do cadastro do produto; combos somam as farofas). */
+const custoProd = id => { const p = prodById(id); return p ? (p.custo || 0) : 0; };
+const custoVenda = v => sum(v.itens, it => it.combo && it.combo.length
+  ? sum(it.combo, c => c.qtd * it.qtd * custoProd(c.produtoId)) : it.qtd * custoProd(it.produtoId));
+function painelPagamentos(recP, vs){
+  const g = {}; PAGS.forEach(p => g[p] = { valor:0, custo:0, vendas:new Set(), produtos:0 });
+  recP.forEach(r => {
+    const t = g[r.fiado ? 'Fiado' : r.venda.pagamento] || g.Pix, v = r.venda;
+    t.valor += r.valor; t.vendas.add(v.id);
+    t.custo += v.total > 0 ? custoVenda(v) * (r.valor / v.total) : 0;
+  });
+  vs.filter(isBonif).forEach(v => { const t = g['Bonificação']; t.vendas.add(v.id); t.custo += custoVenda(v); t.produtos += valorBonif(v); });
+  const tot = sum(PAGS, p => g[p].valor), luc = r2(sum(PAGS, p => g[p].valor - g[p].custo));
+  const card = p => { const t = g[p], n = t.vendas.size, l = r2(t.valor - t.custo);
+    const qtd = `${n} ${p === 'Bonificação' ? pl(n, 'bonificação', 'bonificações') : pl(n, 'venda', 'vendas')}`;
+    return `<div class="hero-mini"><span>${ic(PAY_IC[p])}${p === 'Fiado' ? 'Fiado recebido' : p}</span>
+      <strong>${p === 'Bonificação' ? brl(t.produtos) : brl(t.valor)}</strong>
+      <em>${p === 'Bonificação' ? (n ? `em produtos · custo ${brl(t.custo)}` : 'nenhuma no período') : `${qtd}${n ? ` · lucro ${brl(l)}` : ''}`}</em></div>`; };
+  return `<section class="phero ppag" aria-label="Lucro por tipo de pagamento">
+    <div><div class="hero-k">Lucro por tipo de pagamento</div>
+      <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${tot > 0 ? 'Margem ' + pct(luc / tot * 100) : 'Sem vendas'}</span></div>
+      <p class="ppag-nota">Recebido ${brl(tot)} menos o custo dos produtos. As despesas não entram aqui.</p></div>
+    <div class="hero-row pagto">${PAGS.map(card).join('')}</div>
+  </section>`;
+}
 function aPainel(){
   const f = ui.f.painel, [a, b] = range(f);
   const vs = vendasAtivas().filter(v => inR(dkey(v.data), a, b));
@@ -1356,7 +1394,8 @@ function aPainel(){
   const row = (icon, icls, t, s, v) => `<li><span class="hico ${icls}">${ic(icon)}</span><div style="min-width:0"><div class="t">${t}</div><div class="s">${s}</div></div><span class="v">${v}</span></li>`;
   const nada = msg => `<p class="muted small" style="margin:0">${msg}</p>`;
   return secHead('Painel') +
-  `<div class="toolbar">${perFilter('painel', false)}</div>
+  `<div class="toolbar">${perFilter('painel', false)}<button type="button" class="btn sm ${ui.painelPag ? 'primary' : ''}" data-act="painel-pag" aria-expanded="${!!ui.painelPag}">${ic('carteira')}Lucro por tipo de pagamento</button></div>
+  ${ui.painelPag ? painelPagamentos(recP, vs) : ''}
   <section class="phero" aria-label="Resumo do período">
     <div><div class="hero-k">Lucro do período</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div></div>
@@ -2572,6 +2611,7 @@ const A = {
   },
   'migrar': () => CLOUD && temDados(S) ? abrirRecuperacao() : migrarLocal(null, false),
   'recuperar': () => abrirRecuperacao(),
+  'painel-pag': () => { ui.painelPag = !ui.painelPag; render(); },
   'rec-ignorar': async () => {
     if (!localPend) return;
     const n = localPend.vendas.length;
