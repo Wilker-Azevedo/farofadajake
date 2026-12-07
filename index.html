@@ -1411,9 +1411,8 @@ function aPainel(){
   const row = (icon, icls, t, s, v) => `<li><span class="hico ${icls}">${ic(icon)}</span><div style="min-width:0"><div class="t">${t}</div><div class="s">${s}</div></div><span class="v">${v}</span></li>`;
   const nada = msg => `<p class="muted small" style="margin:0">${msg}</p>`;
   return secHead('Painel') +
-  `<div class="toolbar">${perFilter('painel', false)}<button type="button" class="btn sm ${ui.painelPag ? 'primary' : ''}" data-act="painel-pag" aria-expanded="${!!ui.painelPag}">${ic('carteira')}Lucro por tipo de pagamento</button></div>
-  ${ui.painelPag ? painelPagamentos(recP, vs, ds) : ''}
-  <section class="phero" aria-label="Resumo do período">
+  `<div class="toolbar">${perFilter('painel', false)}<button type="button" class="btn sm ${ui.painelPag ? 'primary' : ''}" data-act="painel-pag" aria-pressed="${!!ui.painelPag}">${ic('carteira')}Lucro por tipo de pagamento</button></div>
+  ${ui.painelPag ? painelPagamentos(recP, vs, ds) : `<section class="phero" aria-label="Resumo do período">
     <div><div class="hero-k">Lucro do período</div>
       <div class="hero-v">${brl(luc)}<span class="badge ${luc < 0 ? 'neg' : ''}">${fat > 0 ? 'Margem ' + pct(luc / fat * 100) : (luc < 0 ? 'Negativo' : 'Sem vendas')}</span></div></div>
     <div class="hero-row four">
@@ -1422,7 +1421,7 @@ function aPainel(){
       <div class="hero-mini"><span>Despesas</span><strong>${brl(desp)}</strong><em>${ds.length} ${pl(ds.length, 'lançamento', 'lançamentos')}</em></div>
       <div class="hero-mini"><span>Em estoque</span><strong>${fq(qtd)}</strong><em>potes · ${ativos.length} ${pl(ativos.length, 'produto', 'produtos')}</em></div>
     </div>
-  </section>
+  </section>`}
   <div class="box chart"><div class="box-h"><h3>Faturamento x despesas · últimos 6 meses</h3>
     <div class="legend"><span><i style="background:var(--gd)"></i>Faturamento</span><span><i style="background:#9DB0E6"></i>Despesas</span></div></div>${chart6m()}</div>
   <div class="cols">
