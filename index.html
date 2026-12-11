@@ -1240,7 +1240,7 @@ function vHome(){
     <div class="home-main">
       ${localPend ? `<div class="rec-alerta" role="status">${ic('vendas')}<span><strong>${localPend.vendas.length} ${pl(localPend.vendas.length, 'venda ficou guardada', 'vendas ficaram guardadas')} só neste aparelho</strong>Elas não estão no sistema online. Toque para conferir e recuperar.</span><button type="button" class="btn primary" data-act="recuperar">Recuperar</button></div>` : ''}
       <nav class="acts" aria-label="Ações do balcão">
-        ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda') : ''}
+        ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', '', 'nova-venda') : ''}
         ${can('venda') ? act('#/encomendas', 'h-enc', 'Encomendas', encAlerta() ? `<span class="act-badge" aria-label="${encAlerta()} ${pl(encAlerta(), 'encomenda para hoje ou atrasada', 'encomendas para hoje ou atrasadas')}">${encAlerta()}</span>` : '', '', 'enc-abrir') : ''}
         ${can('despesa') ? act('#/despesa', 'h-desp', 'Nova despesa') : ''}
         ${!can('estoque_ver') ? '' : act('#/estoque', 'h-estoque', 'Ver estoque',baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
