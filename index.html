@@ -730,6 +730,32 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Encomendas */
+.enc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.enc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.enc{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px 18px;box-shadow:0 1px 2px rgba(15,27,61,.05)}
+.enc.bad{border-color:rgba(169,67,43,.55);box-shadow:inset 4px 0 0 #A9432B}
+.enc.warn{border-color:rgba(201,138,43,.6);box-shadow:inset 4px 0 0 #C98A2B}
+.enc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.enc-tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(28,46,122,.1);color:var(--navy2,#1C2E7A)}
+.enc-tag.bad{background:#FBE7E1;color:#A9432B}.enc-tag.warn{background:#FBF0DC;color:#9A6413}.enc-tag.ok{background:#E3F1E1;color:#2F5E2B}
+.enc-data{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mut)}
+.enc-data svg{width:18px;height:18px}
+.enc-prod{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:20px}
+.enc-prod span{font-weight:700;font-variant-numeric:tabular-nums}
+.enc-resp{margin-top:6px;font-size:16px;color:var(--mut)}
+.enc-resp b{color:var(--tx)}
+.enc-resp small{display:block;margin-top:4px;font-size:15px}
+.enc-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.enc-acts .btn{min-height:46px}
+.enc-acts .btn.primary{display:inline-flex;align-items:center;gap:8px;flex:1 1 220px;justify-content:center}
+.enc-acts svg{width:20px;height:20px}
+.enc-resumo{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;margin-bottom:16px;border-radius:14px;background:rgba(28,46,122,.06);font-size:18px}
+.enc-resumo span{font-weight:700}
+.enc-resumo small{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.acts .act:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:900px){ .acts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} .acts .act:last-child:nth-child(odd){grid-column:auto} }
+
 /* Painel: lucro por tipo de pagamento */
 .toolbar [data-act=painel-pag]{display:inline-flex;align-items:center;gap:6px}
 .toolbar [data-act=painel-pag] svg{width:18px;height:18px}
@@ -872,6 +898,7 @@ const IP = {
   carteira:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v2.5"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h2.5"/>',
   'h-venda':'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M12 11.5v5M9.5 14h5"/>',
   'h-desp':'<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 7.5h6"/><path d="M9.5 12.5h5"/>',
+  'h-enc':'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/><path d="M7.8 5.2l8.4 4.5"/>',
   'h-estoque':'<path d="M7.5 3h9v3.2h-9z"/><path d="M6.5 6.2h11v12.3A2.5 2.5 0 0 1 15 21H9a2.5 2.5 0 0 1-2.5-2.5V6.2z"/><path d="M6.5 11h11"/><path d="M9.5 14.5h.01M12 16h.01M14.5 14.5h.01"/>',
   'h-admin':'<path d="M4 20.5h16"/><rect x="5.5" y="12" width="3.2" height="5.5" rx="1"/><rect x="10.4" y="8" width="3.2" height="9.5" rx="1"/><rect x="15.3" y="4.5" width="3.2" height="13" rx="1"/>'
 };
@@ -888,7 +915,7 @@ const PAGS_DESP = ['Pix','Dinheiro','Cartão'];
 function vazioDB(){
   return { versao:1, seq:1,
     config:{ nome:'Farofa da Jake', telefone:'', instagram:'', logo:'', margem:60, ultimoBackup:'' },
-    produtos:[], insumos:[], clientes:[], vendas:[], despesas:[], movimentos:[], fichas:[] };
+    produtos:[], insumos:[], clientes:[], vendas:[], despesas:[], movimentos:[], fichas:[], encomendas:[] };
 }
 function normalize(d){
   const base = vazioDB();
@@ -1027,7 +1054,7 @@ function seed(){
 const FBC = window.FIREBASE_CONFIG;
 const CLOUD = !!(FBC && FBC.apiKey && FBC.projectId);
 const NID = window.NEGOCIO_ID || 'farofadajake';
-const COLS = ['produtos','insumos','clientes','vendas','despesas','movimentos','fichas'];
+const COLS = ['produtos','insumos','clientes','vendas','despesas','movimentos','fichas','encomendas'];
 const sessao = { estado:CLOUD ? 'carregando' : 'local', user:null, membro:null, erro:'', aviso:'', modoLogin:'entrar', membros:[], criandoDono:false };
 
 let S = CLOUD ? vazioDB() : load();
@@ -1214,6 +1241,7 @@ function vHome(){
       ${localPend ? `<div class="rec-alerta" role="status">${ic('vendas')}<span><strong>${localPend.vendas.length} ${pl(localPend.vendas.length, 'venda ficou guardada', 'vendas ficaram guardadas')} só neste aparelho</strong>Elas não estão no sistema online. Toque para conferir e recuperar.</span><button type="button" class="btn primary" data-act="recuperar">Recuperar</button></div>` : ''}
       <nav class="acts" aria-label="Ações do balcão">
         ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', 'primary', 'nova-venda') : ''}
+        ${can('venda') ? act('#/encomendas', 'h-enc', 'Encomendas', encAlerta() ? `<span class="act-badge" aria-label="${encAlerta()} ${pl(encAlerta(), 'encomenda para hoje ou atrasada', 'encomendas para hoje ou atrasadas')}">${encAlerta()}</span>` : '', '', 'enc-abrir') : ''}
         ${can('despesa') ? act('#/despesa', 'h-desp', 'Nova despesa') : ''}
         ${!can('estoque_ver') ? '' : act('#/estoque', 'h-estoque', 'Ver estoque',baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
         ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
@@ -1305,6 +1333,104 @@ function vDespesa(){
   return `<div class="screen">${topbar('Nova despesa')}
     <form class="form-col" data-submit="despesa" novalidate>${despesaFields()}
       <button type="submit" class="btn primary xl" style="margin-top:8px">Salvar despesa</button></form></div>`;
+}
+
+/* ---------- Encomendas ----------
+   Pedido para entregar depois. Ao dar baixa vira uma venda normal: tira do estoque
+   e entra no faturamento e no lucro do dia (ou na Carteira, se for fiado). */
+const encPend = () => (S.encomendas || []).filter(e => e.status === 'pendente');
+const encAlerta = () => encPend().filter(e => e.entrega <= hoje()).length;
+const encTotal = e => r2(e.qtd * e.preco);
+function encQuando(k){
+  const h = hoje(); if (k < h) return ['bad', 'Atrasada'];
+  if (k === h) return ['warn', 'Hoje'];
+  const d = Math.round((new Date(k + 'T12:00') - new Date(h + 'T12:00')) / 86400000);
+  return ['', d === 1 ? 'Amanhã' : `Em ${d} dias`];
+}
+function vEncomendas(){
+  const t = ui.encTab || 'pendentes';
+  const pend = encPend().sort((a, b) => a.entrega.localeCompare(b.entrega));
+  const feitas = (S.encomendas || []).filter(e => e.status === 'entregue').sort((a, b) => (b.baixadaEm || '').localeCompare(a.baixadaEm || ''));
+  const card = e => { const [cls, txt] = e.status === 'pendente' ? encQuando(e.entrega) : ['ok', 'Entregue'];
+    return `<li class="enc ${cls}">
+      <div class="enc-top"><span class="enc-tag ${cls}">${txt}</span><span class="enc-data">${ic('h-enc')}Entrega ${fmtD(e.entrega)}</span></div>
+      <div class="enc-prod"><strong>${fq(e.qtd)}× ${esc(e.produtoNome)}</strong><span>${brl(encTotal(e))}</span></div>
+      <div class="enc-resp">Responsável: <b>${esc(e.responsavel)}</b>${e.obs ? `<small>${esc(e.obs)}</small>` : ''}</div>
+      ${e.status === 'pendente' ? `<div class="enc-acts">
+        <button type="button" class="btn primary" data-act="enc-baixar" data-id="${e.id}">${ic('h-enc')}Baixar encomenda</button>
+        <button type="button" class="btn" data-act="enc-edit" data-id="${e.id}">Editar</button>
+        <button type="button" class="btn danger" data-act="enc-del" data-id="${e.id}">Excluir</button></div>`
+      : `<div class="enc-resp"><small>Baixada em ${fmtD(e.baixadaEm)} · ${esc(e.pagamento || '')}${e.vendaNum ? ` · Venda #${n4(e.vendaNum)}` : ''}</small></div>`}
+    </li>`; };
+  const lista = t === 'pendentes' ? pend : feitas.slice(0, 100);
+  return `<div class="screen">${topbar('Encomendas')}<div class="form-col" style="max-width:760px">
+    <div class="enc-head">
+      <div class="seg"><button type="button" class="${t === 'pendentes' ? 'on' : ''}" data-act="enc-tab" data-t="pendentes">Pendentes (${pend.length})</button><button type="button" class="${t === 'entregues' ? 'on' : ''}" data-act="enc-tab" data-t="entregues">Entregues</button></div>
+      <button type="button" class="btn primary" data-act="enc-nova">Nova encomenda</button>
+    </div>
+    ${t === 'pendentes' && pend.length ? `<p class="resumo">${pend.length} ${pl(pend.length, 'encomenda', 'encomendas')} · <strong>${brl(sum(pend, encTotal))}</strong> a receber${encAlerta() ? ` · <span class="bad">${encAlerta()} para hoje ou atrasada${encAlerta() > 1 ? 's' : ''}</span>` : ''}</p>` : ''}
+    ${lista.length ? `<ul class="enc-list">${lista.map(card).join('')}</ul>`
+      : vazio(t === 'pendentes' ? 'Nenhuma encomenda pendente. Toque em Nova encomenda.' : 'Nenhuma encomenda entregue ainda.')}
+  </div></div>`;
+}
+function abrirEncomenda(e){
+  const prods = S.produtos.filter(p => p.ativo || (e && p.id === e.produtoId)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (!prods.length) return toast('Cadastre um produto antes de criar encomendas.', true);
+  const amanha = dkey(new Date(Date.now() + 86400000));
+  const nomes = [...new Set(S.clientes.map(c => c.nome).concat((sessao.membros || []).map(m => m.nome).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const calc = form => { const p = prodById(form.elements.produtoId.value), q = num(form.elements.qtd.value);
+    form.querySelector('.enc-calc').innerHTML = p && q > 0 ? `${fq(q)} × ${brl(p.preco)} = <strong>${brl(r2(q * p.preco))}</strong>` : 'Escolha o produto e a quantidade.'; };
+  openModal({ title:e ? 'Editar encomenda' : 'Nova encomenda', body:
+    field('Responsável', 'responsavel', `<input name="responsavel" list="dl-enc-resp" value="${esc(e ? e.responsavel : '')}" maxlength="60" autocomplete="off" placeholder="Quem fez a encomenda"><datalist id="dl-enc-resp">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`) +
+    field('Produto', 'produtoId', `<select name="produtoId"><option value="">Escolha o produto</option>${prods.map(p => `<option value="${p.id}" ${e && e.produtoId === p.id ? 'selected' : ''}>${esc(p.nome)} · ${brl(p.preco)}</option>`).join('')}</select>`) +
+    `<div class="grid2">${field('Quantidade', 'qtd', `<input name="qtd" inputmode="decimal" value="${e ? numIn(e.qtd) : '1'}" autocomplete="off">`)}
+    ${field('Data de entrega', 'entrega', `<input type="date" name="entrega" value="${e ? e.entrega : amanha}">`)}</div>` +
+    field('Observação (opcional)', 'obs', `<input name="obs" value="${esc(e ? e.obs || '' : '')}" maxlength="120" autocomplete="off" placeholder="Ex.: entregar às 18h, sem pimenta">`) +
+    '<p class="muted small enc-calc" style="margin:0 0 6px"></p>',
+    onOpen:calc, onInput:calc,
+    onSubmit:form => {
+      const er = {}, responsavel = val(form, 'responsavel'), p = prodById(val(form, 'produtoId')), qt = val(form, 'qtd'), qtd = num(qt), entrega = val(form, 'entrega'), obs = val(form, 'obs');
+      if (!responsavel) er.responsavel = 'Informe o responsável.';
+      if (!p) er.produtoId = 'Escolha o produto.';
+      if (!(qtd > 0)) er.qtd = qt ? 'Quantidade inválida.' : 'Informe a quantidade.';
+      else if (p && intUnit(p.unidade) && !Number.isInteger(qtd)) er.qtd = 'Use número inteiro.';
+      if (!entrega) er.entrega = 'Informe a data de entrega.';
+      if (showErrs(form, er)) return false;
+      const dados = { responsavel, produtoId:p.id, produtoNome:p.nome, preco:p.preco, qtd:r3(qtd), entrega, obs };
+      if (e) Object.assign(e, dados);
+      else (S.encomendas = S.encomendas || []).push({ id:uid(), criado:new Date().toISOString(), status:'pendente', ...dados });
+      save(); toast(e ? 'Encomenda atualizada.' : `Encomenda registrada para ${fmtD(entrega)}.`); render();
+    } });
+}
+function baixarEncomenda(e){
+  const p = prodById(e.produtoId);
+  if (!p) return toast('O produto desta encomenda não existe mais. Edite a encomenda e escolha outro.', true);
+  const fl = faltas({ [p.id]:e.qtd }); if (fl.length) return toast(faltaMsg(fl[0]), true);
+  const igual = S.clientes.find(c => norm(c.nome) === norm(e.responsavel));
+  const clis = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  openModal({ title:'Baixar encomenda', submit:'Confirmar baixa', body:
+    `<div class="enc-resumo"><strong>${fq(e.qtd)}× ${esc(e.produtoNome)}</strong><span>${brl(r2(e.qtd * p.preco))}</span><small>Responsável: ${esc(e.responsavel)} · entrega ${fmtD(e.entrega)}</small></div>` +
+    chipsField('Forma de pagamento', 'pag', ['Pix','Dinheiro','Cartão','Fiado'].map(x => [x, x, PAY_IC[x]]), '', 'pay') +
+    field('Cliente (obrigatório no fiado)', 'cli', `<select name="cli"><option value="">Sem cliente cadastrado</option>${clis.map(c => `<option value="${c.id}" ${igual && igual.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`) +
+    '<p class="small muted" style="margin:0 0 6px">Ao confirmar, os produtos saem do estoque e o valor entra no faturamento e no lucro de hoje (no fiado, vai para a Carteira).</p>',
+    onSubmit:form => {
+      const pag = val(form, 'pag'), cli = cliById(val(form, 'cli')), er = {};
+      if (!pag) er.pag = 'Escolha a forma de pagamento.';
+      if (pag === 'Fiado' && !cli) er.cli = 'Para fiado, escolha o cliente.';
+      if (showErrs(form, er)) return false;
+      const fl2 = faltas({ [p.id]:e.qtd }); if (fl2.length){ toast(faltaMsg(fl2[0]), true); return false; }
+      const numV = S.seq++, total = r2(e.qtd * p.preco);
+      const v = { id:uid(), num:numV, data:new Date().toISOString(), clienteId:cli ? cli.id : '', clienteNome:cli ? cli.nome : e.responsavel,
+        itens:[{ produtoId:p.id, nome:p.nome, qtd:e.qtd, preco:p.preco,
+          ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) }],
+        pagamento:pag, cancelada:false, subtotal:total, desconto:0, total, pagamentos:[], encomendaId:e.id };
+      S.vendas.push(v);
+      Object.entries(demanda({ [p.id]:e.qtd })).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Encomenda · Venda #${n4(numV)}`); });
+      Object.assign(e, { status:'entregue', baixadaEm:new Date().toISOString(), pagamento:pag, vendaId:v.id, vendaNum:numV, preco:p.preco });
+      save();
+      toast(pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(total)} foi para a Carteira.` : `Encomenda entregue · ${brl(total)} entrou no faturamento de hoje.`);
+      render();
+    } });
 }
 
 function vEstoqueRapido(){
@@ -2118,6 +2244,7 @@ function rotaPermitida(r){
   if (r.view === 'venda') return can('venda');
   if (r.view === 'despesa') return can('despesa');
   if (r.view === 'estoque') return can('estoque_ver');
+  if (r.view === 'encomendas') return can('venda');
   if (r.view === 'admin') return can(r.sec);
   return true;
 }
@@ -2629,6 +2756,16 @@ const A = {
   },
   'migrar': () => CLOUD && temDados(S) ? abrirRecuperacao() : migrarLocal(null, false),
   'recuperar': () => abrirRecuperacao(),
+  'enc-abrir': () => { const h = location.hash; ui.retorno = h && h !== '#/encomendas' ? h : '#/'; },
+  'enc-tab': el => { ui.encTab = el.dataset.t; render(); },
+  'enc-nova': () => abrirEncomenda(null),
+  'enc-edit': el => { const e = (S.encomendas || []).find(x => x.id === el.dataset.id); if (e) abrirEncomenda(e); },
+  'enc-baixar': el => { const e = (S.encomendas || []).find(x => x.id === el.dataset.id); if (e) baixarEncomenda(e); },
+  'enc-del': async el => {
+    const e = (S.encomendas || []).find(x => x.id === el.dataset.id); if (!e) return;
+    if (!await confirmar(`Excluir a encomenda de ${esc(e.responsavel)} (${fq(e.qtd)}× ${esc(e.produtoNome)})? Nada sai do estoque.`, 'Excluir', 'Excluir encomenda')) return;
+    S.encomendas = S.encomendas.filter(x => x !== e); save(); toast('Encomenda excluída.'); render();
+  },
   'painel-pag': () => { ui.painelPag = !ui.painelPag; render(); },
   'rec-ignorar': async () => {
     if (!localPend) return;
@@ -2913,6 +3050,7 @@ function render(){
   if (r.view === 'venda') html = vVenda();
   else if (r.view === 'despesa') html = vDespesa();
   else if (r.view === 'estoque') html = vEstoqueRapido();
+  else if (r.view === 'encomendas') html = vEncomendas();
   else if (r.view === 'admin') html = vAdmin(r.sec);
   else html = vHome();
   document.getElementById('app').innerHTML = html;
