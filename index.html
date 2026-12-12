@@ -730,6 +730,17 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Aviso de atualização */
+.upd{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,#0B1640,#22408F);color:#fff}
+.upd-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#F5C518;color:#0B1640}
+.upd-ic svg{width:28px;height:28px}
+.upd strong{display:block;font-size:17px}
+.upd span{display:block;margin-top:3px;font-size:14.5px;opacity:.85}
+.upd-k{margin:16px 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.upd-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.upd-l li{display:flex;align-items:flex-start;gap:10px;font-size:16px}
+.upd-l svg{flex:none;width:20px;height:20px;margin-top:2px;color:#3E6B3A;stroke-width:2.4}
+
 /* Fidelidade */
 .fid-toggle{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 18px 0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:700;color:var(--tx);cursor:pointer}
 .fid-toggle.on{border-color:#3E6B3A;background:#E8F2E6;color:#2F5E2B}
@@ -2693,16 +2704,41 @@ function appBox(){
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route().sec === 'config') render(); });
 window.addEventListener('appinstalled', () => { installEvt = null; toast('Aplicativo instalado.'); render(); });
+let pediuAtualizar = false, avisoAberto = false;
+// Aviso de atualização: mostra o que há de novo e o botão para instalar.
+function avisarAtualizacao(sw){
+  if (!sw || avisoAberto) return;
+  let respondeu = false;
+  const mostrar = info => {
+    if (avisoAberto || document.getElementById('modal-root').firstElementChild) return;
+    avisoAberto = true;
+    const nov = (info && info.novidades) || [];
+    openModal({ title:'Atualização disponível', submit:'Instalar atualização', cancel:'Depois', body:
+      `<div class="upd"><span class="upd-ic">${ic('presente')}</span><div><strong>Tem uma versão nova do app${info && info.versao ? ' (' + esc(info.versao) + ')' : ''}.</strong><span>Instale para usar as novidades. Leva só alguns segundos e nada do que está salvo se perde.</span></div></div>` +
+      (nov.length ? `<p class="upd-k">O que há de novo</p><ul class="upd-l">${nov.map(n => `<li>${ic('check')}<span>${esc(n)}</span></li>`).join('')}</ul>` : ''),
+      onOpen:form => form.querySelector('[type=submit]').focus(),
+      onSubmit:form => { const b = form.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Instalando…'; pediuAtualizar = true; sw.postMessage({ tipo:'atualizar' }); setTimeout(() => location.reload(), 4000); return false; },
+      onClose:() => { avisoAberto = false; } });
+  };
+  try { const ch = new MessageChannel(); ch.port1.onmessage = ev => { respondeu = true; mostrar(ev.data); }; sw.postMessage({ tipo:'versao' }, [ch.port2]); } catch (e) {}
+  setTimeout(() => { if (!respondeu) mostrar(null); }, 1500);
+}
 if (navigator.serviceWorker && /^https?:$/.test(location.protocol)){
   let tinhaControle = !!navigator.serviceWorker.controller;
-  // Versão nova instalada: recarrega sozinho se ninguém estiver no meio de algo.
+  // Versão nova ativada: recarrega para usar (sempre que a pessoa pediu pelo aviso).
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!tinhaControle){ tinhaControle = true; return; }
-    const ocupado = document.getElementById('modal-root').firstElementChild || Object.keys(ui.venda.itens).length || [...document.querySelectorAll('.auth-form input')].some(i => i.value);
+    const ocupado = !pediuAtualizar && (document.getElementById('modal-root').firstElementChild || Object.keys(ui.venda.itens).length || [...document.querySelectorAll('.auth-form input')].some(i => i.value));
     if (ocupado) toast('Nova versão instalada. Feche e abra o app para usar.');
     else location.reload();
   });
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    const ver = () => { if (reg.waiting && navigator.serviceWorker.controller) avisarAtualizacao(reg.waiting); };
+    ver();
+    reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') ver(); }); });
+    // Ao voltar para o app, procura versão nova.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().then(ver).catch(() => {}); });
+  }).catch(() => {}));
 }
 // Pede ao navegador para não apagar os dados locais quando faltar espaço.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(ok => { if (!ok) navigator.storage.persist(); }).catch(() => {});

@@ -2,6 +2,12 @@
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
 const VERSAO = 'v30';
 const CACHE = 'farofa-da-jake-' + VERSAO;
+// O que há de novo nesta versão: aparece no aviso de atualização do app.
+const NOVIDADES = [
+  'Fidelidade: cartão com 10 selos para cada cliente; a 10ª compra sai bonificada',
+  'Botão para ativar ou desativar a fidelidade',
+  'Aviso de atualização ao abrir o app, com botão para instalar'
+];
 const ARQUIVOS = [
   './',
   './index.html',
@@ -15,7 +21,15 @@ const ARQUIVOS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  // Na primeira instalação ativa na hora. Nas atualizações, espera a pessoa tocar em
+  // "Instalar atualização" no aviso do app (mensagem 'atualizar').
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => { if (!self.registration.active) return self.skipWaiting(); }));
+});
+
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.tipo === 'atualizar') self.skipWaiting();
+  if (d.tipo === 'versao' && e.ports && e.ports[0]) e.ports[0].postMessage({ versao:VERSAO, novidades:NOVIDADES });
 });
 
 self.addEventListener('activate', e => {
