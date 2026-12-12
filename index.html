@@ -802,6 +802,8 @@ input,select,textarea{min-height:46px;font-size:16px}
 .fid-dica{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;font-size:14.5px;line-height:1.4;color:var(--mut)}
 .fid-dica svg{flex:none;width:20px;height:20px;margin-top:1px;color:#1FA855}
 
+.fid-direta{display:block;width:100%;margin-top:12px;white-space:normal;line-height:1.3;min-height:44px}
+
 /* Encomendas */
 .enc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .enc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
@@ -1614,48 +1616,46 @@ async function imagemCartaoFid(c){
 }
 function abrirCartaoFid(c){
   let imgPromessa = null;
-  const msg = msgFid(c);
-  openModal({ title:'Cartão fidelidade', submit:`${ic('whatsapp')}Enviar pelo WhatsApp`, cancel:'Fechar', body:
+  const msg = msgFid(c), nome1 = esc(c.nome.split(' ')[0]);
+  const nomeArq = 'cartao-fidelidade-' + norm(c.nome).replace(/[^a-z0-9]+/g, '-') + '.png';
+  const baixar = blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  // Abre a conversa do cliente (WhatsApp normal) e deixa a imagem copiada, ou salva.
+  const conversaDireta = promessa => {
+    let copiando = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
+        copiando = true;
+        navigator.clipboard.write([new ClipboardItem({ 'image/png':promessa })])
+          .then(() => toast('Imagem do cartão copiada: na conversa, segure o campo de mensagem e toque em Colar.'))
+          .catch(() => promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.')));
+      }
+    } catch (e) { copiando = false; }
+    if (!copiando) promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.'));
+    if (c.telefone) abrirWhatsNormal(c.telefone, msg); else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  };
+  const form = openModal({ title:'Cartão fidelidade', submit:`${ic('whatsapp')}Enviar pelo WhatsApp`, cancel:'Fechar', body:
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
     <p class="fid-msg-k">Mensagem que vai junto</p><p class="fid-msg">${esc(msg)}</p>
-    ${c.telefone ? `<p class="fid-dica">${ic('whatsapp')}<span>Abre direto a conversa de <strong>${esc(c.nome.split(' ')[0])}</strong> (${esc(c.telefone)}) com a mensagem. A imagem do cartão vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.</span></p>` : '<p class="fid-dica">Este cliente não tem telefone no cadastro: você escolhe o contato no WhatsApp.</p>'}`,
-    onOpen:form => { imgPromessa = imagemCartaoFid(c); form.querySelector('[type=submit]').focus(); },
-    onSubmit:form => {
-      const promessa = imgPromessa || imagemCartaoFid(c);
-      const nomeArq = 'cartao-fidelidade-' + norm(c.nome).replace(/[^a-z0-9]+/g, '-') + '.png';
-      const baixar = blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-      if (c.telefone){
-        // Vai direto para a conversa do cliente com a mensagem; a imagem do cartão
-        // vai copiada para colar na conversa (ou baixada, se o aparelho não deixar copiar).
-        let copiando = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
-            copiando = true;
-            navigator.clipboard.write([new ClipboardItem({ 'image/png':promessa })])
-              .then(() => toast('Imagem do cartão copiada: na conversa, segure o campo de mensagem e toque em Colar.'))
-              .catch(() => promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.')));
-          }
-        } catch (e) { copiando = false; }
-        if (!copiando) promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.'));
-        abrirWhatsNormal(c.telefone, msg);
-        return true;
-      }
-      // Sem telefone no cadastro: abre o compartilhar do celular para escolher o contato.
-      const b = form.querySelector('[type=submit]'); b.disabled = true;
+    <p class="fid-dica">${ic('whatsapp')}<span>O cartão vai <strong>anexado como imagem</strong>, com a mensagem. No menu que abrir, toque em <strong>WhatsApp</strong> (o normal, não o Business) e escolha ${c.telefone ? `<strong>${nome1}</strong>` : 'o cliente'}.</span></p>
+    ${c.telefone ? `<button type="button" class="btn sm fid-direta" data-fid-direta>Abrir só a conversa de ${nome1} (imagem copiada para colar)</button>` : ''}`,
+    onOpen:f => { imgPromessa = imagemCartaoFid(c); f.querySelector('[type=submit]').focus(); },
+    onSubmit:f => {
+      const promessa = imgPromessa || imagemCartaoFid(c), b = f.querySelector('[type=submit]'); b.disabled = true;
       promessa.then(async blob => {
         const file = blob && typeof File === 'function' ? new File([blob], nomeArq, { type:'image/png' }) : null;
+        // Celular: menu de compartilhar com a imagem já anexada e a mensagem junto.
         if (file && navigator.canShare && navigator.canShare({ files:[file] })){
           try { await navigator.share({ files:[file], text:msg }); closeModal(); }
           catch (e) { if (e && e.name !== 'AbortError') toast('Não foi possível abrir o compartilhamento.', true); b.disabled = false; }
           return;
         }
-        baixar(blob);
-        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-        toast('A imagem do cartão foi salva. Escolha o contato no WhatsApp e anexe a imagem.');
-        closeModal();
+        // Aparelho que não anexa pelo compartilhar (computador): conversa + imagem copiada/salva.
+        conversaDireta(promessa); closeModal();
       });
       return false;
     } });
+  const d = form.querySelector('[data-fid-direta]');
+  if (d) d.addEventListener('click', () => { conversaDireta(imgPromessa || imagemCartaoFid(c)); closeModal(); });
 }
 function aFidelidade(){
   const on = fidAtiva(), q = norm(ui.f.fidelidade.q);
