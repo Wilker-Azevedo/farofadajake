@@ -789,6 +789,17 @@ input,select,textarea{min-height:46px;font-size:16px}
 .fid-msg{margin:0;padding:12px 14px;border-radius:14px;background:#E7F6EC;border:1px solid #BFE3CB;font-size:15.5px;line-height:1.4;color:#1E3B2A}
 .mdl-f .btn svg{width:20px;height:20px;margin-right:8px;vertical-align:-4px}
 
+.fc-wa{position:absolute;top:14px;right:14px;z-index:2;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#25D366;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.fc-wa svg{width:26px;height:26px;stroke-width:2}
+.fc-wa:active{transform:scale(.94)}
+.fcard .fc-top{padding-right:54px}
+.fid-prev .fc-wa{display:none}
+.app-versao{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut);opacity:.8}
+.app-versao:empty{display:none}
+
+.fid-dica{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;font-size:14.5px;line-height:1.4;color:var(--mut)}
+.fid-dica svg{flex:none;width:20px;height:20px;margin-top:1px;color:#1FA855}
+
 /* Encomendas */
 .enc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .enc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
@@ -1310,6 +1321,7 @@ function vHome(){
         ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
       </nav>
       ${!can('venda') && !can('despesa') && !can('estoque_ver') && !temAdmin() ? '<p class="home-note" style="color:var(--mut)">Sua conta ainda não tem permissões. Fale com o dono.</p>' : ''}
+      <p class="app-versao" id="app-versao">${versaoApp ? 'Versão ' + esc(versaoApp) : ''}</p>
       ${baixos ? `<p class="home-note"><i class="dot neg" aria-hidden="true"></i>${baixos} ${pl(baixos, 'item está abaixo', 'itens estão abaixo')} do estoque mínimo.</p>` : ''}
     </div>
   </div>`;
@@ -1523,7 +1535,7 @@ function cartaoFid(c, clicavel = true){
     ? `<span class="fc-dot premio ${pronto ? 'on' : ''}" title="10ª compra bonificada">${ic('presente')}</span>`
     : `<span class="fc-dot ${i < n ? 'on' : ''}">${i < n ? ic('check') : i + 1}</span>`).join('');
   return `<article class="fcard ${pronto ? 'pronto' : ''} ${clicavel ? 'clicavel' : ''}" ${clicavel ? `data-act="fid-card" data-id="${c.id}" role="button" tabindex="0" aria-label="Cartão fidelidade de ${esc(c.nome)}: toque para enviar pelo WhatsApp"` : ''}>
-    <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div></div>
+    <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div>${clicavel ? `<button type="button" class="fc-wa" data-act="fid-card" data-id="${c.id}" aria-label="Enviar o cartão de ${esc(c.nome)} pelo WhatsApp" title="Enviar pelo WhatsApp">${ic('whatsapp')}</button>` : ''}</div>
     <strong class="fc-nome">${esc(c.nome)}</strong>
     <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'bonificação recebida', 'bonificações recebidas')}` : ''}</span>
     <div class="fc-dots">${bolas}</div>
@@ -1589,22 +1601,40 @@ function abrirCartaoFid(c){
   openModal({ title:'Cartão fidelidade', submit:`${ic('whatsapp')}Enviar pelo WhatsApp`, cancel:'Fechar', body:
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
     <p class="fid-msg-k">Mensagem que vai junto</p><p class="fid-msg">${esc(msg)}</p>
-    ${c.telefone ? '' : '<p class="small muted" style="margin:6px 0 0">Este cliente não tem telefone cadastrado: você escolhe o contato no WhatsApp.</p>'}`,
+    ${c.telefone ? `<p class="fid-dica">${ic('whatsapp')}<span>Abre direto a conversa de <strong>${esc(c.nome.split(' ')[0])}</strong> (${esc(c.telefone)}) com a mensagem. A imagem do cartão vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.</span></p>` : '<p class="fid-dica">Este cliente não tem telefone no cadastro: você escolhe o contato no WhatsApp.</p>'}`,
     onOpen:form => { imgPromessa = imagemCartaoFid(c); form.querySelector('[type=submit]').focus(); },
     onSubmit:form => {
+      const promessa = imgPromessa || imagemCartaoFid(c);
+      const nomeArq = 'cartao-fidelidade-' + norm(c.nome).replace(/[^a-z0-9]+/g, '-') + '.png';
+      const baixar = blob => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+      if (c.telefone){
+        // Vai direto para a conversa do cliente com a mensagem; a imagem do cartão
+        // vai copiada para colar na conversa (ou baixada, se o aparelho não deixar copiar).
+        let copiando = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
+            copiando = true;
+            navigator.clipboard.write([new ClipboardItem({ 'image/png':promessa })])
+              .then(() => toast('Imagem do cartão copiada: na conversa, segure o campo de mensagem e toque em Colar.'))
+              .catch(() => promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.')));
+          }
+        } catch (e) { copiando = false; }
+        if (!copiando) promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.'));
+        window.open(wa(c.telefone) + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        return true;
+      }
+      // Sem telefone no cadastro: abre o compartilhar do celular para escolher o contato.
       const b = form.querySelector('[type=submit]'); b.disabled = true;
-      (imgPromessa || imagemCartaoFid(c)).then(async blob => {
-        const nomeArq = 'cartao-fidelidade-' + norm(c.nome).replace(/[^a-z0-9]+/g, '-') + '.png';
+      promessa.then(async blob => {
         const file = blob && typeof File === 'function' ? new File([blob], nomeArq, { type:'image/png' }) : null;
         if (file && navigator.canShare && navigator.canShare({ files:[file] })){
           try { await navigator.share({ files:[file], text:msg }); closeModal(); }
           catch (e) { if (e && e.name !== 'AbortError') toast('Não foi possível abrir o compartilhamento.', true); b.disabled = false; }
           return;
         }
-        // Sem compartilhar arquivo (computador): baixa a imagem e abre a conversa com a mensagem.
-        if (blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-        window.open((c.telefone ? wa(c.telefone) : 'https://wa.me/') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-        toast('A imagem do cartão foi baixada. Anexe na conversa do WhatsApp que abriu.');
+        baixar(blob);
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        toast('A imagem do cartão foi salva. Escolha o contato no WhatsApp e anexe a imagem.');
         closeModal();
       });
       return false;
@@ -1621,7 +1651,7 @@ function aFidelidade(){
     (on ? '' : `<p class="fid-off">${ic('fidelidade')}<span>O programa está <strong>desativado</strong>: as vendas não estão dando selos. Toque em "Fidelidade desativada" para ativar.</span></p>`) +
     `<div class="toolbar">${searchBox('fidelidade', 'Buscar cliente')}</div>
     <p class="resumo">${S.clientes.length} ${pl(S.clientes.length, 'cartão', 'cartões')} · <strong>${prontos}</strong> ${pl(prontos, 'cliente pronto', 'clientes prontos')} para a bonificação · ${dadas} ${pl(dadas, 'bonificação dada', 'bonificações dadas')}</p>` +
-    (list.length ? `<div class="fcards">${list.map(cartaoFid).join('')}</div>`
+    (list.length ? `<div class="fcards">${list.map(c => cartaoFid(c)).join('')}</div>`
       : vazio(S.clientes.length ? 'Nenhum cliente encontrado.' : 'Cadastre clientes para eles ganharem o cartão fidelidade.'));
 }
 
@@ -2804,7 +2834,11 @@ function appBox(){
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route().sec === 'config') render(); });
 window.addEventListener('appinstalled', () => { installEvt = null; toast('Aplicativo instalado.'); render(); });
-let pediuAtualizar = false, avisoAberto = false;
+let pediuAtualizar = false, avisoAberto = false, versaoApp = '';
+if (navigator.serviceWorker && navigator.serviceWorker.controller){
+  try { const ch = new MessageChannel(); ch.port1.onmessage = ev => { versaoApp = (ev.data && ev.data.versao) || ''; const el = document.getElementById('app-versao'); if (el) el.textContent = versaoApp ? 'Versão ' + versaoApp : ''; };
+    navigator.serviceWorker.controller.postMessage({ tipo:'versao' }, [ch.port2]); } catch (e) {}
+}
 // Aviso de atualização: mostra o que há de novo e o botão para instalar.
 function avisarAtualizacao(sw){
   if (!sw || avisoAberto) return;
