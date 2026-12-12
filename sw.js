@@ -1,11 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v31';
+const VERSAO = 'v32';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Tela inicial: valores de hoje por forma de pagamento (Pix, Dinheiro e Cartão)',
-  'Botão Fidelidade na tela inicial'
+  'Fidelidade: toque no cartão do cliente para enviar pelo WhatsApp',
+  'O cartão vai como imagem, com uma mensagem dizendo quantos selos faltam'
 ];
 const ARQUIVOS = [
   './',
