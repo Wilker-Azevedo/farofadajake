@@ -1,10 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v41';
+const VERSAO = 'v42';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Aplicativo Android: envio do cartão fidelidade mais confiável, direto na conversa com a imagem anexada'
+  'No rodapé da tela inicial aparece se o sistema está aberto pelo aplicativo Android ou pelo navegador',
+  'No aplicativo Android, as atualizações são instaladas sozinhas'
 ];
 const ARQUIVOS = [
   './',

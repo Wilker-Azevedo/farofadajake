@@ -1341,7 +1341,7 @@ function vHome(){
         ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
       </nav>
       ${!can('venda') && !can('despesa') && !can('estoque_ver') && !temAdmin() ? '<p class="home-note" style="color:var(--mut)">Sua conta ainda não tem permissões. Fale com o dono.</p>' : ''}
-      <p class="app-versao" id="app-versao">${versaoApp ? 'Versão ' + esc(versaoApp) : ''}</p>
+      <p class="app-versao" id="app-versao">${esc(textoVersao())}</p>
       ${baixos ? `<p class="home-note"><i class="dot neg" aria-hidden="true"></i>${baixos} ${pl(baixos, 'item está abaixo', 'itens estão abaixo')} do estoque mínimo.</p>` : ''}
     </div>
   </div>`;
@@ -1690,7 +1690,7 @@ function abrirCartaoFid(c){
     ${c.telefone && whatsNativo()
       ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a <strong>imagem do cartão já anexada</strong> e a mensagem pronta. É só tocar em enviar.</span></p>`
       : c.telefone
-      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.</span></p>
+      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.${/Android/i.test(navigator.userAgent) ? '<br><strong>Para a imagem ir anexada sozinha, abra o sistema pelo aplicativo Farofa da Jake (APK), não pelo navegador.</strong>' : ''}</span></p>
         <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
       : '<p class="fid-dica">Este cliente não tem telefone no cadastro: vai abrir o menu de compartilhar com a imagem anexada para você escolher o WhatsApp e o contato.</p>'}`,
     onOpen:f => { imgPromessa = imagemCartaoFid(c); f.querySelector('[type=submit]').focus(); },
@@ -2907,8 +2907,10 @@ function appBox(){
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route().sec === 'config') render(); });
 window.addEventListener('appinstalled', () => { installEvt = null; toast('Aplicativo instalado.'); render(); });
 let pediuAtualizar = false, avisoAberto = false, versaoApp = '';
+const NO_APP = /FarofaJakeApp/.test(navigator.userAgent);
+const textoVersao = () => (versaoApp ? 'Versão ' + versaoApp + ' · ' : '') + (NO_APP ? (whatsNativo() ? 'Aplicativo Android ✓' : 'Aplicativo Android (desatualizado)') : 'Navegador');
 if (navigator.serviceWorker && navigator.serviceWorker.controller){
-  try { const ch = new MessageChannel(); ch.port1.onmessage = ev => { versaoApp = (ev.data && ev.data.versao) || ''; const el = document.getElementById('app-versao'); if (el) el.textContent = versaoApp ? 'Versão ' + versaoApp : ''; };
+  try { const ch = new MessageChannel(); ch.port1.onmessage = ev => { versaoApp = (ev.data && ev.data.versao) || ''; const el = document.getElementById('app-versao'); if (el) el.textContent = textoVersao(); };
     navigator.serviceWorker.controller.postMessage({ tipo:'versao' }, [ch.port2]); } catch (e) {}
 }
 // Aviso de atualização: mostra o que há de novo e o botão para instalar.
@@ -2939,7 +2941,7 @@ if (navigator.serviceWorker && /^https?:$/.test(location.protocol)){
     else location.reload();
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
-    const ver = () => { if (reg.waiting && navigator.serviceWorker.controller) avisarAtualizacao(reg.waiting); };
+    const ver = () => { if (reg.waiting && navigator.serviceWorker.controller){ if (NO_APP){ pediuAtualizar = true; reg.waiting.postMessage({ tipo:'atualizar' }); } else avisarAtualizacao(reg.waiting); } };
     ver();
     reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') ver(); }); });
     // Ao voltar para o app, procura versão nova.
