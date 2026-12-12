@@ -931,6 +931,21 @@ const unidPar = u => u === 'kg' || u === 'g' ? 'g ou kg' : u === 'lt' || u === '
 const telDigits = t => String(t || '').replace(/\D/g, '');
 const telOk = t => { const d = telDigits(t); return d.length >= 10 && d.length <= 13; };
 function wa(t){ let d = telDigits(t); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; }
+// Abre a conversa no WhatsApp normal (não o Business). No Android dá para escolher o app
+// pelo pacote com.whatsapp; se ele não estiver instalado, cai no link comum. No iPhone
+// não há como escolher: abre o WhatsApp que o aparelho usar para esses links.
+function linkWhatsNormal(t, msg, android){
+  const link = wa(t) + '?text=' + encodeURIComponent(msg);
+  if (!android) return link;
+  const fone = wa(t).replace('https://wa.me/', '');
+  return 'intent://send?phone=' + fone + '&text=' + encodeURIComponent(msg) +
+    '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(link) + ';end';
+}
+function abrirWhatsNormal(t, msg){
+  const android = /Android/i.test(navigator.userAgent);
+  if (android) location.href = linkWhatsNormal(t, msg, true);
+  else window.open(linkWhatsNormal(t, msg, false), '_blank', 'noopener');
+}
 function maskTel(v){
   const d = telDigits(v).slice(0, 11);
   if (d.length <= 2) return d.length ? '(' + d : '';
@@ -1620,7 +1635,7 @@ function abrirCartaoFid(c){
           }
         } catch (e) { copiando = false; }
         if (!copiando) promessa.then(baixar).then(() => toast('A imagem do cartão foi salva: anexe pelo clipe na conversa.'));
-        window.open(wa(c.telefone) + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        abrirWhatsNormal(c.telefone, msg);
         return true;
       }
       // Sem telefone no cadastro: abre o compartilhar do celular para escolher o contato.

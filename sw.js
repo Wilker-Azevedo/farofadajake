@@ -1,13 +1,10 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v33';
+const VERSAO = 'v34';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Fidelidade: o botão verde do WhatsApp abre direto a conversa do cliente cadastrado',
-  'A imagem do cartão vai copiada: na conversa, é só colar',
-  'Corrigido o primeiro cartão da lista, que não abria ao tocar',
-  'A versão do app aparece no fim da tela inicial'
+  'Cartão fidelidade: no Android, o envio abre sempre o WhatsApp normal (não o Business)'
 ];
 const ARQUIVOS = [
   './',
