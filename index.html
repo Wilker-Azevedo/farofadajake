@@ -730,6 +730,16 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Tela inicial: valores de hoje por forma de pagamento */
+.hd-pags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px;max-width:520px}
+.hd-pag{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:7px;row-gap:2px;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.hd-pag b{font-size:13.5px;font-weight:500;opacity:.85}
+.hd-pag svg{grid-row:1;width:18px;height:18px;color:#F5C518}
+.hd-pag b{grid-row:1}
+.hd-pag{text-overflow:ellipsis}
+.hd-pag > :last-child{grid-column:1/-1}
+.hd-pag.zero{opacity:.55}
+
 /* Aviso de atualização */
 .upd{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,#0B1640,#22408F);color:#fff}
 .upd-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#F5C518;color:#0B1640}
@@ -1257,13 +1267,12 @@ function vHome(){
   const rec = recebimentos();
   const fat = sum(rec.filter(r => r.k === h), r => r.valor), desp = sum(S.despesas.filter(d => d.data === h), d => d.valor), luc = fat - desp;
   const fiadoHoje = sum(vh.filter(isFiado), v => v.total);
-  const ont = new Date(); ont.setDate(ont.getDate() - 1);
-  const fatOntem = sum(rec.filter(r => r.k === dkey(ont)), r => r.valor);
-  const dif = fat - fatOntem;
   const dia = new Intl.DateTimeFormat('pt-BR', { day:'numeric', month:'long' }).format(new Date());
-  const delta = !fat && !fatOntem ? (vh.length ? '' : '<span class="hd-delta">Nenhuma venda ainda hoje</span>')
-    : Math.abs(dif) < 0.005 ? '<span class="hd-delta">Igual a ontem</span>'
-    : `<span class="hd-delta ${dif < 0 ? 'neg' : ''}"><i></i>${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ontem</span>`;
+  // Quanto entrou hoje em cada forma de pagamento (fiado recebido conta na forma em que foi pago).
+  const porForma = {}; PAGS_DESP.forEach(p => porForma[p] = 0);
+  rec.filter(r => r.k === h).forEach(r => { const f = r.fiado ? (PAGS_DESP.includes(r.forma) ? r.forma : 'Pix') : r.venda.pagamento; if (f in porForma) porForma[f] += r.valor; });
+  const delta = fat ? `<div class="hd-pags">${PAGS_DESP.map(p => `<span class="hd-pag ${porForma[p] > 0 ? '' : 'zero'}">${ic(PAY_IC[p])}<b>${p}</b><span>${brl(porForma[p])}</span></span>`).join('')}</div>`
+    : (vh.length ? '' : '<span class="hd-delta">Nenhuma venda ainda hoje</span>');
   const baixos = itensBaixos().length;
   const act = (href, icon, t, extra = '', cls = '', dataAct = '') =>
     `<a class="act ${cls}" href="${href}" ${dataAct ? `data-act="${dataAct}"` : ''}><span class="act-ic">${ic(icon)}${extra}</span><span class="act-t">${t}</span></a>`;
@@ -1286,6 +1295,7 @@ function vHome(){
       <nav class="acts" aria-label="Ações do balcão">
         ${can('venda') ? act('#/venda', 'h-venda', 'Nova venda', '', '', 'nova-venda') : ''}
         ${can('venda') ? act('#/encomendas', 'h-enc', 'Encomendas', encAlerta() ? `<span class="act-badge" aria-label="${encAlerta()} ${pl(encAlerta(), 'encomenda para hoje ou atrasada', 'encomendas para hoje ou atrasadas')}">${encAlerta()}</span>` : '', '', 'enc-abrir') : ''}
+        ${can('fidelidade') ? act('#/admin/fidelidade', 'fidelidade', 'Fidelidade') : ''}
         ${can('despesa') ? act('#/despesa', 'h-desp', 'Nova despesa') : ''}
         ${!can('estoque_ver') ? '' : act('#/estoque', 'h-estoque', 'Ver estoque',baixos ? `<span class="act-badge" aria-label="${baixos} ${pl(baixos, 'item abaixo', 'itens abaixo')} do mínimo">${baixos}</span>` : '')}
         ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
