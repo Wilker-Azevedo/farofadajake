@@ -1642,6 +1642,12 @@ async function imagemCartaoFid(c){
 // No aplicativo Android (Capacitor), o envio nativo abre a conversa do cliente no
 // WhatsApp normal já com a imagem anexada e a mensagem como legenda.
 function whatsNativo(){
+  // Canal direto do app (funciona mesmo com o site vindo do cache).
+  const F = window.FarofaNativo;
+  if (F && F.enviarCartao) return { enviar: o => {
+    const r = F.enviarCartao(o.telefone, o.texto, o.imagem, o.arquivo);
+    return r === 'ok' ? Promise.resolve({ ok:true }) : Promise.reject(new Error(r));
+  } };
   const C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
   return (C.Plugins && C.Plugins.WhatsCartao) || (C.registerPlugin ? C.registerPlugin('WhatsCartao') : null);
@@ -1698,6 +1704,7 @@ function abrirCartaoFid(c){
           .catch(e => { b.disabled = false; toast((e && e.message) || 'Não foi possível abrir o WhatsApp.', true); });
         return false;
       }
+      if (c.telefone && /FarofaJakeApp/.test(navigator.userAgent)) toast('Atualize o aplicativo Farofa da Jake (APK novo) para enviar com a imagem anexada.', true);
       if (c.telefone) conversaDireta().then(() => closeModal());
       else comAnexo(b);
       return false;
