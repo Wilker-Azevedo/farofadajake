@@ -1,12 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v39';
+const VERSAO = 'v40';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Cartão fidelidade: Enviar pelo WhatsApp volta a abrir direto a conversa do cliente',
-  'A imagem do cartão é copiada antes de abrir o WhatsApp, pronta para colar',
-  'Opção de enviar com a imagem anexada, escolhendo o contato'
+  'Aplicativo Android: o cartão fidelidade vai direto na conversa do cliente com a imagem já anexada',
+  'No site, Enviar pelo WhatsApp continua abrindo a conversa com a imagem copiada'
 ];
 const ARQUIVOS = [
   './',

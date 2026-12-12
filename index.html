@@ -1639,6 +1639,14 @@ async function imagemCartaoFid(c){
   x.restore();
   return new Promise(res => cv.toBlob(res, 'image/png'));
 }
+// No aplicativo Android (Capacitor), o envio nativo abre a conversa do cliente no
+// WhatsApp normal já com a imagem anexada e a mensagem como legenda.
+function whatsNativo(){
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+  return (C.Plugins && C.Plugins.WhatsCartao) || (C.registerPlugin ? C.registerPlugin('WhatsCartao') : null);
+}
+const blobBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(blob); });
 function abrirCartaoFid(c){
   let imgPromessa = null;
   const msg = msgFid(c), nome1 = esc(c.nome.split(' ')[0]);
@@ -1673,13 +1681,23 @@ function abrirCartaoFid(c){
   const form = openModal({ title:'Cartão fidelidade', submit:`${ic('whatsapp')}Enviar pelo WhatsApp`, cancel:'Fechar', body:
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
     <p class="fid-msg-k">Mensagem que vai junto</p><p class="fid-msg">${esc(msg)}</p>
-    ${c.telefone
+    ${c.telefone && whatsNativo()
+      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a <strong>imagem do cartão já anexada</strong> e a mensagem pronta. É só tocar em enviar.</span></p>`
+      : c.telefone
       ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.</span></p>
         <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
       : '<p class="fid-dica">Este cliente não tem telefone no cadastro: vai abrir o menu de compartilhar com a imagem anexada para você escolher o WhatsApp e o contato.</p>'}`,
     onOpen:f => { imgPromessa = imagemCartaoFid(c); f.querySelector('[type=submit]').focus(); },
     onSubmit:f => {
       const b = f.querySelector('[type=submit]'); b.disabled = true;
+      const nativo = whatsNativo();
+      if (c.telefone && nativo){
+        (imgPromessa || imagemCartaoFid(c)).then(blobBase64)
+          .then(img => nativo.enviar({ telefone:wa(c.telefone).replace('https://wa.me/', ''), texto:msg, imagem:img, arquivo:nomeArq }))
+          .then(() => closeModal())
+          .catch(e => { b.disabled = false; toast((e && e.message) || 'Não foi possível abrir o WhatsApp.', true); });
+        return false;
+      }
       if (c.telefone) conversaDireta().then(() => closeModal());
       else comAnexo(b);
       return false;
