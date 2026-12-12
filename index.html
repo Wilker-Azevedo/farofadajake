@@ -730,6 +730,36 @@ input,select,textarea{min-height:46px;font-size:16px}
 .cli-sel-n span{display:flex;flex-direction:column;min-width:0}
 .cli-sel-n strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Fidelidade */
+.fid-toggle{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 18px 0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:16px;font-weight:700;color:var(--tx);cursor:pointer}
+.fid-toggle.on{border-color:#3E6B3A;background:#E8F2E6;color:#2F5E2B}
+.fid-sw{position:relative;width:46px;height:26px;border-radius:13px;background:#C9CFDC;flex:none;transition:background .2s}
+.fid-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.fid-toggle.on .fid-sw{background:#3E6B3A}.fid-toggle.on .fid-sw i{transform:translateX(20px)}
+.fid-off{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#FBF0EC;border:1.5px solid rgba(169,67,43,.4);color:#7A2F1D;font-size:15.5px}
+.fid-off svg{width:24px;height:24px;flex:none}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.fcard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border-radius:22px;color:#fff;background:radial-gradient(120% 90% at 90% -10%,rgba(98,132,255,.4) 0%,rgba(98,132,255,0) 55%),linear-gradient(160deg,#0B1640 0%,#14246A 60%,#22408F 100%);box-shadow:0 14px 30px rgba(11,22,64,.22);aspect-ratio:1.62/1}
+.fcard.pronto{box-shadow:0 0 0 3px #F5C518,0 14px 30px rgba(11,22,64,.22)}
+.fc-top{display:flex;align-items:center;gap:12px}
+.fc-top img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff}
+.fc-k{display:block;font-family:Fraunces,Georgia,serif;font-weight:900;font-size:24px;letter-spacing:.08em;color:#F5C518;line-height:1}
+.fc-loja{display:block;margin-top:3px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
+.fc-nome{margin-top:auto;font-size:22px;font-weight:700;line-height:1.15}
+.fc-sub{font-size:14px;opacity:.8}
+.fcard.pronto .fc-sub{color:#F5C518;opacity:1;font-weight:700}
+.fc-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:8px}
+.fc-dot{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1.5px dashed rgba(255,255,255,.45);font-size:11px;font-weight:700;color:rgba(255,255,255,.55)}
+.fc-dot.on{border:0;background:#F5C518;color:#0B1640}
+.fc-dot svg{width:62%;height:62%;stroke-width:2.4}
+.fc-dot.premio{border:1.5px solid #F5C518;color:#F5C518}
+.fc-dot.premio.on{background:#F5C518;color:#0B1640}
+.fid-note{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgba(28,46,122,.07);font-size:15px;color:var(--tx)}
+.fid-note svg{width:22px;height:22px;flex:none;color:#1C2E7A}
+.fid-note.premio{background:#FFF6D6;border:1.5px solid #F5C518}
+.fid-note.premio svg{color:#9A6413}
+.chipb[disabled]{opacity:.45;cursor:not-allowed}
+
 /* Encomendas */
 .enc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .enc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
@@ -879,6 +909,9 @@ const IP = {
   painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   vendas:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
   despesas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',
+  fidelidade:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M12 8.6l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 14.1l-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  presente:'<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5M12 8c-1.5-3.5-5.5-3.5-5.5-1S9.5 8 12 8zM12 8c1.5-3.5 5.5-3.5 5.5-1S14.5 8 12 8z"/>',
   clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
   produtos:'<path d="M7 4h10v3H7z"/><path d="M6 7h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V7z"/><path d="M9 12h6"/>',
   estoque:'<path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
@@ -1154,7 +1187,7 @@ const margemDe = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : N
    ========================================================= */
 const ui = { venda:{ itens:{}, cli:'', pag:'' }, vErr:'', retorno:'#/', estTab:'produtos', f:{} };
 ['painel','vendas','despesas'].forEach(s => ui.f[s] = { p:'mes', ini:hoje().slice(0, 8) + '01', fim:hoje(), q:'' });
-['clientes','produtos','estoque','fichas','carteira'].forEach(s => ui.f[s] = { q:'' });
+['clientes','fidelidade','produtos','estoque','fichas','carteira'].forEach(s => ui.f[s] = { q:'' });
 
 function range(f){
   const h = hoje();
@@ -1273,7 +1306,8 @@ function vVenda(){
   const { linhas, sub, dsc, total } = vendaCalc();
   const dt = st.dtipo || 'valor';
   const cliSel = st.cli ? cliById(st.cli) : null;
-  const bonif = st.pag === 'Bonificação';
+  const premioFid = !!(st.cli && fidPremioDaVez(st.cli));
+  const bonif = premioFid || st.pag === 'Bonificação';
   return `<div class="screen">${topbar('Nova venda')}
   <div class="venda">
     <section>${prods.length ? `<div class="tiles">${prods.map(p => { const q = st.itens[p.id] || 0;
@@ -1303,10 +1337,11 @@ function vVenda(){
         ${cliSel ? `<div class="cli-sel"><div class="cli-sel-n">${ic('clientes')}<span><strong>${esc(cliSel.nome)}</strong>${cliSel.telefone ? `<small>${esc(cliSel.telefone)}</small>` : ''}</span></div><button type="button" class="btn sm" data-act="v-cli-limpar">Trocar</button></div>`
         : `<div class="cli-busca"><input id="v-cli-q" type="search" enterkeyhint="done" placeholder="Digite o nome ou telefone do cliente" value="${esc(st.cliQ || '')}" data-input="v-cli-q" aria-label="Buscar cliente" autocomplete="off">
           <div id="v-cli-sug" class="cli-sug">${cliSugHTML(st.cliQ)}</div></div>`}
+        ${cliSel && fidAtiva() ? (premioFid ? `<p class="fid-note premio">${ic('presente')}<span><strong>10ª compra do cartão fidelidade!</strong> Esta venda sai bonificada e o cartão volta a zero.</span></p>` : `<p class="fid-note">${ic('fidelidade')}<span>Cartão fidelidade: <strong>${selosDe(cliSel.id)} de ${FID_META - 1}</strong> selos. Esta venda ganha mais 1.</span></p>`) : ''}
       </div>
       <div class="v-sec">
         <div class="lblrow"><span>Pagamento</span></div>
-        <div class="chips pay">${PAGS.map(p => `<button type="button" class="chipb ${st.pag === p ? 'on' : ''}" data-act="v-pag" data-p="${p}">${ic(PAY_IC[p])}<span>${p}</span></button>`).join('')}</div>
+        <div class="chips pay">${PAGS.map(p => `<button type="button" class="chipb ${(premioFid ? p === 'Bonificação' : st.pag === p) ? 'on' : ''}" data-act="v-pag" data-p="${p}" ${premioFid ? 'disabled' : ''}>${ic(PAY_IC[p])}<span>${p}</span></button>`).join('')}</div>
       </div>
       ${st.pag === 'Fiado' ? `<p class="fiado-note">${ic('carteira')}<span>O valor fica na <strong>Carteira</strong> até ser pago e só entra no faturamento quando você der baixa.</span></p>` : ''}
       ${bonif ? `<p class="fiado-note">${ic('bonif')}<span><strong>Bonificação:</strong> os produtos saem do estoque, mas o valor <strong>não</strong> entra no faturamento.</span></p>` : ''}
@@ -1412,9 +1447,10 @@ function baixarEncomenda(e){
     `<div class="enc-resumo"><strong>${fq(e.qtd)}× ${esc(e.produtoNome)}</strong><span>${brl(r2(e.qtd * p.preco))}</span><small>Responsável: ${esc(e.responsavel)} · entrega ${fmtD(e.entrega)}</small></div>` +
     chipsField('Forma de pagamento', 'pag', ['Pix','Dinheiro','Cartão','Fiado'].map(x => [x, x, PAY_IC[x]]), '', 'pay') +
     field('Cliente (obrigatório no fiado)', 'cli', `<select name="cli"><option value="">Sem cliente cadastrado</option>${clis.map(c => `<option value="${c.id}" ${igual && igual.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`) +
+    (igual && fidPremioDaVez(igual.id) ? `<p class="fid-note premio">${ic('presente')}<span><strong>10ª compra do cartão fidelidade de ${esc(igual.nome)}!</strong> Esta encomenda sai bonificada e o cartão volta a zero.</span></p>` : '') +
     '<p class="small muted" style="margin:0 0 6px">Ao confirmar, os produtos saem do estoque e o valor entra no faturamento e no lucro de hoje (no fiado, vai para a Carteira).</p>',
     onSubmit:form => {
-      const pag = val(form, 'pag'), cli = cliById(val(form, 'cli')), er = {};
+      const cli = cliById(val(form, 'cli')), premio = !!(cli && fidPremioDaVez(cli.id)), pag = premio ? 'Bonificação' : val(form, 'pag'), er = {};
       if (!pag) er.pag = 'Escolha a forma de pagamento.';
       if (pag === 'Fiado' && !cli) er.cli = 'Para fiado, escolha o cliente.';
       if (showErrs(form, er)) return false;
@@ -1424,13 +1460,58 @@ function baixarEncomenda(e){
         itens:[{ produtoId:p.id, nome:p.nome, qtd:e.qtd, preco:p.preco,
           ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) }],
         pagamento:pag, cancelada:false, subtotal:total, desconto:0, total, pagamentos:[], encomendaId:e.id };
+      if (premio){ v.total = 0; v.valorBonificado = total; v.fidPremio = true; } else if (fidAtiva() && cli) v.fidSelo = true;
       S.vendas.push(v);
       Object.entries(demanda({ [p.id]:e.qtd })).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Encomenda · Venda #${n4(numV)}`); });
       Object.assign(e, { status:'entregue', baixadaEm:new Date().toISOString(), pagamento:pag, vendaId:v.id, vendaNum:numV, preco:p.preco });
       save();
-      toast(pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(total)} foi para a Carteira.` : `Encomenda entregue · ${brl(total)} entrou no faturamento de hoje.`);
+      if (premio) toast(`Fidelidade! A 10ª compra de ${cli.nome} saiu bonificada. Estoque baixado e cartão zerado.`);
+      else toast(pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(total)} foi para a Carteira.` : `Encomenda entregue · ${brl(total)} entrou no faturamento de hoje.`);
       render();
     } });
+}
+
+/* ---------- Fidelidade ----------
+   Com o programa ativo, cada venda atrelada a um cliente ganha 1 selo (gravado na
+   própria venda). Com 9 selos, a 10ª compra sai bonificada: baixa o estoque, não
+   entra no faturamento e zera o cartão. Venda cancelada perde o selo (ou o prêmio). */
+const FID_META = 10;
+const fidAtiva = () => !!(S.config.fidelidade && S.config.fidelidade.ativo);
+function selosDe(cliId){
+  let n = 0;
+  S.vendas.filter(v => v.clienteId === cliId && !v.cancelada && (v.fidSelo || v.fidPremio))
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .forEach(v => { n = v.fidPremio ? 0 : n + 1; });
+  return n;
+}
+const premiosDe = cliId => S.vendas.filter(v => v.clienteId === cliId && !v.cancelada && v.fidPremio).length;
+const fidPremioDaVez = cliId => fidAtiva() && !!cliId && selosDe(cliId) >= FID_META - 1;
+function cartaoFid(c){
+  const n = Math.min(selosDe(c.id), FID_META - 1), pronto = n >= FID_META - 1, pr = premiosDe(c.id);
+  const logo = S.config.logo || 'icons/logo-192.png';
+  const bolas = Array.from({ length:FID_META }, (_, i) => i === FID_META - 1
+    ? `<span class="fc-dot premio ${pronto ? 'on' : ''}" title="10ª compra bonificada">${ic('presente')}</span>`
+    : `<span class="fc-dot ${i < n ? 'on' : ''}">${i < n ? ic('check') : i + 1}</span>`).join('');
+  return `<article class="fcard ${pronto ? 'pronto' : ''}">
+    <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div></div>
+    <strong class="fc-nome">${esc(c.nome)}</strong>
+    <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'bonificação recebida', 'bonificações recebidas')}` : ''}</span>
+    <div class="fc-dots">${bolas}</div>
+  </article>`;
+}
+function aFidelidade(){
+  const on = fidAtiva(), q = norm(ui.f.fidelidade.q);
+  let list = S.clientes.filter(c => !q || norm(c.nome).includes(q));
+  list.sort((a, b) => (selosDe(b.id) - selosDe(a.id)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const prontos = S.clientes.filter(c => selosDe(c.id) >= FID_META - 1).length;
+  const dadas = S.vendas.filter(v => !v.cancelada && v.fidPremio).length;
+  return secHead('Fidelidade', `<button type="button" class="fid-toggle ${on ? 'on' : ''}" data-act="fid-toggle" role="switch" aria-checked="${on}"><span class="fid-sw"><i></i></span>${on ? 'Fidelidade ativada' : 'Fidelidade desativada'}</button>`) +
+    `<p class="note" style="margin:-6px 0 14px">A cada venda com cliente, ele ganha 1 selo. Com ${FID_META - 1} selos, a ${FID_META}ª compra sai <strong>bonificada</strong> automaticamente: baixa o estoque, não entra no faturamento e o cartão volta a zero.</p>` +
+    (on ? '' : `<p class="fid-off">${ic('fidelidade')}<span>O programa está <strong>desativado</strong>: as vendas não estão dando selos. Toque em "Fidelidade desativada" para ativar.</span></p>`) +
+    `<div class="toolbar">${searchBox('fidelidade', 'Buscar cliente')}</div>
+    <p class="resumo">${S.clientes.length} ${pl(S.clientes.length, 'cartão', 'cartões')} · <strong>${prontos}</strong> ${pl(prontos, 'cliente pronto', 'clientes prontos')} para a bonificação · ${dadas} ${pl(dadas, 'bonificação dada', 'bonificações dadas')}</p>` +
+    (list.length ? `<div class="fcards">${list.map(cartaoFid).join('')}</div>`
+      : vazio(S.clientes.length ? 'Nenhum cliente encontrado.' : 'Cadastre clientes para eles ganharem o cartão fidelidade.'));
 }
 
 function vEstoqueRapido(){
@@ -1448,9 +1529,9 @@ function vEstoqueRapido(){
 /* =========================================================
    Área administrativa
    ========================================================= */
-const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações'],['usuarios','Usuários']];
+const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['fidelidade','Fidelidade'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações'],['usuarios','Usuários']];
 const BNAV_MAIN = ['painel','vendas','carteira','estoque'];
-const BNAV_EXTRA = ['produtos','despesas','clientes','fichas','config'];
+const BNAV_EXTRA = ['produtos','despesas','clientes','fidelidade','fichas','config'];
 const extrasNav = () => (CLOUD ? BNAV_EXTRA.concat(['usuarios']) : BNAV_EXTRA).filter(can);
 const secsVisiveis = () => SECS.filter(([k]) => (k !== 'usuarios' || CLOUD) && can(k));
 const contaBtn = () => CLOUD && sessao.membro ? `<button type="button" class="av-btn" data-act="conta" aria-label="Sua conta: ${esc(sessao.membro.nome || '')}"><span class="av">${esc(iniciais(sessao.membro.nome || sessao.membro.email))}</span></button>` : '';
@@ -1468,7 +1549,7 @@ function abrirMais(){
   ov.querySelector('a').focus();
 }
 function vAdmin(sec){
-  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, usuarios:aUsuarios, despesas:aDespesas, clientes:aClientes, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
+  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, usuarios:aUsuarios, despesas:aDespesas, clientes:aClientes, fidelidade:aFidelidade, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
   const c = S.config;
   const nav = secsVisiveis().map(([k, l]) => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}">${ic(k)}<span>${l}</span></a>`).join('');
   const bnav = `<nav class="bnav">${BNAV_MAIN.filter(can).map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="bi">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
@@ -2220,6 +2301,7 @@ const PERMS = [
   { g:'Área administrativa', k:'carteira', l:'Carteira', d:'Ver fiado e dar baixa' },
   { g:'Área administrativa', k:'despesas', l:'Despesas', d:'Lista, editar e excluir' },
   { g:'Área administrativa', k:'clientes', l:'Clientes' },
+  { g:'Área administrativa', k:'fidelidade', l:'Fidelidade', d:'Cartões e ativar ou desativar' },
   { g:'Área administrativa', k:'produtos', l:'Produtos e combos' },
   { g:'Área administrativa', k:'estoque', l:'Estoque', d:'Entradas, saídas e insumos' },
   { g:'Área administrativa', k:'fichas', l:'Ficha técnica' },
@@ -2227,7 +2309,7 @@ const PERMS = [
   { g:'Área administrativa', k:'usuarios', l:'Usuários', d:'Cadastrar pessoas e dar permissões' }
 ];
 const PRESET_ATENDENTE = { venda:true, despesa:true, estoque_ver:true };
-const ADMIN_SECS = ['painel','vendas','carteira','despesas','clientes','produtos','estoque','fichas','config','usuarios'];
+const ADMIN_SECS = ['painel','vendas','carteira','despesas','clientes','fidelidade','produtos','estoque','fichas','config','usuarios'];
 function permsDe(m){
   if (!m) return {};
   if (m.papel === 'dono') return Object.fromEntries(PERMS.map(p => [p.k, true]));
@@ -2766,6 +2848,12 @@ const A = {
     if (!await confirmar(`Excluir a encomenda de ${esc(e.responsavel)} (${fq(e.qtd)}× ${esc(e.produtoNome)})? Nada sai do estoque.`, 'Excluir', 'Excluir encomenda')) return;
     S.encomendas = S.encomendas.filter(x => x !== e); save(); toast('Encomenda excluída.'); render();
   },
+  'fid-toggle': async () => {
+    const on = fidAtiva();
+    if (on && !await confirmar('Desativar a fidelidade? As vendas param de dar selos. Os selos que os clientes já têm ficam guardados.', 'Desativar', 'Fidelidade', false)) return;
+    S.config.fidelidade = Object.assign({}, S.config.fidelidade, { ativo:!on }, on ? {} : { desde:(S.config.fidelidade && S.config.fidelidade.desde) || new Date().toISOString() });
+    save(); toast(on ? 'Fidelidade desativada.' : 'Fidelidade ativada: cada venda com cliente ganha 1 selo.'); render();
+  },
   'painel-pag': () => { ui.painelPag = !ui.painelPag; render(); },
   'rec-ignorar': async () => {
     if (!localPend) return;
@@ -2800,6 +2888,9 @@ const A = {
     if (!linhas.length) return fail('Adicione pelo menos um produto.');
     const fl = faltas(st.itens); if (fl.length) return fail(faltaMsg(fl[0]));
     const { sub, dsc } = vendaCalc();
+    // Fidelidade: com 9 selos, esta é a 10ª compra e sai bonificada.
+    const premioFid = !!(st.cli && fidPremioDaVez(st.cli));
+    if (premioFid) st.pag = 'Bonificação';
     if (dsc.erro && st.pag !== 'Bonificação') return fail('Desconto: ' + dsc.erro.charAt(0).toLowerCase() + dsc.erro.slice(1));
     if (!st.pag) return fail('Escolha a forma de pagamento.');
     if (!st.cli && (st.cliQ || '').trim()) return fail('Toque no nome do cliente na lista para escolher, ou apague o texto da busca.');
@@ -2812,13 +2903,16 @@ const A = {
     v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv); v.pagamentos = [];
     if (isBonif(v)){ v.desconto = 0; v.total = 0; v.valorBonificado = sub; }
     if (v.desconto) v.descontoInfo = st.dtipo === 'pct' ? fq(num(st.desc)) + '%' : 'valor';
+    if (premioFid) v.fidPremio = true; else if (fidAtiva() && cli && !isBonif(v)) v.fidSelo = true;
     S.vendas.push(v);
     Object.entries(demanda(st.itens)).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Venda #${n4(numV)}`); });
     save();
     ui.venda = { itens:{}, cli:'', pag:'' }; ui.vErr = '';
-    toast(isFiado(v) ? `Venda #${n4(numV)} no fiado. ${brl(v.total)} foi para a Carteira.`
+    const seloTxt = v.fidSelo ? ` · Fidelidade: ${selosDe(cli.id)} de ${FID_META - 1} selos` + (selosDe(cli.id) >= FID_META - 1 ? '. A próxima compra sai bonificada!' : '') : '';
+    if (premioFid) toast(`Fidelidade! A 10ª compra de ${cli.nome} saiu bonificada. Estoque baixado e cartão zerado.`);
+    else toast((isFiado(v) ? `Venda #${n4(numV)} no fiado. ${brl(v.total)} foi para a Carteira.`
       : isBonif(v) ? `Bonificação #${n4(numV)} registrada. Estoque baixado; ${brl(v.valorBonificado)} em produtos não entra no faturamento.`
-      : `Venda #${n4(numV)} registrada · ${brl(v.total)}`);
+      : `Venda #${n4(numV)} registrada · ${brl(v.total)}`) + seloTxt);
     location.hash = ui.retorno || '#/';
   },
   'venda-cancel': async el => {
