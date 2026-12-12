@@ -1211,10 +1211,10 @@ function vendaCalc(){
   return { linhas, sub, dsc, total:r2(sub - dsc.dv) };
 }
 function updVendaTotais(){
-  const { sub, dsc, total } = vendaCalc();
+  const { linhas, sub, dsc, total } = vendaCalc(), fd = fidCarrinho(linhas).desc;
   const l = document.getElementById('v-lines'), t = document.getElementById('v-total'), e = document.getElementById('v-desc-err');
-  if (l){ l.hidden = !(dsc.dv > 0); l.innerHTML = `<span>Subtotal ${brl(sub)}</span><span class="ok">Desconto −${brl(dsc.dv)}</span>`; }
-  if (t) t.textContent = brl(total);
+  if (l){ l.hidden = !(dsc.dv > 0 || fd > 0); l.innerHTML = `<span>Subtotal ${brl(sub)}</span>${dsc.dv > 0 ? `<span class="ok">Desconto −${brl(dsc.dv)}</span>` : ''}${fd > 0 ? `<span class="ok">Fidelidade −${brl(fd)}</span>` : ''}`; }
+  if (t) t.textContent = brl(Math.max(0, total - fd));
   if (e) e.textContent = dsc.erro;
 }
 
@@ -1367,8 +1367,9 @@ function vVenda(){
   const { linhas, sub, dsc, total } = vendaCalc();
   const dt = st.dtipo || 'valor';
   const cliSel = st.cli ? cliById(st.cli) : null;
-  const premioFid = !!(st.cli && fidPremioDaVez(st.cli));
+  const fidC = fidCarrinho(linhas), premioFid = fidC.tudo;
   const bonif = premioFid || st.pag === 'Bonificação';
+  const totalFid = r2(Math.max(0, total - fidC.desc));
   return `<div class="screen">${topbar('Nova venda')}
   <div class="venda">
     <section>${prods.length ? `<div class="tiles">${prods.map(p => { const q = st.itens[p.id] || 0;
@@ -1398,7 +1399,9 @@ function vVenda(){
         ${cliSel ? `<div class="cli-sel"><div class="cli-sel-n">${ic('clientes')}<span><strong>${esc(cliSel.nome)}</strong>${cliSel.telefone ? `<small>${esc(cliSel.telefone)}</small>` : ''}</span></div><button type="button" class="btn sm" data-act="v-cli-limpar">Trocar</button></div>`
         : `<div class="cli-busca"><input id="v-cli-q" type="search" enterkeyhint="done" placeholder="Digite o nome ou telefone do cliente" value="${esc(st.cliQ || '')}" data-input="v-cli-q" aria-label="Buscar cliente" autocomplete="off">
           <div id="v-cli-sug" class="cli-sug">${cliSugHTML(st.cliQ)}</div></div>`}
-        ${cliSel && fidAtiva() ? (premioFid ? `<p class="fid-note premio">${ic('presente')}<span><strong>10ª compra do cartão fidelidade!</strong> Esta venda sai bonificada e o cartão volta a zero.</span></p>` : `<p class="fid-note">${ic('fidelidade')}<span>Cartão fidelidade: <strong>${selosDe(cliSel.id)} de ${FID_META - 1}</strong> selos. ${st.pag === 'Bonificação' ? 'Venda em bonificação não ganha selo.' : 'Esta venda ganha mais 1.'}</span></p>`) : ''}
+        ${cliSel && fidAtiva() ? (premioFid ? `<p class="fid-note premio">${ic('presente')}<span><strong>Cartão fidelidade completo!</strong> ${fidC.gratis > 1 ? 'Estas unidades saem' : 'Esta unidade sai'} de graça e o cartão recomeça.</span></p>`
+          : fidC.gratis ? `<p class="fid-note premio">${ic('presente')}<span><strong>${fidC.gratis} ${pl(fidC.gratis, 'unidade sai', 'unidades saem')} de graça</strong> pelo cartão fidelidade (−${brl(fidC.desc)}). Depois o cartão fica com ${fidC.selosDepois} de ${FID_META - 1}.</span></p>`
+          : `<p class="fid-note">${ic('fidelidade')}<span>Cartão fidelidade: <strong>${selosDe(cliSel.id)} de ${FID_META - 1}</strong> selos. ${st.pag === 'Bonificação' ? 'Venda em bonificação não ganha selo.' : fidC.unid ? `Esta compra ganha ${fidC.unid} ${pl(fidC.unid, 'selo', 'selos')}.` : (selosDe(cliSel.id) >= FID_META - 1 ? 'A próxima unidade sai de graça!' : 'Cada unidade comprada vale 1 selo.')}</span></p>`) : ''}
       </div>
       <div class="v-sec">
         <div class="lblrow"><span>Pagamento</span></div>
@@ -1408,9 +1411,9 @@ function vVenda(){
       ${bonif ? `<p class="fiado-note">${ic('bonif')}<span><strong>Bonificação:</strong> os produtos saem do estoque, mas o valor <strong>não</strong> entra no faturamento.</span></p>` : ''}
       <div class="v-err" role="alert">${esc(ui.vErr)}</div>
       ${bonif ? `<div class="v-lines"><span>Produtos ${brl(sub)}</span><span>bonificados</span></div>`
-        : `<div class="v-lines" id="v-lines" ${dsc.dv > 0 ? '' : 'hidden'}><span>Subtotal ${brl(sub)}</span><span class="ok">Desconto −${brl(dsc.dv)}</span></div>`}
+        : `<div class="v-lines" id="v-lines" ${dsc.dv > 0 || fidC.desc > 0 ? '' : 'hidden'}><span>Subtotal ${brl(sub)}</span>${dsc.dv > 0 ? `<span class="ok">Desconto −${brl(dsc.dv)}</span>` : ''}${fidC.desc > 0 ? `<span class="ok">Fidelidade −${brl(fidC.desc)}</span>` : ''}</div>`}
       <div class="v-bar">
-        <div class="v-total"><span>Total</span><strong ${bonif ? '' : 'id="v-total"'}>${brl(bonif ? 0 : total)}</strong></div>
+        <div class="v-total"><span>Total</span><strong ${bonif ? '' : 'id="v-total"'}>${brl(bonif ? 0 : totalFid)}</strong></div>
         <button type="button" class="btn primary xl" data-act="v-ok">${bonif ? 'Confirmar bonificação' : 'Confirmar venda'}</button>
       </div>
     </aside>
@@ -1508,10 +1511,11 @@ function baixarEncomenda(e){
     `<div class="enc-resumo"><strong>${fq(e.qtd)}× ${esc(e.produtoNome)}</strong><span>${brl(r2(e.qtd * p.preco))}</span><small>Responsável: ${esc(e.responsavel)} · entrega ${fmtD(e.entrega)}</small></div>` +
     chipsField('Forma de pagamento', 'pag', ['Pix','Dinheiro','Cartão','Fiado'].map(x => [x, x, PAY_IC[x]]), '', 'pay') +
     field('Cliente (obrigatório no fiado)', 'cli', `<select name="cli"><option value="">Sem cliente cadastrado</option>${clis.map(c => `<option value="${c.id}" ${igual && igual.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`) +
-    (igual && fidPremioDaVez(igual.id) ? `<p class="fid-note premio">${ic('presente')}<span><strong>10ª compra do cartão fidelidade de ${esc(igual.nome)}!</strong> Esta encomenda sai bonificada e o cartão volta a zero.</span></p>` : '') +
+    (igual && fidAtiva() && fidSimula(igual.id, e.qtd).gratis ? `<p class="fid-note premio">${ic('presente')}<span><strong>Cartão fidelidade de ${esc(igual.nome)}:</strong> ${fidSimula(igual.id, e.qtd).gratis} ${pl(fidSimula(igual.id, e.qtd).gratis, 'unidade sai', 'unidades saem')} de graça nesta encomenda.</span></p>` : '') +
     '<p class="small muted" style="margin:0 0 6px">Ao confirmar, os produtos saem do estoque e o valor entra no faturamento e no lucro de hoje (no fiado, vai para a Carteira).</p>',
     onSubmit:form => {
-      const cli = cliById(val(form, 'cli')), premio = !!(cli && fidPremioDaVez(cli.id)), pag = premio ? 'Bonificação' : val(form, 'pag'), er = {};
+      const cli = cliById(val(form, 'cli')), unidF = cli && fidAtiva() ? e.qtd : 0, simF = unidF ? fidSimula(cli.id, unidF) : { gratis:0 };
+      const premio = simF.gratis > 0 && simF.gratis === unidF, pag = premio ? 'Bonificação' : val(form, 'pag'), er = {};
       if (!pag) er.pag = 'Escolha a forma de pagamento.';
       if (pag === 'Fiado' && !cli) er.cli = 'Para fiado, escolha o cliente.';
       if (showErrs(form, er)) return false;
@@ -1521,13 +1525,14 @@ function baixarEncomenda(e){
         itens:[{ produtoId:p.id, nome:p.nome, qtd:e.qtd, preco:p.preco,
           ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) }],
         pagamento:pag, cancelada:false, subtotal:total, desconto:0, total, pagamentos:[], encomendaId:e.id };
-      if (premio){ v.total = 0; v.valorBonificado = total; v.fidPremio = true; } else if (fidAtiva() && cli) v.fidSelo = true;
+      if (unidF){ v.fidQtd = unidF; v.fidGratis = simF.gratis; }
+      if (premio){ v.total = 0; v.valorBonificado = total; } else if (simF.gratis){ v.fidDesconto = r2(simF.gratis * p.preco); v.total = r2(total - v.fidDesconto); }
       S.vendas.push(v);
       Object.entries(demanda({ [p.id]:e.qtd })).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Encomenda · Venda #${n4(numV)}`); });
       Object.assign(e, { status:'entregue', baixadaEm:new Date().toISOString(), pagamento:pag, vendaId:v.id, vendaNum:numV, preco:p.preco });
       save();
-      if (premio) toast(`Fidelidade! A 10ª compra de ${cli.nome} saiu bonificada. Estoque baixado e cartão zerado.`);
-      else toast(pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(total)} foi para a Carteira.` : `Encomenda entregue · ${brl(total)} entrou no faturamento de hoje.`);
+      if (premio) toast(`Fidelidade! A encomenda saiu de graça para ${cli.nome}. Estoque baixado e cartão recomeçado.`);
+      else toast((pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(v.total)} foi para a Carteira.` : `Encomenda entregue · ${brl(v.total)} entrou no faturamento de hoje.`) + (simF.gratis ? ` Fidelidade: ${simF.gratis} de graça.` : ''));
       render();
     } });
 }
@@ -1538,14 +1543,33 @@ function baixarEncomenda(e){
    entra no faturamento e zera o cartão. Venda cancelada perde o selo (ou o prêmio). */
 const FID_META = 10;
 const fidAtiva = () => !!(S.config.fidelidade && S.config.fidelidade.ativo);
+// Cada unidade comprada vale 1 selo (fidQtd = unidades da venda que contaram). Com 9 selos,
+// a unidade seguinte sai de graça e o cartão recomeça. Vendas antigas: fidSelo = 1 selo, fidPremio = zera.
 function selosDe(cliId){
   let n = 0;
-  S.vendas.filter(v => v.clienteId === cliId && !v.cancelada && (v.fidPremio || (v.fidSelo && !isBonif(v))))
+  S.vendas.filter(v => v.clienteId === cliId && !v.cancelada && (v.fidQtd > 0 || v.fidPremio || (v.fidSelo && !isBonif(v))))
     .sort((a, b) => a.data.localeCompare(b.data))
-    .forEach(v => { n = v.fidPremio ? 0 : n + 1; });
+    .forEach(v => {
+      if (v.fidQtd > 0){ for (let i = 0; i < v.fidQtd; i++) n = n >= FID_META - 1 ? 0 : n + 1; }
+      else n = v.fidPremio ? 0 : n + 1;
+    });
   return n;
 }
-const premiosDe = cliId => S.vendas.filter(v => v.clienteId === cliId && !v.cancelada && v.fidPremio).length;
+// Simula uma compra de "unidades" para o cliente: quantas saem de graça e com quantos selos ele fica.
+function fidSimula(cliId, unidades){
+  let s = selosDe(cliId), gratis = 0;
+  for (let i = 0; i < unidades; i++){ if (s >= FID_META - 1){ gratis++; s = 0; } else s++; }
+  return { gratis, selosDepois:s };
+}
+// Fidelidade do carrinho da tela de venda: unidades que contam, grátis e o desconto delas.
+function fidCarrinho(linhas){
+  const st = ui.venda;
+  const unid = fidAtiva() && st.cli && st.pag !== 'Bonificação' ? sum(linhas, x => x.q) : 0;
+  if (!unid) return { unid:0, gratis:0, desc:0, tudo:false, selosDepois:st.cli ? selosDe(st.cli) : 0 };
+  const sim = fidSimula(st.cli, unid), menor = Math.min(...linhas.map(x => x.p.preco));
+  return { unid, gratis:sim.gratis, selosDepois:sim.selosDepois, tudo:sim.gratis > 0 && sim.gratis === unid, desc:r2(sim.gratis * menor) };
+}
+const premiosDe = cliId => S.vendas.filter(v => v.clienteId === cliId && !v.cancelada).reduce((n, v) => n + (v.fidGratis || (v.fidPremio ? 1 : 0)), 0);
 const fidPremioDaVez = cliId => fidAtiva() && !!cliId && selosDe(cliId) >= FID_META - 1;
 function cartaoFid(c, clicavel = true){
   const n = Math.min(selosDe(c.id), FID_META - 1), pronto = n >= FID_META - 1, pr = premiosDe(c.id);
@@ -1556,7 +1580,7 @@ function cartaoFid(c, clicavel = true){
   return `<article class="fcard ${pronto ? 'pronto' : ''} ${clicavel ? 'clicavel' : ''}" ${clicavel ? `data-act="fid-card" data-id="${c.id}" role="button" tabindex="0" aria-label="Cartão fidelidade de ${esc(c.nome)}: toque para enviar pelo WhatsApp"` : ''}>
     <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div>${clicavel ? `<button type="button" class="fc-wa" data-act="fid-card" data-id="${c.id}" aria-label="Enviar o cartão de ${esc(c.nome)} pelo WhatsApp" title="Enviar pelo WhatsApp">${ic('whatsapp')}</button>` : ''}</div>
     <strong class="fc-nome">${esc(c.nome)}</strong>
-    <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'bonificação recebida', 'bonificações recebidas')}` : ''}</span>
+    <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'unidade grátis recebida', 'unidades grátis recebidas')}` : ''}</span>
     <div class="fc-dots">${bolas}</div>
   </article>`;
 }
@@ -1565,8 +1589,8 @@ function cartaoFid(c, clicavel = true){
 function msgFid(c){
   const n = Math.min(selosDe(c.id), FID_META - 1), falta = FID_META - 1 - n, nome = c.nome.split(' ')[0];
   return `Olá, ${nome}! Este é o seu cartão fidelidade da ${S.config.nome}. ` + (falta <= 0
-    ? `Você completou os ${FID_META - 1} selos: a sua próxima compra sai de graça!`
-    : `Você já tem ${n} de ${FID_META - 1} selos. Faltam ${falta} ${pl(falta, 'compra', 'compras')} para a sua ${FID_META}ª compra sair de graça!`);
+    ? `Você completou os ${FID_META - 1} selos: a próxima unidade que você comprar sai de graça!`
+    : `Você já tem ${n} de ${FID_META - 1} selos. Faltam ${falta} ${pl(falta, 'unidade', 'unidades')} para a ${FID_META}ª sair de graça!`);
 }
 function caminhosIcone(nome){
   const s = IP[nome] || '', out = [];
@@ -1662,12 +1686,12 @@ function aFidelidade(){
   let list = S.clientes.filter(c => !q || norm(c.nome).includes(q));
   list.sort((a, b) => (selosDe(b.id) - selosDe(a.id)) || a.nome.localeCompare(b.nome, 'pt-BR'));
   const prontos = S.clientes.filter(c => selosDe(c.id) >= FID_META - 1).length;
-  const dadas = S.vendas.filter(v => !v.cancelada && v.fidPremio).length;
+  const dadas = S.vendas.filter(v => !v.cancelada).reduce((n, v) => n + (v.fidGratis || (v.fidPremio ? 1 : 0)), 0);
   return secHead('Fidelidade', `<button type="button" class="fid-toggle ${on ? 'on' : ''}" data-act="fid-toggle" role="switch" aria-checked="${on}"><span class="fid-sw"><i></i></span>${on ? 'Fidelidade ativada' : 'Fidelidade desativada'}</button>`) +
-    `<p class="note" style="margin:-6px 0 14px">A cada venda com cliente, ele ganha 1 selo. Com ${FID_META - 1} selos, a ${FID_META}ª compra sai <strong>bonificada</strong> automaticamente: baixa o estoque, não entra no faturamento e o cartão volta a zero.</p>` +
+    `<p class="note" style="margin:-6px 0 14px">Cada unidade comprada pelo cliente vale 1 selo, mesmo que sejam várias na mesma compra. Com ${FID_META - 1} selos, a ${FID_META}ª unidade sai <strong>de graça</strong> automaticamente: baixa o estoque, não entra no faturamento e o cartão recomeça.</p>` +
     (on ? '' : `<p class="fid-off">${ic('fidelidade')}<span>O programa está <strong>desativado</strong>: as vendas não estão dando selos. Toque em "Fidelidade desativada" para ativar.</span></p>`) +
     `<div class="toolbar">${searchBox('fidelidade', 'Buscar cliente')}</div>
-    <p class="resumo">${S.clientes.length} ${pl(S.clientes.length, 'cartão', 'cartões')} · <strong>${prontos}</strong> ${pl(prontos, 'cliente pronto', 'clientes prontos')} para a bonificação · ${dadas} ${pl(dadas, 'bonificação dada', 'bonificações dadas')}</p>` +
+    <p class="resumo">${S.clientes.length} ${pl(S.clientes.length, 'cartão', 'cartões')} · <strong>${prontos}</strong> ${pl(prontos, 'cliente pronto', 'clientes prontos')} para a bonificação · ${dadas} ${pl(dadas, 'unidade grátis dada', 'unidades grátis dadas')}</p>` +
     (list.length ? `<div class="fcards">${list.map(c => cartaoFid(c)).join('')}</div>`
       : vazio(S.clientes.length ? 'Nenhum cliente encontrado.' : 'Cadastre clientes para eles ganharem o cartão fidelidade.'));
 }
@@ -3076,8 +3100,8 @@ const A = {
     if (!linhas.length) return fail('Adicione pelo menos um produto.');
     const fl = faltas(st.itens); if (fl.length) return fail(faltaMsg(fl[0]));
     const { sub, dsc } = vendaCalc();
-    // Fidelidade: com 9 selos, esta é a 10ª compra e sai bonificada.
-    const premioFid = !!(st.cli && fidPremioDaVez(st.cli));
+    // Fidelidade: cada unidade vale 1 selo; a 10ª unidade sai de graça (se forem todas, vira bonificação).
+    const fidC = fidCarrinho(linhas), premioFid = fidC.tudo;
     if (premioFid) st.pag = 'Bonificação';
     if (dsc.erro && st.pag !== 'Bonificação') return fail('Desconto: ' + dsc.erro.charAt(0).toLowerCase() + dsc.erro.slice(1));
     if (!st.pag) return fail('Escolha a forma de pagamento.');
@@ -3091,13 +3115,13 @@ const A = {
     v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv); v.pagamentos = [];
     if (isBonif(v)){ v.desconto = 0; v.total = 0; v.valorBonificado = sub; }
     if (v.desconto) v.descontoInfo = st.dtipo === 'pct' ? fq(num(st.desc)) + '%' : 'valor';
-    if (premioFid) v.fidPremio = true; else if (fidAtiva() && cli && !isBonif(v)) v.fidSelo = true;
+    if (fidC.unid){ v.fidQtd = fidC.unid; v.fidGratis = fidC.gratis; if (!premioFid && fidC.desc > 0){ v.fidDesconto = fidC.desc; v.total = r2(Math.max(0, v.total - fidC.desc)); } }
     S.vendas.push(v);
     Object.entries(demanda(st.itens)).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Venda #${n4(numV)}`); });
     save();
     ui.venda = { itens:{}, cli:'', pag:'' }; ui.vErr = '';
-    const seloTxt = v.fidSelo ? ` · Fidelidade: ${selosDe(cli.id)} de ${FID_META - 1} selos` + (selosDe(cli.id) >= FID_META - 1 ? '. A próxima compra sai bonificada!' : '') : '';
-    if (premioFid) toast(`Fidelidade! A 10ª compra de ${cli.nome} saiu bonificada. Estoque baixado e cartão zerado.`);
+    const seloTxt = v.fidQtd ? (v.fidGratis ? ` · Fidelidade: ${v.fidGratis} de graça (−${brl(v.fidDesconto || 0)}), cartão com ${selosDe(cli.id)} de ${FID_META - 1}` : ` · Fidelidade: +${v.fidQtd} ${pl(v.fidQtd, 'selo', 'selos')}, ${selosDe(cli.id)} de ${FID_META - 1}` + (selosDe(cli.id) >= FID_META - 1 ? '. A próxima unidade sai de graça!' : '')) : '';
+    if (premioFid) toast(`Fidelidade! ${v.fidGratis > 1 ? 'As unidades saíram' : 'A unidade saiu'} de graça para ${cli.nome}. Estoque baixado e cartão recomeçado.`);
     else toast((isFiado(v) ? `Venda #${n4(numV)} no fiado. ${brl(v.total)} foi para a Carteira.`
       : isBonif(v) ? `Bonificação #${n4(numV)} registrada. Estoque baixado; ${brl(v.valorBonificado)} em produtos não entra no faturamento.`
       : `Venda #${n4(numV)} registrada · ${brl(v.total)}`) + seloTxt);

@@ -1,11 +1,12 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v36';
+const VERSAO = 'v37';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Cartão fidelidade: o envio vai sempre com a imagem anexada e a mensagem junto',
-  'Opção de abrir só a conversa do cliente, com a imagem copiada para colar'
+  'Fidelidade: cada unidade comprada vale 1 selo, mesmo várias na mesma compra',
+  'A 10ª unidade sai de graça dentro da própria compra; o restante é cobrado normalmente',
+  'A tela de venda mostra quantos selos a compra ganha e o desconto da fidelidade'
 ];
 const ARQUIVOS = [
   './',
