@@ -894,10 +894,10 @@ input,select,textarea{min-height:46px;font-size:16px}
 .fc-top img{width:min(76px,19cqi);height:min(76px,19cqi)}
 .fc-k{font-size:min(31px,7.4cqi)}
 .fc-loja{font-size:min(16px,4.4cqi)}
-.fc-nome{margin-top:0;font-size:min(25px,6.6cqi);overflow-wrap:break-word}
+.fc-nome{margin-top:0;font-size:min(25px,6.2cqi);overflow-wrap:break-word}
 .fc-sub{font-size:min(16px,4.3cqi)}
-.fc-dots{grid-template-columns:repeat(5,min(36px,8.8cqi));gap:min(8px,2.2cqi) min(7px,1.9cqi);margin-top:0}
-.fc-dot{font-size:min(13px,3.4cqi)}
+.fc-dots{grid-template-columns:repeat(5,min(44px,9.8cqi));gap:min(8px,2cqi) min(7px,1.6cqi);margin-top:0}
+.fc-dot{font-size:min(15px,3.8cqi)}
 .fcard.clicavel .fc-nome,.fcard.clicavel .fc-sub{padding-right:0}
 .fc-wa{position:static;margin-top:6px;width:40px;height:40px}
 .fc-wa svg{width:22px;height:22px}
@@ -1657,7 +1657,7 @@ async function imagemCartaoFid(c){
   x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 38px "Segoe UI", Arial, sans-serif'; x.fillText(S.config.nome.toUpperCase(), 336, 212);
   try { x.letterSpacing = '0px'; } catch (e) {}
   // bolinhas: duas linhas de 5, à direita
-  const d = 100, gx = 22, gy = 28, larg = d * 5 + gx * 4, esq = W - 66 - larg, topo = 476 - (d * 2 + gy) / 2;
+  const d = 118, gx = 20, gy = 24, larg = d * 5 + gx * 4, esq = W - 66 - larg, topo = 476 - (d * 2 + gy) / 2;
   // nome e selos à esquerda das bolinhas (quebra em até 2 linhas)
   const colW = esq - 70 - 36;
   const quebrar = txt => { const ws = String(txt).split(' '), out = []; let l = '';
@@ -1683,9 +1683,9 @@ async function imagemCartaoFid(c){
     x.beginPath(); x.arc(cx, cy, d / 2 - 2, 0, Math.PI * 2);
     if (cheia){ x.fillStyle = '#F5C518'; x.fill(); }
     else { x.setLineDash(premio ? [] : [8, 7]); x.lineWidth = 3; x.strokeStyle = premio ? '#F5C518' : 'rgba(255,255,255,.5)'; x.stroke(); x.setLineDash([]); }
-    if (premio) desenharIcone(x, 'presente', cx, cy, 54, cheia ? '#0B1640' : '#F5C518', 2);
-    else if (cheia) desenharIcone(x, 'check', cx, cy, 58, '#0B1640', 3);
-    else { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '700 36px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+    if (premio) desenharIcone(x, 'presente', cx, cy, 64, cheia ? '#0B1640' : '#F5C518', 2);
+    else if (cheia) desenharIcone(x, 'check', cx, cy, 68, '#0B1640', 3);
+    else { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '700 42px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
   }
   x.restore();
   return new Promise(res => cv.toBlob(res, 'image/png'));
