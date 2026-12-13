@@ -1,10 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v43';
+const VERSAO = 'v44';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'No aplicativo Android, o topo das telas e o botão de voltar ficam abaixo da hora e da bateria'
+  'A tela de carregamento mostra em que etapa está',
+  'No rodapé da tela inicial aparece quanto tempo o sistema levou para abrir (toque para ver os detalhes)'
 ];
 const ARQUIVOS = [
   './',

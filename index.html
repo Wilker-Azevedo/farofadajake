@@ -1157,6 +1157,13 @@ function seed(){
 const FBC = window.FIREBASE_CONFIG;
 const CLOUD = !!(FBC && FBC.apiKey && FBC.projectId);
 const NID = window.NEGOCIO_ID || 'farofadajake';
+// Medidor de abertura: marca quanto tempo cada etapa leva (aparece na tela de carregamento e no rodapé).
+const ABERTURA = { t0: performance.now(), etapas: [], passo: 'Abrindo o sistema', fim: 0 };
+function marcar(nome, extra){
+  const ms = Math.round(performance.now() - ABERTURA.t0);
+  ABERTURA.etapas.push({ nome, ms, extra: extra || '' }); ABERTURA.passo = nome;
+  const el = document.getElementById('passo-abertura'); if (el) el.textContent = nome + '…';
+}
 const COLS = ['produtos','insumos','clientes','vendas','despesas','movimentos','fichas','encomendas'];
 const sessao = { estado:CLOUD ? 'carregando' : 'local', user:null, membro:null, erro:'', aviso:'', modoLogin:'entrar', membros:[], criandoDono:false };
 
@@ -1350,7 +1357,7 @@ function vHome(){
         ${temAdmin() ? act('#/admin/' + ADMIN_SECS.find(can), 'h-admin', 'Área administrativa') : ''}
       </nav>
       ${!can('venda') && !can('despesa') && !can('estoque_ver') && !temAdmin() ? '<p class="home-note" style="color:var(--mut)">Sua conta ainda não tem permissões. Fale com o dono.</p>' : ''}
-      <p class="app-versao" id="app-versao">${esc(textoVersao())}</p>
+      <p class="app-versao" id="app-versao">${esc(textoVersao())}</p>${ABERTURA.fim ? `<p class="app-versao" style="margin-top:4px"><a href="#" data-act="tempos-abertura" style="color:inherit">Abriu em ${(ABERTURA.fim / 1000).toFixed(1).replace('.', ',')} s · ver detalhes</a></p>` : ''}
       ${baixos ? `<p class="home-note"><i class="dot neg" aria-hidden="true"></i>${baixos} ${pl(baixos, 'item está abaixo', 'itens estão abaixo')} do estoque mínimo.</p>` : ''}
     </div>
   </div>`;
@@ -2581,6 +2588,7 @@ if (CLOUD){
 }
 function cloudInit(){
   if (fb) return;
+  marcar('Sistema carregado, verificando login');
   const k = window.fbsdk, app = k.initializeApp(FBC);
   let db;
   try { db = k.initializeFirestore(app, { localCache:k.persistentLocalCache({ tabManager:k.persistentMultipleTabManager() }) }); }
@@ -2591,7 +2599,7 @@ function cloudInit(){
     if (sessao.criandoDono) return;
     pararSync(); sessao.user = user; sessao.membro = null; sessao.membros = [];
     if (!user){ S = vazioDB(); sessao.estado = 'login'; render(); return; }
-    sessao.estado = 'carregando'; render();
+    marcar('Login confirmado, verificando acesso'); sessao.estado = 'carregando'; render();
     try {
       // Usa a cópia guardada no aparelho para abrir rápido; o servidor confirma em
       // seguida pelo listener da própria conta (que tira o acesso se foi bloqueado).
@@ -2600,6 +2608,7 @@ function cloudInit(){
       try { m = await k.getDocFromCache(ref); } catch (e) {}
       if (!m || !m.exists()) m = await k.getDoc(ref);
       if (!m.exists() || m.data().ativo === false){ sessao.estado = 'sem-acesso'; render(); return; }
+      marcar('Acesso ok, buscando os dados', m.metadata && m.metadata.fromCache ? 'do aparelho' : 'da internet');
       sessao.membro = { uid:user.uid, ...m.data() };
       iniciarSync();
     } catch (e) { sessao.estado = 'sem-acesso'; sessao.erro = msgErro(e); render(); }
@@ -2610,7 +2619,7 @@ function iniciarSync(){
   synced = {}; COLS.forEach(c => synced[c] = new Map());
   S = vazioDB();
   let faltam = COLS.length + 1, primeiraNeg = true;
-  const pronto = () => { if (--faltam === 0){ sessao.estado = 'pronto'; render(); ofertarMigracao(); } };
+  const pronto = () => { if (--faltam === 0){ if (!ABERTURA.fim){ ABERTURA.fim = Math.round(performance.now() - ABERTURA.t0); marcar('Pronto'); } sessao.estado = 'pronto'; render(); ofertarMigracao(); } };
   const erro = e => { toast(msgErro(e), true); if (/permission/.test(String(e && e.code))) { sessao.estado = 'sem-acesso'; render(); } };
   unsubs.push(k.onSnapshot(fb.neg, snap => {
     const d = snap.data() || {};
@@ -2635,7 +2644,7 @@ function iniciarSync(){
         else { S[col].push(rec); idx.set(id, S[col].length - 1); }
         synced[col].set(id, stable(rec));
       });
-      if (primeira){ primeira = false; pronto(); } else agendarRender();
+      if (primeira){ primeira = false; marcar('Dados: ' + col, snap.size + ' itens ' + (snap.metadata.fromCache ? 'do aparelho' : 'da internet')); pronto(); } else agendarRender();
     }, erro));
   });
   // Mudanças na própria conta (bloqueio ou troca de perfil) valem na hora.
@@ -2774,7 +2783,7 @@ function sair(){
 }
 function vAuth(){
   const shell = inner => `<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="icons/logo-192.png" alt=""><h1>Farofa da Jake</h1></div>${inner}</div></div>`;
-  if (sessao.estado === 'carregando') return shell('<p class="muted" style="text-align:center">Carregando…</p>');
+  if (sessao.estado === 'carregando') return shell('<p class="muted" style="text-align:center">Carregando…</p><p class="muted" id="passo-abertura" style="text-align:center;font-size:13px;margin-top:6px">' + esc(ABERTURA.passo) + '…</p>');
   if (sessao.estado === 'erro') return shell(`<p class="auth-err">${esc(sessao.erro)}</p><button type="button" class="btn primary xl" onclick="location.reload()">Tentar de novo</button>`);
   if (sessao.estado === 'sem-acesso') return shell(`<h2 class="auth-h">Sem acesso</h2><p class="muted">A conta <strong>${esc(sessao.user ? sessao.user.email : '')}</strong> ainda não tem acesso. Peça ao dono para cadastrar você em Área administrativa › Usuários.</p>
     <p class="auth-err" id="auth-err">${esc(sessao.erro)}</p>
@@ -3036,6 +3045,10 @@ function toast(msg, err){
    ========================================================= */
 const A = {
   'm-close': () => closeModal(),
+  'tempos-abertura': (el, e) => { e.preventDefault();
+    const linhas = ABERTURA.etapas.map((x, i) => { const d = x.ms - (i ? ABERTURA.etapas[i - 1].ms : 0); return `<tr><td>${esc(x.nome)}${x.extra ? '<br><small class="muted">' + esc(x.extra) + '</small>' : ''}</td><td style="text-align:right;white-space:nowrap">${(x.ms / 1000).toFixed(1).replace('.', ',')} s<br><small class="muted">+${(d / 1000).toFixed(1).replace('.', ',')} s</small></td></tr>`; }).join('');
+    openModal({ title:'Tempo para abrir', submit:'OK', cancel:'Fechar', body:`<p class="muted">Quanto tempo cada etapa levou desde que o sistema começou a abrir. Mande um print desta tela se estiver demorando.</p><table style="width:100%;border-collapse:collapse;font-size:14px">${linhas}</table>` });
+  },
   'mais': () => abrirMais(),
   'nova-venda': () => { ui.venda = { itens:{}, cli:'', pag:'' }; ui.vErr = ''; const h = location.hash; ui.retorno = h && h !== '#/venda' ? h : '#/'; },
   'v-add': el => vAdj(el.dataset.id, 1),
