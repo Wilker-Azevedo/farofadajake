@@ -2967,11 +2967,17 @@ if (navigator.serviceWorker && /^https?:$/.test(location.protocol)){
     else location.reload();
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
-    const ver = () => { if (reg.waiting && navigator.serviceWorker.controller){ if (NO_APP){ pediuAtualizar = true; reg.waiting.postMessage({ tipo:'atualizar' }); } else avisarAtualizacao(reg.waiting); } };
+    const ver = () => { if (reg.waiting && navigator.serviceWorker.controller) avisarAtualizacao(reg.waiting); };
     ver();
     reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') ver(); }); });
     // Ao voltar para o app, procura versão nova.
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().then(ver).catch(() => {}); });
+    // Procura versão nova ao voltar para o app e a cada 10 minutos com ele aberto
+    // (no aplicativo Android o aviso de "voltou para o app" nem sempre chega).
+    let ultima = Date.now();
+    const procurar = () => { ultima = Date.now(); reg.update().then(ver).catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') procurar(); });
+    window.addEventListener('focus', () => { if (Date.now() - ultima > 60000) procurar(); });
+    setInterval(procurar, 10 * 60 * 1000);
   }).catch(() => {}));
 }
 // Pede ao navegador para não apagar os dados locais quando faltar espaço.
