@@ -1,11 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v44';
+const VERSAO = 'v45';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'A tela de carregamento mostra em que etapa está',
-  'No rodapé da tela inicial aparece quanto tempo o sistema levou para abrir (toque para ver os detalhes)'
+  'Cartão fidelidade de cliente sem telefone: no aplicativo, abre o WhatsApp com a imagem anexada para escolher o contato',
+  'A tela de carregamento mostra em que etapa está e o rodapé mostra quanto tempo o sistema levou para abrir'
 ];
 const ARQUIVOS = [
   './',

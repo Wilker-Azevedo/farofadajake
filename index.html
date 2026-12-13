@@ -1692,13 +1692,19 @@ function abrirCartaoFid(c){
   // Menu de compartilhar do celular com a imagem já anexada (você escolhe o WhatsApp e o contato).
   const comAnexo = async b => {
     const blob = await (imgPromessa || imagemCartaoFid(c));
+    const nativo = whatsNativo();
+    if (nativo){
+      try { await nativo.enviar({ telefone:'', texto:msg, imagem:await blobBase64(blob), arquivo:nomeArq }); closeModal(); }
+      catch (e) { toast((e && e.message) || 'Não foi possível abrir o WhatsApp.', true); if (b) b.disabled = false; }
+      return;
+    }
     const file = blob && typeof File === 'function' ? new File([blob], nomeArq, { type:'image/png' }) : null;
     if (file && navigator.canShare && navigator.canShare({ files:[file] })){
       try { await navigator.share({ files:[file], text:msg }); closeModal(); }
       catch (e) { if (e && e.name !== 'AbortError') toast('Não foi possível abrir o compartilhamento.', true); if (b) b.disabled = false; }
       return;
     }
-    toast('Este aparelho não anexa imagens pelo compartilhar: use Enviar pelo WhatsApp.', true); if (b) b.disabled = false;
+    await conversaDireta(); closeModal();
   };
   const form = openModal({ title:'Cartão fidelidade', submit:`${ic('whatsapp')}Enviar pelo WhatsApp`, cancel:'Fechar', body:
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
@@ -1708,6 +1714,8 @@ function abrirCartaoFid(c){
       : c.telefone
       ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.${/Android/i.test(navigator.userAgent) ? '<br><strong>Para a imagem ir anexada sozinha, abra o sistema pelo aplicativo Farofa da Jake (APK), não pelo navegador.</strong>' : ''}</span></p>
         <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
+      : whatsNativo()
+      ? '<p class="fid-dica">Este cliente não tem telefone no cadastro: vai abrir o WhatsApp com a <strong>imagem do cartão já anexada</strong> e a mensagem, para você escolher o contato.</p>'
       : '<p class="fid-dica">Este cliente não tem telefone no cadastro: vai abrir o menu de compartilhar com a imagem anexada para você escolher o WhatsApp e o contato.</p>'}`,
     onOpen:f => { imgPromessa = imagemCartaoFid(c); f.querySelector('[type=submit]').focus(); },
     onSubmit:f => {
