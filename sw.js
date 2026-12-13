@@ -1,12 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v47';
+const VERSAO = 'v48';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Cartão fidelidade no aplicativo: abre direto a conversa do cliente com a mensagem pronta e a imagem copiada para colar pelo teclado',
-  'Botão extra para enviar com a imagem anexada escolhendo o contato',
-  'O sistema abre mais rápido: o login é confirmado na hora'
+  'Novo visual do cartão fidelidade: 10 bolinhas em duas linhas de 5, nome do cliente e selos maiores',
+  'Título FIDELIDADE maior e mais para a direita'
 ];
 const ARQUIVOS = [
   './',

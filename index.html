@@ -885,6 +885,22 @@ input,select,textarea{min-height:46px;font-size:16px}
 .side{padding-top:calc(18px + var(--topo))}
 @media (max-width:860px){ .m-top{height:auto;min-height:56px;padding-top:var(--topo)} }
 @media (max-width:640px){ .ov{padding-top:calc(12px + var(--topo))} }
+/* Cartão fidelidade: nome e selos à esquerda, 10 bolinhas em 2 linhas de 5 à direita */
+.fc-top > div{padding-left:14px}
+.fc-k{font-size:31px}
+.fc-corpo{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.fc-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fcard{container-type:inline-size;aspect-ratio:auto;min-height:200px}
+.fc-top img{width:min(76px,19cqi);height:min(76px,19cqi)}
+.fc-k{font-size:min(31px,7.4cqi)}
+.fc-loja{font-size:min(16px,4.4cqi)}
+.fc-nome{margin-top:0;font-size:min(25px,6.6cqi);overflow-wrap:break-word}
+.fc-sub{font-size:min(16px,4.3cqi)}
+.fc-dots{grid-template-columns:repeat(5,min(36px,8.8cqi));gap:min(8px,2.2cqi) min(7px,1.9cqi);margin-top:0}
+.fc-dot{font-size:min(13px,3.4cqi)}
+.fcard.clicavel .fc-nome,.fcard.clicavel .fc-sub{padding-right:0}
+.fc-wa{position:static;margin-top:6px;width:40px;height:40px}
+.fc-wa svg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -1595,10 +1611,12 @@ function cartaoFid(c, clicavel = true){
     ? `<span class="fc-dot premio ${pronto ? 'on' : ''}" title="10ª compra bonificada">${ic('presente')}</span>`
     : `<span class="fc-dot ${i < n ? 'on' : ''}">${i < n ? ic('check') : i + 1}</span>`).join('');
   return `<article class="fcard ${pronto ? 'pronto' : ''} ${clicavel ? 'clicavel' : ''}" ${clicavel ? `data-act="fid-card" data-id="${c.id}" role="button" tabindex="0" aria-label="Cartão fidelidade de ${esc(c.nome)}: toque para enviar pelo WhatsApp"` : ''}>
-    <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div>${clicavel ? `<button type="button" class="fc-wa" data-act="fid-card" data-id="${c.id}" aria-label="Enviar o cartão de ${esc(c.nome)} pelo WhatsApp" title="Enviar pelo WhatsApp">${ic('whatsapp')}</button>` : ''}</div>
-    <strong class="fc-nome">${esc(c.nome)}</strong>
-    <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'unidade grátis recebida', 'unidades grátis recebidas')}` : ''}</span>
-    <div class="fc-dots">${bolas}</div>
+    <div class="fc-top"><img src="${logo}" alt=""><div><span class="fc-k">FIDELIDADE</span><span class="fc-loja">${esc(S.config.nome)}</span></div></div>
+    <div class="fc-corpo">
+      <div class="fc-info"><strong class="fc-nome">${esc(c.nome)}</strong>
+      <span class="fc-sub">${pronto ? 'Próxima compra sai bonificada!' : `${n} de ${FID_META - 1} selos`}${pr ? ` · ${pr} ${pl(pr, 'unidade grátis recebida', 'unidades grátis recebidas')}` : ''}</span>${clicavel ? `<button type="button" class="fc-wa" data-act="fid-card" data-id="${c.id}" aria-label="Enviar o cartão de ${esc(c.nome)} pelo WhatsApp" title="Enviar pelo WhatsApp">${ic('whatsapp')}</button>` : ''}</div>
+      <div class="fc-dots">${bolas}</div>
+    </div>
   </article>`;
 }
 /* Enviar o cartão fidelidade pelo WhatsApp: desenha o cartão numa imagem e
@@ -1632,25 +1650,42 @@ async function imagemCartaoFid(c){
   // logo
   const logo = new Image(); logo.src = S.config.logo || 'icons/logo-192.png';
   try { await logo.decode(); x.save(); x.beginPath(); x.arc(160, 150, 100, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.clip(); x.drawImage(logo, 60, 50, 200, 200); x.restore(); } catch (e) {}
-  x.fillStyle = '#F5C518'; x.font = '900 86px Fraunces, Georgia, serif'; x.textBaseline = 'alphabetic';
-  try { x.letterSpacing = '6px'; } catch (e) {}
-  x.fillText('FIDELIDADE', 296, 146);
+  x.fillStyle = '#F5C518'; x.font = '900 100px Fraunces, Georgia, serif'; x.textBaseline = 'alphabetic';
+  try { x.letterSpacing = '7px'; } catch (e) {}
+  x.fillText('FIDELIDADE', 330, 152, W - 330 - 50);
   try { x.letterSpacing = '3px'; } catch (e) {}
-  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 36px "Segoe UI", Arial, sans-serif'; x.fillText(S.config.nome.toUpperCase(), 300, 202);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 38px "Segoe UI", Arial, sans-serif'; x.fillText(S.config.nome.toUpperCase(), 336, 212);
   try { x.letterSpacing = '0px'; } catch (e) {}
-  x.fillStyle = '#fff'; x.font = '700 64px "Segoe UI", Arial, sans-serif'; x.fillText(c.nome, 70, 470, W - 140);
-  x.fillStyle = pronto ? '#F5C518' : 'rgba(255,255,255,.82)'; x.font = (pronto ? '700 ' : '500 ') + '32px "Segoe UI", Arial, sans-serif';
-  x.fillText(pronto ? 'Próxima compra sai de graça!' : `${n} de ${FID_META - 1} selos`, 72, 522);
-  // bolinhas
-  const d = 86, esq = 70, gap = (W - esq * 2 - d * FID_META) / (FID_META - 1), cy = 630;
+  // bolinhas: duas linhas de 5, à direita
+  const d = 100, gx = 22, gy = 28, larg = d * 5 + gx * 4, esq = W - 66 - larg, topo = 476 - (d * 2 + gy) / 2;
+  // nome e selos à esquerda das bolinhas (quebra em até 2 linhas)
+  const colW = esq - 70 - 36;
+  const quebrar = txt => { const ws = String(txt).split(' '), out = []; let l = '';
+    ws.forEach(w => { const tt = l ? l + ' ' + w : w; if (x.measureText(tt).width > colW && l){ out.push(l); l = w; } else l = tt; });
+    if (l) out.push(l); return out; };
+  const linhas = (txt, max) => { const out = quebrar(txt); return out.length > max ? [...out.slice(0, max - 1), out.slice(max - 1).join(' ')] : out; };
+  // nome: 76px; se não couber em 2 linhas, diminui um pouco
+  let fNome = 76;
+  for (const f of [76, 64, 54]){ fNome = f; x.font = `700 ${f}px "Segoe UI", Arial, sans-serif`; if (quebrar(c.nome).length <= 2) break; }
+  const ln = linhas(c.nome, 2), lhNome = Math.round(fNome * 1.1);
+  x.font = (pronto ? '700 ' : '500 ') + '40px "Segoe UI", Arial, sans-serif';
+  const ls = linhas(pronto ? 'Próxima compra sai de graça!' : `${n} de ${FID_META - 1} selos`, 2);
+  const altura = ln.length * lhNome + 14 + ls.length * 48;
+  let y = 476 - altura / 2 + fNome * .86;
+  x.fillStyle = '#fff'; x.font = `700 ${fNome}px "Segoe UI", Arial, sans-serif`;
+  ln.forEach(l => { x.fillText(l, 70, y, colW); y += lhNome; });
+  y += 14 - lhNome + 48;
+  x.fillStyle = pronto ? '#F5C518' : 'rgba(255,255,255,.82)'; x.font = (pronto ? '700 ' : '500 ') + '40px "Segoe UI", Arial, sans-serif';
+  ls.forEach(l => { x.fillText(l, 72, y, colW); y += 48; });
   for (let i = 0; i < FID_META; i++){
-    const cx = esq + d / 2 + i * (d + gap), premio = i === FID_META - 1, cheia = premio ? pronto : i < n;
+    const col = i % 5, lin = Math.floor(i / 5);
+    const cx = esq + d / 2 + col * (d + gx), cy = topo + d / 2 + lin * (d + gy), premio = i === FID_META - 1, cheia = premio ? pronto : i < n;
     x.beginPath(); x.arc(cx, cy, d / 2 - 2, 0, Math.PI * 2);
     if (cheia){ x.fillStyle = '#F5C518'; x.fill(); }
     else { x.setLineDash(premio ? [] : [8, 7]); x.lineWidth = 3; x.strokeStyle = premio ? '#F5C518' : 'rgba(255,255,255,.5)'; x.stroke(); x.setLineDash([]); }
-    if (premio) desenharIcone(x, 'presente', cx, cy, 46, cheia ? '#0B1640' : '#F5C518', 2);
-    else if (cheia) desenharIcone(x, 'check', cx, cy, 50, '#0B1640', 3);
-    else { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '700 30px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+    if (premio) desenharIcone(x, 'presente', cx, cy, 54, cheia ? '#0B1640' : '#F5C518', 2);
+    else if (cheia) desenharIcone(x, 'check', cx, cy, 58, '#0B1640', 3);
+    else { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '700 36px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
   }
   x.restore();
   return new Promise(res => cv.toBlob(res, 'image/png'));
