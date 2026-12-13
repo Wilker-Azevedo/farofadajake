@@ -1710,7 +1710,8 @@ function abrirCartaoFid(c){
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
     <p class="fid-msg-k">Mensagem que vai junto</p><p class="fid-msg">${esc(msg)}</p>
     ${c.telefone && whatsNativo()
-      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a <strong>imagem do cartão já anexada</strong> e a mensagem pronta. É só tocar em enviar.</span></p>`
+      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) com a mensagem pronta. A <strong>imagem do cartão já vai copiada</strong>: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong> (ela também fica salva na galeria).</span></p>
+        <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
       : c.telefone
       ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.${/Android/i.test(navigator.userAgent) ? '<br><strong>Para a imagem ir anexada sozinha, abra o sistema pelo aplicativo Farofa da Jake (APK), não pelo navegador.</strong>' : ''}</span></p>
         <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
@@ -1721,6 +1722,16 @@ function abrirCartaoFid(c){
     onSubmit:f => {
       const b = f.querySelector('[type=submit]'); b.disabled = true;
       const nativo = whatsNativo();
+      const F = window.FarofaNativo;
+      if (c.telefone && F && F.conversaComImagem){
+        (imgPromessa || imagemCartaoFid(c)).then(blobBase64).then(img => {
+          const r = F.conversaComImagem(wa(c.telefone).replace('https://wa.me/', ''), msg, img, nomeArq);
+          if (!/^ok/.test(r)) throw new Error(r);
+          toast('Imagem do cartão copiada: na conversa, segure o campo de mensagem e toque em Colar.');
+          closeModal();
+        }).catch(e => { b.disabled = false; toast((e && e.message) || 'Não foi possível abrir o WhatsApp.', true); });
+        return false;
+      }
       if (c.telefone && nativo){
         (imgPromessa || imagemCartaoFid(c)).then(blobBase64)
           .then(img => nativo.enviar({ telefone:wa(c.telefone).replace('https://wa.me/', ''), texto:msg, imagem:img, arquivo:nomeArq }))
@@ -2601,7 +2612,13 @@ function cloudInit(){
   let db;
   try { db = k.initializeFirestore(app, { localCache:k.persistentLocalCache({ tabManager:k.persistentMultipleTabManager() }) }); }
   catch (e) { db = k.getFirestore(app); }
-  const auth = k.getAuth(app); auth.languageCode = 'pt';
+  // initializeAuth sem popup/redirecionamento (o sistema só usa e-mail e senha): o getAuth
+  // carregava um iframe do Firebase antes de confirmar o login, atrasando a abertura em ~2 s.
+  // Mesmo armazenamento do getAuth (IndexedDB), então o login salvo continua valendo.
+  let auth;
+  try { auth = k.initializeAuth(app, { persistence:[k.indexedDBLocalPersistence, k.browserLocalPersistence] }); }
+  catch (e) { auth = k.getAuth(app); }
+  auth.languageCode = 'pt';
   fb = { k, app, db, auth, neg:k.doc(db, 'negocios', NID) };
   k.onAuthStateChanged(auth, async user => {
     if (sessao.criandoDono) return;
@@ -2627,14 +2644,18 @@ function iniciarSync(){
   synced = {}; COLS.forEach(c => synced[c] = new Map());
   S = vazioDB();
   let faltam = COLS.length + 1, primeiraNeg = true;
-  const pronto = () => { if (--faltam === 0){ if (!ABERTURA.fim){ ABERTURA.fim = Math.round(performance.now() - ABERTURA.t0); marcar('Pronto'); } sessao.estado = 'pronto'; render(); ofertarMigracao(); } };
+  // Abre quando todas as listas chegaram ou, no máximo, 0,4 s depois do cadastro do negócio:
+  // uma lista que ainda não está guardada no aparelho (ex.: vazia) vem da internet e entra depois.
+  let liberou = false;
+  const liberar = () => { if (liberou) return; liberou = true; if (!ABERTURA.fim){ ABERTURA.fim = Math.round(performance.now() - ABERTURA.t0); marcar('Pronto'); } sessao.estado = 'pronto'; render(); ofertarMigracao(); };
+  const pronto = () => { if (--faltam === 0) liberar(); };
   const erro = e => { toast(msgErro(e), true); if (/permission/.test(String(e && e.code))) { sessao.estado = 'sem-acesso'; render(); } };
   unsubs.push(k.onSnapshot(fb.neg, snap => {
     const d = snap.data() || {};
     S.config = Object.assign(vazioDB().config, d.config || {});
     S.seq = Math.max(d.seq || 1, 1);
     synced._cfg = stable({ config:S.config }); synced._seq = S.seq;
-    if (primeiraNeg){ primeiraNeg = false; pronto(); } else agendarRender();
+    if (primeiraNeg){ primeiraNeg = false; pronto(); setTimeout(liberar, 400); } else agendarRender();
   }, erro));
   vendasOk = false; localPend = null;
   COLS.forEach(col => {
