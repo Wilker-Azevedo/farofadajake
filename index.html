@@ -876,6 +876,15 @@ input,select,textarea{min-height:46px;font-size:16px}
 .rec-dia b{font-size:16px;white-space:nowrap}
 .rec-op{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15.5px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+/* Área da barra do celular (hora, bateria): o conteúdo começa abaixo dela.
+   No app Android vem de --safe-area-inset-top (Capacitor) ou de env(); no navegador fica 0. */
+:root{--topo:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))}
+.home-head{padding-top:calc(16px + var(--topo))}
+.tb{padding-top:calc(12px + var(--topo))}
+.ov{padding-top:calc(6vh + var(--topo))}
+.side{padding-top:calc(18px + var(--topo))}
+@media (max-width:860px){ .m-top{height:auto;min-height:56px;padding-top:var(--topo)} }
+@media (max-width:640px){ .ov{padding-top:calc(12px + var(--topo))} }
 </style>
 </head>
 <body>
