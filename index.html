@@ -901,6 +901,13 @@ input,select,textarea{min-height:46px;font-size:16px}
 .fcard.clicavel .fc-nome,.fcard.clicavel .fc-sub{padding-right:0}
 .fc-wa{position:static;margin-top:6px;width:40px;height:40px}
 .fc-wa svg{width:22px;height:22px}
+/* Venda: com ou sem fidelidade e observação da bonificação */
+.v-fid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v-fid .chipb{width:100%;justify-content:center;gap:6px;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap}
+.v-fid .chipb svg{width:18px;height:18px;flex:none}
+.v-fid-env{margin:8px 0 0;font-size:14px;color:var(--mut)}
+#v-obs{width:100%;resize:vertical}
+.v-obs-l{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1432,16 +1439,24 @@ function vVenda(){
         ${cliSel ? `<div class="cli-sel"><div class="cli-sel-n">${ic('clientes')}<span><strong>${esc(cliSel.nome)}</strong>${cliSel.telefone ? `<small>${esc(cliSel.telefone)}</small>` : ''}</span></div><button type="button" class="btn sm" data-act="v-cli-limpar">Trocar</button></div>`
         : `<div class="cli-busca"><input id="v-cli-q" type="search" enterkeyhint="done" placeholder="Digite o nome ou telefone do cliente" value="${esc(st.cliQ || '')}" data-input="v-cli-q" aria-label="Buscar cliente" autocomplete="off">
           <div id="v-cli-sug" class="cli-sug">${cliSugHTML(st.cliQ)}</div></div>`}
-        ${cliSel && fidAtiva() ? (premioFid ? `<p class="fid-note premio">${ic('presente')}<span><strong>Cartão fidelidade completo!</strong> ${fidC.gratis > 1 ? 'Estas unidades saem' : 'Esta unidade sai'} de graça e o cartão recomeça.</span></p>`
-          : fidC.gratis ? `<p class="fid-note premio">${ic('presente')}<span><strong>${fidC.gratis} ${pl(fidC.gratis, 'unidade sai', 'unidades saem')} de graça</strong> pelo cartão fidelidade (−${brl(fidC.desc)}). Depois o cartão fica com ${fidC.selosDepois} de ${FID_META - 1}.</span></p>`
-          : `<p class="fid-note">${ic('fidelidade')}<span>Cartão fidelidade: <strong>${selosDe(cliSel.id)} de ${FID_META - 1}</strong> selos. ${st.pag === 'Bonificação' ? 'Venda em bonificação não ganha selo.' : fidC.unid ? `Esta compra ganha ${fidC.unid} ${pl(fidC.unid, 'selo', 'selos')}.` : (selosDe(cliSel.id) >= FID_META - 1 ? 'A próxima unidade sai de graça!' : 'Cada unidade comprada vale 1 selo.')}</span></p>`) : ''}
       </div>
+      ${fidAtiva() ? (st.pag === 'Bonificação' && !premioFid ? (cliSel ? `<p class="fid-note">${ic('fidelidade')}<span>Venda em bonificação não ganha selo no cartão fidelidade.</span></p>` : '') : `<div class="v-sec">
+        <div class="lblrow"><span>Cartão fidelidade</span></div>
+        <div class="chips v-fid" role="group" aria-label="Cartão fidelidade">${[['sim', 'Com fidelidade', 'fidelidade'], ['nao', 'Sem fidelidade', 'x-fid']].map(([k, l, i]) => `<button type="button" class="chipb ${st.fid === k ? 'on' : ''}" data-act="v-fid" data-v="${k}" aria-pressed="${st.fid === k}">${i === 'x-fid' ? ICON.x : ic(i)}<span>${l}</span></button>`).join('')}</div>
+        ${st.fid === 'sim' && !cliSel ? '<p class="fid-note"><span>Escolha o cliente acima para marcar os selos no cartão dele.</span></p>' : ''}
+        ${cliSel && st.fid === 'sim' ? (premioFid ? `<p class="fid-note premio">${ic('presente')}<span><strong>Cartão fidelidade completo!</strong> ${fidC.gratis > 1 ? 'Estas unidades saem' : 'Esta unidade sai'} de graça e o cartão recomeça.</span></p>`
+          : fidC.gratis ? `<p class="fid-note premio">${ic('presente')}<span><strong>${fidC.gratis} ${pl(fidC.gratis, 'unidade sai', 'unidades saem')} de graça</strong> pelo cartão fidelidade (−${brl(fidC.desc)}). Depois o cartão fica com ${fidC.selosDepois} de ${FID_META - 1}.</span></p>`
+          : `<p class="fid-note">${ic('fidelidade')}<span>Cartão fidelidade: <strong>${selosDe(cliSel.id)} de ${FID_META - 1}</strong> selos. ${fidC.unid ? `Esta compra ganha ${fidC.unid} ${pl(fidC.unid, 'selo', 'selos')}.` : (selosDe(cliSel.id) >= FID_META - 1 ? 'A próxima unidade sai de graça!' : 'Cada unidade comprada vale 1 selo.')}</span></p>`) : ''}
+        ${cliSel && st.fid === 'sim' ? '<p class="v-fid-env">Ao confirmar, o cartão atualizado abre no WhatsApp do cliente.</p>' : ''}
+      </div>`) : ''}
       <div class="v-sec">
         <div class="lblrow"><span>Pagamento</span></div>
         <div class="chips pay">${PAGS.map(p => `<button type="button" class="chipb ${(premioFid ? p === 'Bonificação' : st.pag === p) ? 'on' : ''}" data-act="v-pag" data-p="${p}" ${premioFid ? 'disabled' : ''}>${ic(PAY_IC[p])}<span>${p}</span></button>`).join('')}</div>
       </div>
       ${st.pag === 'Fiado' ? `<p class="fiado-note">${ic('carteira')}<span>O valor fica na <strong>Carteira</strong> até ser pago e só entra no faturamento quando você der baixa.</span></p>` : ''}
-      ${bonif ? `<p class="fiado-note">${ic('bonif')}<span><strong>Bonificação:</strong> os produtos saem do estoque, mas o valor <strong>não</strong> entra no faturamento.</span></p>` : ''}
+      ${bonif ? `<p class="fiado-note">${ic('bonif')}<span><strong>Bonificação:</strong> os produtos saem do estoque, mas o valor <strong>não</strong> entra no faturamento.</span></p>
+      <div class="v-sec"><label class="lblrow" for="v-obs"><span>Observação da bonificação (opcional)</span></label>
+        <textarea id="v-obs" data-input="v-obs" maxlength="200" rows="2" placeholder="Ex.: brinde de aniversário, troca, amostra">${esc(st.obs || '')}</textarea></div>` : ''}
       <div class="v-err" role="alert">${esc(ui.vErr)}</div>
       ${bonif ? `<div class="v-lines"><span>Produtos ${brl(sub)}</span><span>bonificados</span></div>`
         : `<div class="v-lines" id="v-lines" ${dsc.dv > 0 || fidC.desc > 0 ? '' : 'hidden'}><span>Subtotal ${brl(sub)}</span>${dsc.dv > 0 ? `<span class="ok">Desconto −${brl(dsc.dv)}</span>` : ''}${fidC.desc > 0 ? `<span class="ok">Fidelidade −${brl(fidC.desc)}</span>` : ''}</div>`}
@@ -1597,7 +1612,7 @@ function fidSimula(cliId, unidades){
 // Fidelidade do carrinho da tela de venda: unidades que contam, grátis e o desconto delas.
 function fidCarrinho(linhas){
   const st = ui.venda;
-  const unid = fidAtiva() && st.cli && st.pag !== 'Bonificação' ? sum(linhas, x => x.q) : 0;
+  const unid = fidAtiva() && st.cli && st.fid === 'sim' && st.pag !== 'Bonificação' ? sum(linhas, x => x.q) : 0;
   if (!unid) return { unid:0, gratis:0, desc:0, tudo:false, selosDepois:st.cli ? selosDe(st.cli) : 0 };
   const sim = fidSimula(st.cli, unid), menor = Math.min(...linhas.map(x => x.p.preco));
   return { unid, gratis:sim.gratis, selosDepois:sim.selosDepois, tudo:sim.gratis > 0 && sim.gratis === unid, desc:r2(sim.gratis * menor) };
@@ -1704,7 +1719,9 @@ function whatsNativo(){
   return (C.Plugins && C.Plugins.WhatsCartao) || (C.registerPlugin ? C.registerPlugin('WhatsCartao') : null);
 }
 const blobBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(blob); });
-function abrirCartaoFid(c){
+// auto = veio de uma venda com fidelidade: no aplicativo Android o envio começa sozinho.
+// No navegador o popup só abre, porque ele bloqueia abrir o WhatsApp sem um toque.
+function abrirCartaoFid(c, auto = false){
   let imgPromessa = null;
   const msg = msgFid(c), nome1 = esc(c.nome.split(' ')[0]);
   const nomeArq = 'cartao-fidelidade-' + norm(c.nome).replace(/[^a-z0-9]+/g, '-') + '.png';
@@ -1745,7 +1762,7 @@ function abrirCartaoFid(c){
     `<div class="fid-prev">${cartaoFid(c, false)}</div>
     <p class="fid-msg-k">Mensagem que vai junto</p><p class="fid-msg">${esc(msg)}</p>
     ${c.telefone && whatsNativo()
-      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) com a mensagem pronta. A <strong>imagem do cartão já vai copiada</strong>: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong> (ela também fica salva na galeria).</span></p>
+      ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) com a mensagem pronta. A <strong>imagem do cartão já vai copiada</strong>: na conversa, toque no campo de mensagem e depois na <strong>miniatura do cartão em cima do teclado</strong> (ela também fica salva na galeria).</span></p>
         <button type="button" class="btn sm fid-direta" data-fid-anexo>${ic('h-enc')}Enviar com a imagem anexada (escolher o contato)</button>`
       : c.telefone
       ? `<p class="fid-dica">${ic('whatsapp')}<span><strong>Enviar pelo WhatsApp</strong> abre direto a conversa de <strong>${nome1}</strong> (${esc(c.telefone)}) no WhatsApp normal, com a mensagem. A imagem do cartão já vai copiada: na conversa, segure o campo de mensagem e toque em <strong>Colar</strong>.${/Android/i.test(navigator.userAgent) ? '<br><strong>Para a imagem ir anexada sozinha, abra o sistema pelo aplicativo Farofa da Jake (APK), não pelo navegador.</strong>' : ''}</span></p>
@@ -1762,7 +1779,7 @@ function abrirCartaoFid(c){
         (imgPromessa || imagemCartaoFid(c)).then(blobBase64).then(img => {
           const r = F.conversaComImagem(wa(c.telefone).replace('https://wa.me/', ''), msg, img, nomeArq);
           if (!/^ok/.test(r)) throw new Error(r);
-          toast('Imagem do cartão copiada: na conversa, segure o campo de mensagem e toque em Colar.');
+          toast('Imagem do cartão copiada: na conversa, toque na miniatura dela em cima do teclado.');
           closeModal();
         }).catch(e => { b.disabled = false; toast((e && e.message) || 'Não foi possível abrir o WhatsApp.', true); });
         return false;
@@ -1781,6 +1798,7 @@ function abrirCartaoFid(c){
     } });
   const d = form.querySelector('[data-fid-anexo]');
   if (d) d.addEventListener('click', () => { d.disabled = true; comAnexo(d); });
+  if (auto && whatsNativo()) form.requestSubmit();
 }
 function aFidelidade(){
   const on = fidAtiva(), q = norm(ui.f.fidelidade.q);
@@ -1983,7 +2001,7 @@ function chart6m(){
 function aVendas(){
   const f = ui.f.vendas, [a, b] = range(f), q = norm(f.q);
   let list = S.vendas.filter(v => inR(dkey(v.data), a, b));
-  if (q) list = list.filter(v => norm([nomeCliente(v), v.pagamento, '#' + n4(v.num), ...v.itens.map(i => i.nome)].join(' ')).includes(q));
+  if (q) list = list.filter(v => norm([nomeCliente(v), v.pagamento, v.obs || '', '#' + n4(v.num), ...v.itens.map(i => i.nome)].join(' ')).includes(q));
   list.sort((x, y) => y.data.localeCompare(x.data));
   const todas = list.filter(v => !v.cancelada), nc = list.length - todas.length;
   const ativas = todas.filter(v => !isBonif(v)), bons = todas.filter(isBonif);
@@ -1998,7 +2016,7 @@ function aVendas(){
       `<span class="tab">${fmtDT(v.data)}</span>`,
       esc(nomeCliente(v)) || '<span class="muted">—</span>',
       v.itens.map(i => `${i.qtd} × ${esc(i.nome)}`).join('<br>'),
-      isFiado(v) && !v.cancelada ? `Fiado<span class="sub ${saldoDe(v) > 0 ? 'bad' : 'ok'}">${saldoDe(v) > 0 ? 'em aberto ' + brl(saldoDe(v)) : 'pago'}</span>` : esc(v.pagamento),
+      isFiado(v) && !v.cancelada ? `Fiado<span class="sub ${saldoDe(v) > 0 ? 'bad' : 'ok'}">${saldoDe(v) > 0 ? 'em aberto ' + brl(saldoDe(v)) : 'pago'}</span>` : esc(v.pagamento) + (isBonif(v) && v.obs ? `<span class="sub v-obs-l">${esc(v.obs)}</span>` : ''),
       `<span class="strike">${brl(v.total)}</span>${isBonif(v) ? `<span class="sub">produtos ${brl(valorBonif(v))}</span>` : ''}${v.desconto ? `<span class="sub">desconto ${brl(v.desconto)}${v.descontoInfo && v.descontoInfo !== 'valor' ? ' (' + esc(v.descontoInfo) + ')' : ''}</span>` : ''}`,
       v.cancelada ? '<span class="tag">Cancelada</span>' : !can('cancelar') ? '' : `<button type="button" class="btn sm danger" data-act="venda-cancel" data-id="${v.id}">Cancelar</button>`
     ] }))) + (list.length > shown.length ? `<p class="note">Mostrando ${shown.length} de ${list.length}. Use o filtro de período para refinar.</p>` : '')
@@ -3215,6 +3233,7 @@ const A = {
   'cb-add': el => { const form = el.closest('form'); form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); const r = form.querySelectorAll('.cb'); r[r.length - 1].querySelector('select').focus(); calcCombo(form); },
   'cb-del': el => { const form = el.closest('form'); el.closest('.cb').remove(); if (!form.querySelector('.cb')) form.querySelector('#cb-rows').insertAdjacentHTML('beforeend', cbRow()); calcCombo(form); },
   'v-pag': el => { ui.venda.pag = el.dataset.p; if (ui.vErr) ui.vErr = ''; render(); },
+  'v-fid': el => { ui.venda.fid = el.dataset.v; if (ui.vErr) ui.vErr = ''; render(); },
   'v-novo-cli': () => abrirCliente(null, c => { ui.venda.cli = c.id; ui.venda.cliQ = ''; }, (ui.venda.cliQ || '').trim()),
   'v-cli-pick': el => { ui.venda.cli = el.dataset.id; ui.venda.cliQ = ''; if (ui.vErr) ui.vErr = ''; render(); },
   'v-cli-limpar': () => { ui.venda.cli = ''; ui.venda.cliQ = ''; render(); const i = document.getElementById('v-cli-q'); if (i) i.focus(); },
@@ -3232,13 +3251,17 @@ const A = {
     if (!st.pag) return fail('Escolha a forma de pagamento.');
     if (!st.cli && (st.cliQ || '').trim()) return fail('Toque no nome do cliente na lista para escolher, ou apague o texto da busca.');
     if (st.pag === 'Fiado' && !st.cli) return fail('Venda fiado precisa de cliente.');
+    if (fidAtiva() && st.pag !== 'Bonificação'){
+      if (st.fid === 'sim' && !st.cli) return fail('Venda com fidelidade precisa de cliente.');
+      if (st.cli && !st.fid) return fail('Escolha se a venda é com ou sem fidelidade.');
+    }
     const cli = cliById(st.cli), numV = S.seq++;
     const v = { id:uid(), num:numV, data:new Date().toISOString(), clienteId:cli ? cli.id : '', clienteNome:cli ? cli.nome : '',
       itens:linhas.map(({ p, q }) => ({ produtoId:p.id, nome:p.nome, qtd:q, preco:p.preco,
         ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) })),
       pagamento:st.pag, cancelada:false };
     v.subtotal = sub; v.desconto = dsc.dv; v.total = r2(sub - dsc.dv); v.pagamentos = [];
-    if (isBonif(v)){ v.desconto = 0; v.total = 0; v.valorBonificado = sub; }
+    if (isBonif(v)){ v.desconto = 0; v.total = 0; v.valorBonificado = sub; const obs = (st.obs || '').trim(); if (obs) v.obs = obs; }
     if (v.desconto) v.descontoInfo = st.dtipo === 'pct' ? fq(num(st.desc)) + '%' : 'valor';
     if (fidC.unid){ v.fidQtd = fidC.unid; v.fidGratis = fidC.gratis; if (!premioFid && fidC.desc > 0){ v.fidDesconto = fidC.desc; v.total = r2(Math.max(0, v.total - fidC.desc)); } }
     S.vendas.push(v);
@@ -3251,6 +3274,8 @@ const A = {
       : isBonif(v) ? `Bonificação #${n4(numV)} registrada. Estoque baixado; ${brl(v.valorBonificado)} em produtos não entra no faturamento.`
       : `Venda #${n4(numV)} registrada · ${brl(v.total)}`) + seloTxt);
     location.hash = ui.retorno || '#/';
+    // Venda com fidelidade: envia o cartão já atualizado (depois da troca de tela, que fecha os popups).
+    if (v.fidQtd && cli) setTimeout(() => abrirCartaoFid(cli, true), 400);
   },
   'venda-cancel': async el => {
     const v = S.vendas.find(x => x.id === el.dataset.id); if (!v || v.cancelada) return;
@@ -3359,6 +3384,7 @@ function vAdj(id, d){
 const INP = {
   q: el => { ui.f[el.dataset.sec].q = el.value; render(); },
   'v-desc': el => { ui.venda.desc = el.value; updVendaTotais(); },
+  'v-obs': el => { ui.venda.obs = el.value; },
   'v-cli-q': el => { ui.venda.cliQ = el.value; const s = document.getElementById('v-cli-sug'); if (s) s.innerHTML = cliSugHTML(el.value); },
   tel: el => { const v = maskTel(el.value); if (v !== el.value) el.value = v; }
 };
