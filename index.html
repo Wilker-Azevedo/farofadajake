@@ -902,6 +902,9 @@ input,select,textarea{min-height:46px;font-size:16px}
 .fc-wa{position:static;margin-top:6px;width:40px;height:40px}
 .fc-wa svg{width:22px;height:22px}
 /* Venda: com ou sem fidelidade e observação da bonificação */
+.chips.pay .chip:nth-child(5){grid-column:1/-1}
+.v-fid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v-fid2 .chip span{width:100%;justify-content:center;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap}
 .v-fid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .v-fid .chipb{width:100%;justify-content:center;gap:6px;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap}
 .v-fid .chipb svg{width:18px;height:18px;flex:none}
@@ -1555,15 +1558,43 @@ function baixarEncomenda(e){
   const fl = faltas({ [p.id]:e.qtd }); if (fl.length) return toast(faltaMsg(fl[0]), true);
   const igual = S.clientes.find(c => norm(c.nome) === norm(e.responsavel));
   const clis = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  // Mesmas regras da venda: só conta selo com "Com fidelidade" e nunca na bonificação escolhida à mão.
+  const situacao = form => {
+    const cli = cliById(val(form, 'cli')), fid = fidAtiva() ? val(form, 'fid') : '', pagEsc = val(form, 'pag');
+    const simP = cli && fid === 'sim' ? fidSimula(cli.id, e.qtd) : { gratis:0 };
+    const unidF = cli && fid === 'sim' && pagEsc !== 'Bonificação' ? e.qtd : 0, simF = unidF ? simP : { gratis:0 };
+    const premio = simF.gratis > 0 && simF.gratis === unidF;
+    return { cli, fid, unidF, simF, premio, pag:premio ? 'Bonificação' : pagEsc };
+  };
+  const atualizar = form => {
+    const { cli, fid, unidF, simF, premio, pag } = situacao(form), el = id => form.querySelector('#' + id), bonif = pag === 'Bonificação';
+    el('eb-pag').hidden = premio; el('eb-obs').hidden = !bonif; el('eb-ajuda').hidden = bonif;
+    form.querySelector('[type=submit]').textContent = bonif ? 'Confirmar bonificação' : 'Confirmar baixa';
+    if (!el('eb-fid')) return;
+    el('eb-fid').hidden = bonif && !premio;
+    const nota = (txt, cls = '', icn = 'fidelidade') => `<p class="fid-note ${cls}" style="margin:0 0 14px">${ic(icn)}<span>${txt}</span></p>`;
+    el('eb-nota').innerHTML = bonif && !premio ? (cli ? nota('Bonificação não ganha selo no cartão fidelidade.') : '')
+      : fid !== 'sim' ? '' : !cli ? nota('Escolha o cliente acima para marcar os selos no cartão dele.')
+      : (premio ? nota('<strong>Cartão fidelidade completo!</strong> Esta encomenda sai de graça e o cartão recomeça.', 'premio', 'presente')
+        : simF.gratis ? nota(`<strong>${simF.gratis} ${pl(simF.gratis, 'unidade sai', 'unidades saem')} de graça</strong> (−${brl(r2(simF.gratis * p.preco))}). Total: <strong>${brl(r2((e.qtd - simF.gratis) * p.preco))}</strong>. Depois o cartão fica com ${simF.selosDepois} de ${FID_META - 1}.`, 'premio', 'presente')
+        : nota(`Cartão fidelidade: <strong>${selosDe(cli.id)} de ${FID_META - 1}</strong> selos. Esta encomenda ganha ${unidF} ${pl(unidF, 'selo', 'selos')}.`))
+        + '<p class="v-fid-env" style="margin:-6px 0 14px">Ao confirmar, o cartão atualizado abre no WhatsApp do cliente.</p>';
+  };
   openModal({ title:'Baixar encomenda', submit:'Confirmar baixa', body:
     `<div class="enc-resumo"><strong>${fq(e.qtd)}× ${esc(e.produtoNome)}</strong><span>${brl(r2(e.qtd * p.preco))}</span><small>Responsável: ${esc(e.responsavel)} · entrega ${fmtD(e.entrega)}</small></div>` +
-    chipsField('Forma de pagamento', 'pag', ['Pix','Dinheiro','Cartão','Fiado'].map(x => [x, x, PAY_IC[x]]), '', 'pay') +
-    field('Cliente (obrigatório no fiado)', 'cli', `<select name="cli"><option value="">Sem cliente cadastrado</option>${clis.map(c => `<option value="${c.id}" ${igual && igual.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`) +
-    (igual && fidAtiva() && fidSimula(igual.id, e.qtd).gratis ? `<p class="fid-note premio">${ic('presente')}<span><strong>Cartão fidelidade de ${esc(igual.nome)}:</strong> ${fidSimula(igual.id, e.qtd).gratis} ${pl(fidSimula(igual.id, e.qtd).gratis, 'unidade sai', 'unidades saem')} de graça nesta encomenda.</span></p>` : '') +
-    '<p class="small muted" style="margin:0 0 6px">Ao confirmar, os produtos saem do estoque e o valor entra no faturamento e no lucro de hoje (no fiado, vai para a Carteira).</p>',
+    field('Cliente (obrigatório no fiado e na fidelidade)', 'cli', `<select name="cli"><option value="">Sem cliente cadastrado</option>${clis.map(c => `<option value="${c.id}" ${igual && igual.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`) +
+    (fidAtiva() ? `<div id="eb-fid">${chipsField('Cartão fidelidade', 'fid', [['sim', 'Com fidelidade', 'fidelidade'], ['nao', 'Sem fidelidade']], '', 'v-fid2')}</div><div id="eb-nota"></div>` : '') +
+    `<div id="eb-pag">${chipsField('Forma de pagamento', 'pag', PAGS.map(x => [x, x, PAY_IC[x]]), '', 'pay')}</div>` +
+    `<div id="eb-obs" hidden><p class="fiado-note" style="margin:0 0 12px">${ic('bonif')}<span><strong>Bonificação:</strong> os produtos saem do estoque, mas o valor <strong>não</strong> entra no faturamento.</span></p>${field('Observação da bonificação (opcional)', 'obs', '<textarea name="obs" maxlength="200" rows="2" placeholder="Ex.: brinde de aniversário, troca, amostra"></textarea>')}</div>` +
+    '<p class="small muted" id="eb-ajuda" style="margin:0 0 6px">Ao confirmar, os produtos saem do estoque e o valor entra no faturamento e no lucro de hoje (no fiado, vai para a Carteira).</p>',
+    onOpen:form => { atualizar(form); },
+    onInput:form => atualizar(form),
     onSubmit:form => {
-      const cli = cliById(val(form, 'cli')), unidF = cli && fidAtiva() ? e.qtd : 0, simF = unidF ? fidSimula(cli.id, unidF) : { gratis:0 };
-      const premio = simF.gratis > 0 && simF.gratis === unidF, pag = premio ? 'Bonificação' : val(form, 'pag'), er = {};
+      const { cli, fid, unidF, simF, premio, pag } = situacao(form), er = {};
+      if (fidAtiva() && pag !== 'Bonificação'){
+        if (fid === 'sim' && !cli) er.cli = 'Para fidelidade, escolha o cliente.';
+        if (cli && !fid) er.fid = 'Escolha com ou sem.';
+      }
       if (!pag) er.pag = 'Escolha a forma de pagamento.';
       if (pag === 'Fiado' && !cli) er.cli = 'Para fiado, escolha o cliente.';
       if (showErrs(form, er)) return false;
@@ -1574,14 +1605,17 @@ function baixarEncomenda(e){
           ...(isCombo(p) ? { combo:p.itens.map(c => ({ produtoId:c.produtoId, nome:(prodById(c.produtoId) || {}).nome || '', qtd:c.qtd })) } : {}) }],
         pagamento:pag, cancelada:false, subtotal:total, desconto:0, total, pagamentos:[], encomendaId:e.id };
       if (unidF){ v.fidQtd = unidF; v.fidGratis = simF.gratis; }
-      if (premio){ v.total = 0; v.valorBonificado = total; } else if (simF.gratis){ v.fidDesconto = r2(simF.gratis * p.preco); v.total = r2(total - v.fidDesconto); }
+      if (isBonif(v)){ v.total = 0; v.valorBonificado = total; const obs = val(form, 'obs').trim(); if (obs) v.obs = obs; } else if (simF.gratis){ v.fidDesconto = r2(simF.gratis * p.preco); v.total = r2(total - v.fidDesconto); }
       S.vendas.push(v);
       Object.entries(demanda({ [p.id]:e.qtd })).forEach(([id, q]) => { const b = prodById(id); if (!b) return; b.estoque = r3(b.estoque - q); mov('produto', b, 'saida', q, `Encomenda · Venda #${n4(numV)}`); });
       Object.assign(e, { status:'entregue', baixadaEm:new Date().toISOString(), pagamento:pag, vendaId:v.id, vendaNum:numV, preco:p.preco });
       save();
       if (premio) toast(`Fidelidade! A encomenda saiu de graça para ${cli.nome}. Estoque baixado e cartão recomeçado.`);
+      else if (isBonif(v)) toast(`Encomenda entregue como bonificação. Estoque baixado; ${brl(total)} em produtos não entra no faturamento.`);
       else toast((pag === 'Fiado' ? `Encomenda entregue no fiado. ${brl(v.total)} foi para a Carteira.` : `Encomenda entregue · ${brl(v.total)} entrou no faturamento de hoje.`) + (simF.gratis ? ` Fidelidade: ${simF.gratis} de graça.` : ''));
       render();
+      // Com fidelidade: envia o cartão já atualizado, como na venda.
+      if (v.fidQtd && cli) setTimeout(() => abrirCartaoFid(cli, true), 400);
     } });
 }
 
