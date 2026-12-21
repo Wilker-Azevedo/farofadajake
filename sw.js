@@ -1,12 +1,11 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v51';
+const VERSAO = 'v52';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Ao baixar uma encomenda, escolha se ela é com ou sem fidelidade',
-  'Encomenda com fidelidade: o cartão atualizado abre sozinho no WhatsApp do cliente',
-  'A encomenda também pode sair como bonificação, com observação'
+  'Novo módulo Relatórios, no menu Mais: resumo, vendas por dia, clientes que mais compraram, produtos, dias e horários',
+  'Filtro por período: hoje, 7 dias, mês atual, tudo ou datas que você escolher'
 ];
 const ARQUIVOS = [
   './',

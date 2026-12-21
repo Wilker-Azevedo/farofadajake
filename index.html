@@ -911,6 +911,27 @@ input,select,textarea{min-height:46px;font-size:16px}
 .v-fid-env{margin:8px 0 0;font-size:14px;color:var(--mut)}
 #v-obs{width:100%;resize:vertical}
 .v-obs-l{white-space:normal;overflow-wrap:anywhere}
+/* Relatórios */
+.rel-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding-bottom:2px}
+.rel-tabs::-webkit-scrollbar{display:none}
+.rel-tabs button{flex:none;white-space:nowrap}
+.rel-cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.rel-cards .v{font-size:24px}
+.rel-bar{display:block;width:100%;min-width:60px;height:8px;border-radius:99px;background:rgba(28,46,122,.08);overflow:hidden}
+.rel-bar i{display:block;height:100%;border-radius:99px;background:var(--navy2,#1C2E7A)}
+.rel-list{list-style:none;margin:0;padding:0}
+.rel-list li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.rel-list li:first-child{border-top:0;padding-top:2px}
+.rel-m{flex:1;min-width:0}
+.rel-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rel-n{min-width:0;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rel-n svg{width:18px;height:18px;flex:none}
+.rel-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rel-s{font-size:13px;color:var(--mut);margin:2px 0 7px}
+.rel-pos{min-width:30px;padding-top:1px}
+.rel-pos{font-weight:700;color:var(--mut)}
+.rel-pos.top{color:#9A6413}
+@media (max-width:640px){ .rel-cards{grid-template-columns:repeat(2,minmax(0,1fr))} .rel-cards .v{font-size:20px} }
 </style>
 </head>
 <body>
@@ -1001,6 +1022,7 @@ const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 const IP = {
+  relatorios:'<path d="M4 20.5h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="3.5" width="3" height="14" rx="1"/>',
   painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   vendas:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
   despesas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',
@@ -1289,7 +1311,7 @@ const margemDe = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : N
    Estado de tela
    ========================================================= */
 const ui = { venda:{ itens:{}, cli:'', pag:'' }, vErr:'', retorno:'#/', estTab:'produtos', f:{} };
-['painel','vendas','despesas'].forEach(s => ui.f[s] = { p:'mes', ini:hoje().slice(0, 8) + '01', fim:hoje(), q:'' });
+['painel','vendas','despesas','relatorios'].forEach(s => ui.f[s] = { p:'mes', ini:hoje().slice(0, 8) + '01', fim:hoje(), q:'' });
 ['clientes','fidelidade','produtos','estoque','fichas','carteira'].forEach(s => ui.f[s] = { q:'' });
 
 function range(f){
@@ -1864,9 +1886,9 @@ function vEstoqueRapido(){
 /* =========================================================
    Área administrativa
    ========================================================= */
-const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['fidelidade','Fidelidade'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações'],['usuarios','Usuários']];
+const SECS = [['painel','Painel'],['vendas','Vendas'],['carteira','Carteira'],['despesas','Despesas'],['clientes','Clientes'],['fidelidade','Fidelidade'],['relatorios','Relatórios'],['produtos','Produtos'],['estoque','Estoque'],['fichas','Ficha técnica'],['config','Configurações'],['usuarios','Usuários']];
 const BNAV_MAIN = ['painel','vendas','carteira','estoque'];
-const BNAV_EXTRA = ['produtos','despesas','clientes','fidelidade','fichas','config'];
+const BNAV_EXTRA = ['relatorios','produtos','despesas','clientes','fidelidade','fichas','config'];
 const extrasNav = () => (CLOUD ? BNAV_EXTRA.concat(['usuarios']) : BNAV_EXTRA).filter(can);
 const secsVisiveis = () => SECS.filter(([k]) => (k !== 'usuarios' || CLOUD) && can(k));
 const contaBtn = () => CLOUD && sessao.membro ? `<button type="button" class="av-btn" data-act="conta" aria-label="Sua conta: ${esc(sessao.membro.nome || '')}"><span class="av">${esc(iniciais(sessao.membro.nome || sessao.membro.email))}</span></button>` : '';
@@ -1884,7 +1906,7 @@ function abrirMais(){
   ov.querySelector('a').focus();
 }
 function vAdmin(sec){
-  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, usuarios:aUsuarios, despesas:aDespesas, clientes:aClientes, fidelidade:aFidelidade, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
+  const fn = { painel:aPainel, vendas:aVendas, carteira:aCarteira, usuarios:aUsuarios, despesas:aDespesas, clientes:aClientes, fidelidade:aFidelidade, relatorios:aRelatorios, produtos:aProdutos, estoque:aEstoque, fichas:aFichas, config:aConfig }[sec] || aPainel;
   const c = S.config;
   const nav = secsVisiveis().map(([k, l]) => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}">${ic(k)}<span>${l}</span></a>`).join('');
   const bnav = `<nav class="bnav">${BNAV_MAIN.filter(can).map(k => `<a href="#/admin/${k}" class="${k === sec ? 'on' : ''}"><span class="bi">${ic(k)}</span>${secLabel(k)}</a>`).join('')}
@@ -2029,6 +2051,96 @@ function chart6m(){
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de faturamento e despesas dos últimos 6 meses" font-family="inherit">${g}</svg>
     <p class="note" style="margin-top:4px">Linha verde/vermelha: lucro do mês em R$.</p>`;
+}
+
+/* ---------- Relatórios ----------
+   Tudo pela data da venda (canceladas ficam de fora). "Vendido" soma as vendas do
+   período, inclusive as no fiado; "Recebido" é o que entrou no caixa (igual ao Painel).
+   Bonificações aparecem à parte: baixam estoque, mas não entram no valor vendido. */
+const REL_TABS = [['resumo','Resumo'],['vendas','Vendas por dia'],['clientes','Clientes'],['produtos','Produtos'],['horarios','Dias e horários']];
+const relBarra = (v, max) => `<span class="rel-bar"><i style="width:${max > 0 ? Math.max(2, Math.round(v / max * 100)) : 0}%"></i></span>`;
+const unidDe = v => sum(v.itens, i => i.qtd);
+// Linha de relatório: título e valor em cima, detalhes e barra embaixo (lê bem no celular).
+const relLista = itens => `<ul class="rel-list">${itens.map(x => `<li>${x.pos ? `<span class="rel-pos ${x.top ? 'top' : ''}">${x.pos}</span>` : ''}<div class="rel-m">
+  <div class="rel-t"><span class="rel-n">${x.t}</span><span class="rel-v">${x.v}</span></div>
+  ${x.s ? `<div class="rel-s">${x.s}</div>` : ''}${x.bar || ''}</div></li>`).join('')}</ul>`;
+function aRelatorios(){
+  const f = ui.f.relatorios, [a, b] = range(f), tab = ui.relTab || 'resumo';
+  const noPer = vendasAtivas().filter(v => inR(dkey(v.data), a, b));
+  const vend = noPer.filter(v => !isBonif(v)), bons = noPer.filter(isBonif);
+  const totalV = sum(vend, v => v.total), unid = sum(vend, unidDe);
+  const nada = msg => `<div class="box"><p class="muted small" style="margin:0">${msg}</p></div>`;
+  const card = (k, v, s) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+  let corpo = '';
+  if (tab === 'resumo'){
+    const rec = sum(recebimentos().filter(r => inR(r.k, a, b)), r => r.valor);
+    const desp = sum(S.despesas.filter(d => inR(d.data, a, b)), d => d.valor);
+    const fiado = vend.filter(isFiado), descontos = sum(vend, v => (v.desconto || 0) + (v.fidDesconto || 0));
+    const clis = new Set(noPer.filter(v => v.clienteId).map(v => v.clienteId)).size;
+    const selos = sum(noPer, v => v.fidQtd || 0), gratis = sum(noPer, v => v.fidGratis || 0);
+    const porPag = PAGS.map(p => { const l = noPer.filter(v => v.pagamento === p); return [p, l.length, p === 'Bonificação' ? sum(l, valorBonif) : sum(l, v => v.total), sum(l, unidDe)]; }).filter(x => x[1]);
+    const maxP = Math.max(0, ...porPag.map(x => x[2]));
+    corpo = `<div class="cards rel-cards">
+      ${card('Vendido', brl(totalV), `${vend.length} ${pl(vend.length, 'venda', 'vendas')}${fiado.length ? ' · ' + brl(sum(fiado, v => v.total)) + ' no fiado' : ''}`)}
+      ${card('Recebido no caixa', brl(rec), 'inclui fiado pago no período')}
+      ${card('Unidades vendidas', fq(unid), bons.length ? `+ ${fq(sum(bons, unidDe))} bonificadas` : 'potes e combos')}
+      ${card('Ticket médio', brl(vend.length ? totalV / vend.length : 0), 'valor médio por venda')}
+      ${card('Clientes atendidos', fq(clis), `${noPer.filter(v => !v.clienteId).length} ${pl(noPer.filter(v => !v.clienteId).length, 'venda', 'vendas')} sem cliente`)}
+      ${card('Bonificações', brl(sum(bons, valorBonif)), `${bons.length} ${pl(bons.length, 'bonificação', 'bonificações')} · fora do faturamento`)}
+      ${card('Descontos dados', brl(descontos), 'inclui unidades grátis da fidelidade')}
+      ${card('Lucro do período', brl(rec - desp), `recebido − ${brl(desp)} de despesas`)}
+    </div>
+    <div class="box"><div class="box-h"><h3>Por forma de pagamento</h3></div>
+      ${porPag.length ? relLista(porPag.map(([p, n, v, u]) => ({ t:`${ic(PAY_IC[p])}${esc(p)}`, v:brl(v), s:`${fq(n)} ${pl(n, 'venda', 'vendas')} · ${fq(u)} ${pl(u, 'unidade', 'unidades')}${p === 'Bonificação' ? ' · valor em produtos' : ''}`, bar:relBarra(v, maxP) }))) : '<p class="muted small" style="margin:0">Nenhuma venda no período.</p>'}</div>
+    ${fidAtiva() || selos ? `<div class="box"><div class="box-h"><h3>Fidelidade</h3></div><p class="small" style="margin:0">${fq(selos)} ${pl(selos, 'selo marcado', 'selos marcados')} e ${fq(gratis)} ${pl(gratis, 'unidade grátis entregue', 'unidades grátis entregues')} no período.</p></div>` : ''}`;
+  } else if (tab === 'vendas'){
+    const dias = {};
+    noPer.forEach(v => { const k = dkey(v.data), d = dias[k] || (dias[k] = { n:0, u:0, v:0, bon:0 }); if (isBonif(v)){ d.bon++; return; } d.n++; d.u += unidDe(v); d.v += v.total; });
+    const lista = Object.entries(dias).sort((x, y) => y[0].localeCompare(x[0])), maxD = Math.max(0, ...lista.map(x => x[1].v));
+    const melhor = lista.slice().sort((x, y) => y[1].v - x[1].v)[0];
+    corpo = lista.length ? `<p class="resumo">${lista.length} ${pl(lista.length, 'dia com venda', 'dias com venda')} · <strong>${brl(totalV)}</strong> vendidos · média de <strong>${brl(totalV / lista.length)}</strong> por dia${melhor && melhor[1].v > 0 ? ` · melhor dia: <strong>${fmtD(melhor[0])}</strong> (${brl(melhor[1].v)})` : ''}</p>` +
+      relLista(lista.map(([k, d]) => ({ t:`<span class="tab">${fmtD(k)}</span> <span class="muted">${new Date(k + 'T12:00').toLocaleDateString('pt-BR', { weekday:'long' })}</span>`, v:brl(d.v), s:`${fq(d.n)} ${pl(d.n, 'venda', 'vendas')} · ${fq(d.u)} ${pl(d.u, 'unidade', 'unidades')}${d.bon ? ` · ${d.bon} ${pl(d.bon, 'bonificação', 'bonificações')}` : ''}`, bar:relBarra(d.v, maxD) })))
+      : nada('Nenhuma venda no período.');
+  } else if (tab === 'clientes'){
+    const ord = ui.relOrd || 'valor', m = {};
+    noPer.forEach(v => { if (!v.clienteId && !v.clienteNome) return;
+      const k = chaveCli(v), c = m[k] || (m[k] = { nome:nomeCliente(v), id:v.clienteId, n:0, u:0, v:0, bon:0, ult:'' });
+      if (v.data > c.ult) c.ult = v.data;
+      if (isBonif(v)){ c.bon += unidDe(v); return; } c.n++; c.u += unidDe(v); c.v += v.total; });
+    const lista = Object.values(m).sort((x, y) => ord === 'unid' ? (y.u - x.u || y.v - x.v) : ord === 'compras' ? (y.n - x.n || y.v - x.v) : (y.v - x.v || y.u - x.u));
+    const maxC = Math.max(0, ...lista.map(c => ord === 'unid' ? c.u : ord === 'compras' ? c.n : c.v)), semCli = vend.filter(v => !v.clienteId && !v.clienteNome);
+    corpo = `<div class="toolbar"><span class="small muted">Ordenar por</span><div class="seg">${[['valor','Valor gasto'],['unid','Unidades'],['compras','Nº de compras']].map(([k, l]) => `<button type="button" class="${ord === k ? 'on' : ''}" data-act="rel-ord" data-o="${k}">${l}</button>`).join('')}</div></div>` +
+      (lista.length ? `<p class="resumo">${lista.length} ${pl(lista.length, 'cliente comprou', 'clientes compraram')} no período${semCli.length ? ` · ${semCli.length} ${pl(semCli.length, 'venda', 'vendas')} sem cliente (${brl(sum(semCli, v => v.total))})` : ''}</p>` +
+      relLista(lista.slice(0, 300).map((c, i) => ({ pos:(i + 1) + 'º', top:i < 3, t:`<strong>${esc(c.nome) || '—'}</strong>`, v:ord === 'unid' ? `${fq(c.u)} un.` : ord === 'compras' ? `${fq(c.n)} ${pl(c.n, 'compra', 'compras')}` : brl(c.v),
+          s:[ord !== 'valor' ? brl(c.v) : '', ord !== 'compras' ? `${fq(c.n)} ${pl(c.n, 'compra', 'compras')}` : '', ord !== 'unid' ? `${fq(c.u)} ${pl(c.u, 'unidade', 'unidades')}` : '', c.bon ? `${fq(c.bon)} bonificadas` : '', `última ${fmtD(dkey(c.ult))}`, c.id && fidAtiva() ? `cartão ${Math.min(selosDe(c.id), FID_META - 1)} de ${FID_META - 1}` : ''].filter(Boolean).join(' · '),
+          bar:relBarra(ord === 'unid' ? c.u : ord === 'compras' ? c.n : c.v, maxC) })))
+      : nada('Nenhuma venda com cliente no período.'));
+  } else if (tab === 'produtos'){
+    const m = {};
+    noPer.forEach(v => v.itens.forEach(i => { const k = i.produtoId || i.nome, p = m[k] || (m[k] = { nome:i.nome, id:i.produtoId, u:0, v:0, bon:0 });
+      if (isBonif(v)){ p.bon += i.qtd; return; } p.u += i.qtd; p.v += i.qtd * i.preco; }));
+    const lista = Object.values(m).map(p => { const pr = prodById(p.id), custo = pr ? custoDe(pr) * (p.u + p.bon) : null; return { ...p, custo, lucro:custo == null ? null : p.v - custo }; })
+      .sort((x, y) => y.v - x.v || y.u - x.u), maxV = Math.max(0, ...lista.map(p => p.v));
+    corpo = lista.length ? `<p class="resumo">${lista.length} ${pl(lista.length, 'produto vendido', 'produtos vendidos')} · <strong>${fq(unid)}</strong> unidades · valor pelo preço de tabela, antes dos descontos (${brl(sum(vend, v => (v.desconto || 0) + (v.fidDesconto || 0)))})</p>` +
+      relLista(lista.map((p, i) => ({ pos:(i + 1) + 'º', top:i < 3, t:`<strong>${esc(p.nome)}</strong>`, v:brl(p.v),
+        s:`${fq(p.u)} ${pl(p.u, 'unidade', 'unidades')}${p.bon ? ` + ${fq(p.bon)} bonificadas` : ''}${p.custo == null ? '' : ` · custo ${brl(p.custo)} · lucro bruto <span class="${p.lucro < 0 ? 'bad' : 'ok'}">${brl(p.lucro)}</span>`}`, bar:relBarra(p.v, maxV) })))
+      + '<p class="note">Custo pelo valor cadastrado hoje no produto, incluindo as unidades bonificadas.</p>'
+      : nada('Nenhuma venda no período.');
+  } else {
+    const sem = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(n => ({ n, q:0, v:0 })), hrs = {};
+    vend.forEach(v => { const d = new Date(v.data), s = sem[d.getDay()], h = d.getHours(), x = hrs[h] || (hrs[h] = { q:0, v:0 }); s.q++; s.v += v.total; x.q++; x.v += v.total; });
+    const maxS = Math.max(0, ...sem.map(s => s.v)), hl = Object.entries(hrs).map(([h, x]) => [+h, x]).sort((x, y) => x[0] - y[0]), maxH = Math.max(0, ...hl.map(x => x[1].v));
+    const pico = hl.slice().sort((x, y) => y[1].v - x[1].v)[0], diaTop = sem.slice().sort((x, y) => y.v - x.v)[0];
+    corpo = vend.length ? `<p class="resumo">Dia que mais vende: <strong>${diaTop.n}</strong> · horário de pico: <strong>${String(pico[0]).padStart(2, '0')}h às ${String(pico[0] + 1).padStart(2, '0')}h</strong></p>
+      <div class="cols"><div class="box"><div class="box-h"><h3>Por dia da semana</h3></div>${relLista(sem.map(s => ({ t:s.n, v:brl(s.v), s:`${fq(s.q)} ${pl(s.q, 'venda', 'vendas')}`, bar:relBarra(s.v, maxS) })))}</div>
+      <div class="box"><div class="box-h"><h3>Por horário</h3></div>${relLista(hl.map(([h, x]) => ({ t:`${String(h).padStart(2, '0')}h às ${String(h + 1).padStart(2, '0')}h`, v:brl(x.v), s:`${fq(x.q)} ${pl(x.q, 'venda', 'vendas')}`, bar:relBarra(x.v, maxH) })))}</div></div>`
+      : nada('Nenhuma venda no período.');
+  }
+  // listas longas (dias, clientes, produtos) dentro de uma caixa
+  if (['vendas', 'clientes', 'produtos'].includes(tab)) corpo = corpo.replace('<ul class="rel-list">', '<div class="box"><ul class="rel-list">').replace('</ul>', '</ul></div>');
+  return secHead('Relatórios') +
+    `<div class="toolbar">${perFilter('relatorios', true)}</div>
+    <div class="seg rel-tabs" role="tablist">${REL_TABS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="rel-tab" data-t="${k}">${l}</button>`).join('')}</div>` + corpo;
 }
 
 /* ---------- Vendas ---------- */
@@ -2637,6 +2749,7 @@ const PERMS = [
   { g:'Área administrativa', k:'despesas', l:'Despesas', d:'Lista, editar e excluir' },
   { g:'Área administrativa', k:'clientes', l:'Clientes' },
   { g:'Área administrativa', k:'fidelidade', l:'Fidelidade', d:'Cartões e ativar ou desativar' },
+  { g:'Área administrativa', k:'relatorios', l:'Relatórios', d:'Vendas, clientes, produtos e horários' },
   { g:'Área administrativa', k:'produtos', l:'Produtos e combos' },
   { g:'Área administrativa', k:'estoque', l:'Estoque', d:'Entradas, saídas e insumos' },
   { g:'Área administrativa', k:'fichas', l:'Ficha técnica' },
@@ -2644,7 +2757,7 @@ const PERMS = [
   { g:'Área administrativa', k:'usuarios', l:'Usuários', d:'Cadastrar pessoas e dar permissões' }
 ];
 const PRESET_ATENDENTE = { venda:true, despesa:true, estoque_ver:true };
-const ADMIN_SECS = ['painel','vendas','carteira','despesas','clientes','fidelidade','produtos','estoque','fichas','config','usuarios'];
+const ADMIN_SECS = ['painel','vendas','carteira','despesas','clientes','fidelidade','relatorios','produtos','estoque','fichas','config','usuarios'];
 function permsDe(m){
   if (!m) return {};
   if (m.papel === 'dono') return Object.fromEntries(PERMS.map(p => [p.k, true]));
@@ -3253,6 +3366,8 @@ const A = {
     calcLocalPend(); render();
   },
   'cart-tab': el => { ui.cartTab = el.dataset.t; render(); },
+  'rel-tab': el => { ui.relTab = el.dataset.t; render(); },
+  'rel-ord': el => { ui.relOrd = el.dataset.o; render(); },
   'fiado-receber': el => { const v = S.vendas.find(x => x.id === el.dataset.id); if (v) abrirRecebimento([v]); },
   'fiado-receber-cli': el => abrirRecebimento(fiadosAbertos().filter(v => chaveCli(v) === el.dataset.k)),
   'fiado-desfazer': async el => {
