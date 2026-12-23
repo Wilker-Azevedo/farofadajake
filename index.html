@@ -932,6 +932,12 @@ input,select,textarea{min-height:46px;font-size:16px}
 .rel-pos{font-weight:700;color:var(--mut)}
 .rel-pos.top{color:#9A6413}
 @media (max-width:640px){ .rel-cards{grid-template-columns:repeat(2,minmax(0,1fr))} .rel-cards .v{font-size:20px} }
+/* Botão de olho: ocultar os valores do caixa na tela inicial */
+.hd-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hd-olho{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px 0;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.hd-olho svg{width:22px;height:22px}
+.hd-olho:focus-visible{outline:2px solid #F5C518;outline-offset:2px}
+.oculto{letter-spacing:.04em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1022,6 +1028,8 @@ const ICON = {
   x: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 const IP = {
+  olho:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  'olho-off':'<path d="M4 4l16 16"/><path d="M9.6 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.3 7.4A15.6 15.6 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.3 9.3 0 0 0 4.3-1"/><path d="M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/>',
   relatorios:'<path d="M4 20.5h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="3.5" width="3" height="14" rx="1"/>',
   painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   vendas:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
@@ -1365,6 +1373,10 @@ function perFilter(sec, comTudo){
 /* =========================================================
    Telas do balcão
    ========================================================= */
+// Ocultar os valores do caixa na tela inicial: vale só neste aparelho e fica guardado.
+const OCULTAR_KEY = 'farofa-ocultar-valores';
+let ocultarValores = false; try { ocultarValores = localStorage.getItem(OCULTAR_KEY) === '1'; } catch (e) {}
+const brlCaixa = v => ocultarValores ? '<span class="oculto" role="text" aria-label="valor oculto">R$ ••••</span>' : brl(v);
 function vHome(){
   const h = hoje();
   const vh = vendasAtivas().filter(v => dkey(v.data) === h && !isBonif(v));
@@ -1375,7 +1387,7 @@ function vHome(){
   // Quanto entrou hoje em cada forma de pagamento (fiado recebido conta na forma em que foi pago).
   const porForma = {}; PAGS_DESP.forEach(p => porForma[p] = 0);
   rec.filter(r => r.k === h).forEach(r => { const f = r.fiado ? (PAGS_DESP.includes(r.forma) ? r.forma : 'Pix') : r.venda.pagamento; if (f in porForma) porForma[f] += r.valor; });
-  const delta = fat ? `<div class="hd-pags">${PAGS_DESP.map(p => `<span class="hd-pag ${porForma[p] > 0 ? '' : 'zero'}">${ic(PAY_IC[p])}<b>${p}</b><span>${brl(porForma[p])}</span></span>`).join('')}</div>`
+  const delta = fat ? `<div class="hd-pags">${PAGS_DESP.map(p => `<span class="hd-pag ${porForma[p] > 0 || ocultarValores ? '' : 'zero'}">${ic(PAY_IC[p])}<b>${p}</b><span>${brlCaixa(porForma[p])}</span></span>`).join('')}</div>`
     : (vh.length ? '' : '<span class="hd-delta">Nenhuma venda ainda hoje</span>');
   const baixos = itensBaixos().length;
   const act = (href, icon, t, extra = '', cls = '', dataAct = '') =>
@@ -1384,13 +1396,13 @@ function vHome(){
     <div class="home-head">
     <header class="home-top">${logoHtml()}<h1>${esc(S.config.nome)}</h1>${contaBtn()}</header>
       ${can('valores') ? `<section class="hero-day" aria-label="Resumo de hoje">
-        <p class="hd-k">Faturado hoje, ${dia}</p>
-        <div class="hd-val">${brl(fat)}</div>
-        ${delta}${fiadoHoje ? `<a class="hd-delta fiado" href="#/admin/carteira"><i></i>${brl(fiadoHoje)} em fiado, na Carteira</a>` : ''}
+        <div class="hd-topo"><p class="hd-k">Faturado hoje, ${dia}</p><button type="button" class="hd-olho" data-act="ocultar-valores" aria-pressed="${ocultarValores}" aria-label="${ocultarValores ? 'Mostrar' : 'Ocultar'} valores do caixa" title="${ocultarValores ? 'Mostrar' : 'Ocultar'} valores">${ic(ocultarValores ? 'olho-off' : 'olho')}</button></div>
+        <div class="hd-val">${brlCaixa(fat)}</div>
+        ${delta}${fiadoHoje ? `<a class="hd-delta fiado" href="#/admin/carteira"><i></i>${brlCaixa(fiadoHoje)} em fiado, na Carteira</a>` : ''}
         <div class="hd-stats">
           <div class="hd-stat"><span>Vendas</span><strong>${vh.length}</strong></div>
-          <div class="hd-stat"><span>Despesas</span><strong class="${brl(desp).length > 11 ? 'long' : ''}">${brl(desp)}</strong></div>
-          <div class="hd-stat"><span>${fat || desp ? `<i class="dot ${luc < 0 ? 'neg' : ''}" aria-hidden="true"></i>` : ''}Lucro</span><strong class="${brl(luc).length > 11 ? 'long' : ''}">${brl(luc)}</strong></div>
+          <div class="hd-stat"><span>Despesas</span><strong class="${brl(desp).length > 11 ? 'long' : ''}">${brlCaixa(desp)}</strong></div>
+          <div class="hd-stat"><span>${(fat || desp) && !ocultarValores ? `<i class="dot ${luc < 0 ? 'neg' : ''}" aria-hidden="true"></i>` : ''}Lucro</span><strong class="${brl(luc).length > 11 ? 'long' : ''}">${brlCaixa(luc)}</strong></div>
         </div>
       </section>` : `<section class="hero-lite"><span>Olá, ${esc(((sessao.membro && sessao.membro.nome) || '').split(' ')[0])}</span><strong>${vh.length} ${pl(vh.length, 'venda', 'vendas')} hoje</strong></section>`}
     </div>
@@ -3280,6 +3292,7 @@ function toast(msg, err){
    ========================================================= */
 const A = {
   'm-close': () => closeModal(),
+  'ocultar-valores': () => { ocultarValores = !ocultarValores; try { localStorage.setItem(OCULTAR_KEY, ocultarValores ? '1' : '0'); } catch (e) {} render(); const b = document.querySelector('.hd-olho'); if (b) b.focus({ preventScroll:true }); },
   'tempos-abertura': (el, e) => { e.preventDefault();
     const linhas = ABERTURA.etapas.map((x, i) => { const d = x.ms - (i ? ABERTURA.etapas[i - 1].ms : 0); return `<tr><td>${esc(x.nome)}${x.extra ? '<br><small class="muted">' + esc(x.extra) + '</small>' : ''}</td><td style="text-align:right;white-space:nowrap">${(x.ms / 1000).toFixed(1).replace('.', ',')} s<br><small class="muted">+${(d / 1000).toFixed(1).replace('.', ',')} s</small></td></tr>`; }).join('');
     openModal({ title:'Tempo para abrir', submit:'OK', cancel:'Fechar', body:`<p class="muted">Quanto tempo cada etapa levou desde que o sistema começou a abrir. Mande um print desta tela se estiver demorando.</p><table style="width:100%;border-collapse:collapse;font-size:14px">${linhas}</table>` });

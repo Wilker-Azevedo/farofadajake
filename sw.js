@@ -1,11 +1,10 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v52';
+const VERSAO = 'v53';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Novo módulo Relatórios, no menu Mais: resumo, vendas por dia, clientes que mais compraram, produtos, dias e horários',
-  'Filtro por período: hoje, 7 dias, mês atual, tudo ou datas que você escolher'
+  'Botão de olho na tela inicial para ocultar ou mostrar os valores do caixa'
 ];
 const ARQUIVOS = [
   './',
