@@ -1,10 +1,12 @@
 /* Service worker da Farofa da Jake.
    Ao publicar uma nova versão do index.html, aumente o número em VERSAO. */
-const VERSAO = 'v53';
+const VERSAO = 'v54';
 const CACHE = 'farofa-da-jake-' + VERSAO;
 // O que há de novo nesta versão: aparece no aviso de atualização do app.
 const NOVIDADES = [
-  'Botão de olho na tela inicial para ocultar ou mostrar os valores do caixa'
+  'Relatórios: nova aba Despesas, com total, categorias, formas de pagamento e onde mais gastou',
+  'Detalhamento das despesas por dia, com filtro de categoria',
+  'Comparação das despesas com o período anterior'
 ];
 const ARQUIVOS = [
   './',

@@ -924,8 +924,8 @@ input,select,textarea{min-height:46px;font-size:16px}
 .rel-list li:first-child{border-top:0;padding-top:2px}
 .rel-m{flex:1;min-width:0}
 .rel-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.rel-n{min-width:0;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rel-n svg{width:18px;height:18px;flex:none}
+.rel-n{min-width:0;overflow-wrap:anywhere;display:inline-flex;align-items:flex-start;gap:6px}
+.rel-n svg{width:18px;height:18px;flex:none;margin-top:3px}
 .rel-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rel-s{font-size:13px;color:var(--mut);margin:2px 0 7px}
 .rel-pos{min-width:30px;padding-top:1px}
@@ -938,6 +938,14 @@ input,select,textarea{min-height:46px;font-size:16px}
 .hd-olho svg{width:22px;height:22px}
 .hd-olho:focus-visible{outline:2px solid #F5C518;outline-offset:2px}
 .oculto{letter-spacing:.04em;white-space:nowrap}
+/* Relatório de despesas */
+.rel-comp{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:rgba(28,46,122,.07);font-size:15px;line-height:1.45}
+.rel-cols{margin-bottom:16px}
+@media (max-width:640px){ .rel-cards .card:last-child:nth-child(odd){grid-column:1/-1} }
+.rel-cats{display:flex;flex-wrap:wrap;margin:0 0 6px}
+.rel-dia{display:flex;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:8px 12px;border-radius:10px;background:rgba(28,46,122,.06);font-size:14px;font-variant-numeric:tabular-nums}
+.rel-dia + .rel-list li{padding:9px 12px}
+.rel-dia + .rel-list .rel-s{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -2069,13 +2077,68 @@ function chart6m(){
    Tudo pela data da venda (canceladas ficam de fora). "Vendido" soma as vendas do
    período, inclusive as no fiado; "Recebido" é o que entrou no caixa (igual ao Painel).
    Bonificações aparecem à parte: baixam estoque, mas não entram no valor vendido. */
-const REL_TABS = [['resumo','Resumo'],['vendas','Vendas por dia'],['clientes','Clientes'],['produtos','Produtos'],['horarios','Dias e horários']];
+const REL_TABS = [['resumo','Resumo'],['vendas','Vendas por dia'],['clientes','Clientes'],['produtos','Produtos'],['despesas','Despesas'],['horarios','Dias e horários']];
 const relBarra = (v, max) => `<span class="rel-bar"><i style="width:${max > 0 ? Math.max(2, Math.round(v / max * 100)) : 0}%"></i></span>`;
 const unidDe = v => sum(v.itens, i => i.qtd);
 // Linha de relatório: título e valor em cima, detalhes e barra embaixo (lê bem no celular).
 const relLista = itens => `<ul class="rel-list">${itens.map(x => `<li>${x.pos ? `<span class="rel-pos ${x.top ? 'top' : ''}">${x.pos}</span>` : ''}<div class="rel-m">
   <div class="rel-t"><span class="rel-n">${x.t}</span><span class="rel-v">${x.v}</span></div>
   ${x.s ? `<div class="rel-s">${x.s}</div>` : ''}${x.bar || ''}</div></li>`).join('')}</ul>`;
+// Período anterior equivalente, para comparar: ontem, os 7 dias antes, os mesmos dias do mês
+// passado ou o mesmo número de dias antes das datas escolhidas. "Tudo" não tem comparação.
+function periodoAnterior(f){
+  if (f.p === 'tudo' || (f.p === 'pers' && (!f.ini || !f.fim))) return null;
+  const dia = k => new Date(k + 'T12:00'), mais = (k, n) => { const d = dia(k); d.setDate(d.getDate() + n); return dkey(d); }, h = hoje();
+  if (f.p === 'mes'){
+    const d = dia(h.slice(0, 8) + '01'); d.setMonth(d.getMonth() - 1);
+    const ini = dkey(d), ult = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return { a:ini, b:ini.slice(0, 8) + pad(Math.min(ult, +h.slice(8))), ate:h, txt:'nos mesmos dias do mês passado' };
+  }
+  const [a, b] = range(f), n = Math.round((dia(b) - dia(a)) / 86400000) + 1;
+  return { a:mais(a, -n), b:mais(a, -1), ate:b, txt:f.p === 'hoje' ? 'ontem' : n === 1 ? 'no dia anterior' : `nos ${n} dias anteriores` };
+}
+function relDespesas(f, a, b, card, nada){
+  const ds = S.despesas.filter(d => inR(d.data, a, b)), total = sum(ds, d => d.valor);
+  const ant = periodoAnterior(f), totAnt = ant ? sum(S.despesas.filter(d => inR(d.data, ant.a, ant.b)), d => d.valor) : 0;
+  const agora = ant ? sum(ds.filter(d => d.data <= ant.ate), d => d.valor) : 0, dif = r2(agora - totAnt);
+  const compara = ant ? `<p class="rel-comp">${!agora && !totAnt ? `Também não houve despesas ${ant.txt}.` : !totAnt ? `Não houve despesas ${ant.txt} para comparar.`
+    : !dif ? `Mesmo valor gasto ${ant.txt}.` : `Você gastou <strong class="${dif > 0 ? 'bad' : 'ok'}">${brl(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'}</strong> (${pct(Math.abs(dif) / totAnt * 100)}) do que ${ant.txt}: foram ${brl(totAnt)}.`}</p>` : '';
+  if (!ds.length) return nada('Nenhuma despesa no período.') + compara;
+  const recs = recebimentos(), rec = sum(recs.filter(r => inR(r.k, a, b)), r => r.valor);
+  const maior = ds.reduce((m, d) => d.valor > m.valor ? d : m), dias = new Set(ds.map(d => d.data)).size;
+  const grupo = (chave, nome) => { const m = {}; ds.forEach(d => { const k = chave(d), g = m[k] || (m[k] = { k, nome:nome(d), n:0, v:0, ult:'' }); g.n++; g.v += d.valor; if (d.data > g.ult) g.ult = d.data; }); return Object.values(m).sort((x, y) => y.v - x.v); };
+  const cats = grupo(d => d.categoria || 'Outros', d => d.categoria || 'Outros'), pags = grupo(d => d.pagamento || '', d => d.pagamento || 'Não informado');
+  const gastos = grupo(d => norm(d.descricao).trim(), d => d.descricao), lanc = n => `${fq(n)} ${pl(n, 'lançamento', 'lançamentos')}`;
+  const parte = v => parteDe(v, total);
+  const caixa = (titulo, corpo) => `<div class="box"><div class="box-h"><h3>${titulo}</h3></div>${corpo}</div>`;
+  // mês a mês, só quando o período passa de um mês
+  const meses = {}; ds.forEach(d => { const m = d.data.slice(0, 7); (meses[m] = meses[m] || { d:0, r:0 }).d += d.valor; });
+  recs.filter(r => inR(r.k, a, b)).forEach(r => { const m = r.k.slice(0, 7); (meses[m] = meses[m] || { d:0, r:0 }).r += r.valor; });
+  const ml = Object.entries(meses).sort((x, y) => y[0].localeCompare(x[0])), maxM = Math.max(...ml.map(x => x[1].d));
+  // detalhamento: por dia, com filtro de categoria
+  const cat = cats.some(c => c.k === ui.relCat) ? ui.relCat : '', det = ds.filter(d => !cat || (d.categoria || 'Outros') === cat).sort((x, y) => y.data.localeCompare(x.data) || y.valor - x.valor);
+  const LIM = 400, porDia = {}; det.slice(0, LIM).forEach(d => (porDia[d.data] = porDia[d.data] || []).push(d));
+  const totDia = k => sum(det.filter(d => d.data === k), d => d.valor);
+  return `<div class="cards rel-cards">
+      ${card('Total de despesas', brl(total), lanc(ds.length))}
+      ${card('Peso no caixa', rec > 0 ? parteDe(total, rec) : '—', rec > 0 ? `do que entrou (${brl(rec)})` : 'nada recebido no período')}
+      ${card('Sobrou no caixa', brl(rec - total), 'recebido − despesas')}
+      ${card('Maior despesa', brl(maior.valor), `${esc(maior.descricao)} · ${fmtD(maior.data)}`)}
+      ${card('Média por lançamento', brl(total / ds.length), `em ${dias} ${pl(dias, 'dia com despesa', 'dias com despesa')}`)}
+    </div>${compara}
+    <div class="cols rel-cols">${caixa('Por categoria', relLista(cats.map(c => ({ t:`${ic(CAT_IC[c.k] || 'mais')}${esc(c.nome)}`, v:brl(c.v), s:`${parte(c.v)} do total · ${lanc(c.n)}`, bar:relBarra(c.v, cats[0].v) }))))}
+    ${caixa('Por forma de pagamento', relLista(pags.map(p => ({ t:`${PAY_IC[p.k] ? ic(PAY_IC[p.k]) : ''}${esc(p.nome)}`, v:brl(p.v), s:`${parte(p.v)} do total · ${lanc(p.n)}`, bar:relBarra(p.v, pags[0].v) }))))}</div>
+    ${ml.length > 1 ? caixa('Mês a mês', relLista(ml.map(([m, x]) => ({ t:`${MES[+m.slice(5) - 1]}/${m.slice(0, 4)}`, v:brl(x.d), s:`recebido ${brl(x.r)} · sobrou <span class="${x.r - x.d < 0 ? 'bad' : 'ok'}">${brl(x.r - x.d)}</span>`, bar:relBarra(x.d, maxM) })))) : ''}
+    ${caixa('Onde mais gastou', relLista(gastos.slice(0, 10).map((g, i) => ({ pos:(i + 1) + 'º', top:i < 3, t:`<strong>${esc(g.nome)}</strong>`, v:brl(g.v), s:`${parte(g.v)} do total · ${lanc(g.n)} · ${g.n > 1 ? 'última em ' : ''}${fmtD(g.ult)}`, bar:relBarra(g.v, gastos[0].v) }))) + (gastos.length > 10 ? `<p class="note">Os 10 maiores de ${gastos.length} gastos diferentes.</p>` : ''))}
+    <div class="box"><div class="box-h"><h3>Detalhamento</h3><span class="range">${lanc(det.length)} · <strong>${brl(sum(det, d => d.valor))}</strong></span></div>
+      ${cats.length > 1 ? `<div class="seg rel-cats" role="group" aria-label="Filtrar por categoria">${[['', 'Todas']].concat(cats.map(c => [c.k, c.nome])).map(([k, l]) => `<button type="button" class="${cat === k ? 'on' : ''}" aria-pressed="${cat === k}" data-act="rel-cat" data-c="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : ''}
+      ${Object.entries(porDia).map(([k, l]) => `<div class="rel-dia"><span>${fmtD(k)} <span class="muted">${new Date(k + 'T12:00').toLocaleDateString('pt-BR', { weekday:'long' })}</span></span><strong>${brl(totDia(k))}</strong></div>` +
+        relLista(l.map(d => ({ t:`${ic(CAT_IC[d.categoria] || 'mais')}${esc(d.descricao)}`, v:brl(d.valor), s:`${esc(d.categoria || 'Outros')} · ${esc(d.pagamento || 'pagamento não informado')}` })))).join('')}
+      ${det.length > LIM ? `<p class="note">Mostrando as ${LIM} mais recentes de ${det.length}. Diminua o período para ver as outras.</p>` : ''}</div>`;
+}
+// A tela é redesenhada a cada toque: mantém a aba escolhida à vista na faixa que rola de lado.
+function relVerAba(){ const f = document.querySelector('.rel-tabs'), on = f && f.querySelector('.on'); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - (f.clientWidth - on.offsetWidth) / 2; }
+const parteDe = (v, tot) => pct(Math.round(v / tot * 1000) / 10);
 function aRelatorios(){
   const f = ui.f.relatorios, [a, b] = range(f), tab = ui.relTab || 'resumo';
   const noPer = vendasAtivas().filter(v => inR(dkey(v.data), a, b));
@@ -2138,6 +2201,8 @@ function aRelatorios(){
         s:`${fq(p.u)} ${pl(p.u, 'unidade', 'unidades')}${p.bon ? ` + ${fq(p.bon)} bonificadas` : ''}${p.custo == null ? '' : ` · custo ${brl(p.custo)} · lucro bruto <span class="${p.lucro < 0 ? 'bad' : 'ok'}">${brl(p.lucro)}</span>`}`, bar:relBarra(p.v, maxV) })))
       + '<p class="note">Custo pelo valor cadastrado hoje no produto, incluindo as unidades bonificadas.</p>'
       : nada('Nenhuma venda no período.');
+  } else if (tab === 'despesas'){
+    corpo = relDespesas(f, a, b, card, nada);
   } else {
     const sem = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(n => ({ n, q:0, v:0 })), hrs = {};
     vend.forEach(v => { const d = new Date(v.data), s = sem[d.getDay()], h = d.getHours(), x = hrs[h] || (hrs[h] = { q:0, v:0 }); s.q++; s.v += v.total; x.q++; x.v += v.total; });
@@ -2761,7 +2826,7 @@ const PERMS = [
   { g:'Área administrativa', k:'despesas', l:'Despesas', d:'Lista, editar e excluir' },
   { g:'Área administrativa', k:'clientes', l:'Clientes' },
   { g:'Área administrativa', k:'fidelidade', l:'Fidelidade', d:'Cartões e ativar ou desativar' },
-  { g:'Área administrativa', k:'relatorios', l:'Relatórios', d:'Vendas, clientes, produtos e horários' },
+  { g:'Área administrativa', k:'relatorios', l:'Relatórios', d:'Vendas, clientes, produtos, despesas e horários' },
   { g:'Área administrativa', k:'produtos', l:'Produtos e combos' },
   { g:'Área administrativa', k:'estoque', l:'Estoque', d:'Entradas, saídas e insumos' },
   { g:'Área administrativa', k:'fichas', l:'Ficha técnica' },
@@ -3379,8 +3444,9 @@ const A = {
     calcLocalPend(); render();
   },
   'cart-tab': el => { ui.cartTab = el.dataset.t; render(); },
-  'rel-tab': el => { ui.relTab = el.dataset.t; render(); },
-  'rel-ord': el => { ui.relOrd = el.dataset.o; render(); },
+  'rel-tab': el => { ui.relTab = el.dataset.t; render(); relVerAba(); },
+  'rel-cat': el => { ui.relCat = el.dataset.c; render(); relVerAba(); },
+  'rel-ord': el => { ui.relOrd = el.dataset.o; render(); relVerAba(); },
   'fiado-receber': el => { const v = S.vendas.find(x => x.id === el.dataset.id); if (v) abrirRecebimento([v]); },
   'fiado-receber-cli': el => abrirRecebimento(fiadosAbertos().filter(v => chaveCli(v) === el.dataset.k)),
   'fiado-desfazer': async el => {
@@ -3451,7 +3517,7 @@ const A = {
     Object.entries(volta).forEach(([id, q]) => { const p = prodById(id); if (p && !isCombo(p)){ p.estoque = r3(p.estoque + q); mov('produto', p, 'entrada', q, `Estorno da venda #${n4(v.num)}`); } });
     save(); toast('Venda cancelada. Estoque estornado.'); render();
   },
-  'per': el => { ui.f[el.dataset.sec].p = el.dataset.p; render(); },
+  'per': el => { ui.f[el.dataset.sec].p = el.dataset.p; render(); relVerAba(); },
   'desp-nova': () => abrirDespesa(null),
   'desp-edit': el => abrirDespesa(S.despesas.find(d => d.id === el.dataset.id)),
   'desp-del': async el => {
